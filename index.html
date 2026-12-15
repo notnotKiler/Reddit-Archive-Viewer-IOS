@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 4.0 -->
+<!-- Archive Viewer · version 4.1 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -78,7 +78,7 @@ svg{flex:none}
 .fm{position:relative;background:#000;overflow:hidden}
 
 /* carousels (cropped to the first image's shape, like the Reddit app) */
-.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y}
 .slides::-webkit-scrollbar{display:none}
 .slides .sl{flex:0 0 100%;scroll-snap-align:center;min-width:0;position:relative;background:#000;overflow:hidden}
 .slides .sl>img,.slides .sl>video,.tile>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -145,22 +145,19 @@ svg{flex:none}
 /* full-screen image viewer with the comments sheet */
 #vw{--vb:56px;position:fixed;inset:0;z-index:70;background:#000;visibility:hidden;opacity:0;transition:opacity .18s}
 #vw.open{visibility:visible;opacity:1}
-.vslides{position:absolute;left:0;right:0;top:calc(var(--sat) + var(--vb));height:calc(100% - var(--sat) - var(--vb));display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x;transition:height .3s ease,top .3s ease}
+.vslides{position:absolute;left:0;right:0;top:0;height:calc(100% - 84px - var(--sab));display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:none;transition:height .3s ease,top .3s ease}
 .vslides::-webkit-scrollbar{display:none}
 #vw.sh .vslides{top:0;height:33.333%}
 .vs{flex:0 0 100%;height:100%;min-width:0;scroll-snap-align:center;position:relative}
 .vs>img,.vs>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .vs .bang{background:#000;font-size:14px}.vs .bang svg{width:38px;height:38px}
-.vbar{position:absolute;top:0;left:0;right:0;height:calc(var(--sat) + var(--vb));background:#000;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:0 64px;transition:opacity .25s}
-.vtt{height:var(--vb);line-height:var(--vb);font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#vw.sh .vbar{opacity:0;pointer-events:none}
 .vx{position:absolute;top:calc(var(--sat) + 8px);left:calc(10px + var(--sal));width:40px;height:40px;border-radius:50%;background:rgba(40,43,46,.9);color:#fff;display:flex;align-items:center;justify-content:center;z-index:6;transition:opacity .2s}
 .vcnt{position:absolute;top:calc(var(--sat) + 17px);right:calc(10px + var(--sar));background:rgba(40,43,46,.9);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;z-index:6;transition:opacity .2s}
 .vcnt:empty{display:none}
-.vdots{--dot:rgba(255,255,255,.35);position:absolute;left:50%;transform:translateX(-50%);margin:0;top:calc(var(--sat) + var(--vb) + 10px);z-index:5;pointer-events:none;transition:top .3s ease}
+.vdots{--dot:rgba(255,255,255,.35);position:absolute;left:50%;transform:translateX(-50%);margin:0;top:calc(var(--sat) + 24px);z-index:5;pointer-events:none;transition:top .3s ease}
 #vw.sh .vdots{top:calc(33.333% - 20px)}
 .vg{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none;transition:opacity .2s}
-.vcap{position:absolute;bottom:calc(var(--sab) + 16px);left:calc(16px + var(--sal));right:calc(62px + var(--sar));text-align:left;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none;z-index:2;overflow-wrap:anywhere;transition:opacity .2s}
+.vcap{position:absolute;bottom:calc(var(--sab) + 16px);left:calc(16px + var(--sal));right:calc(66px + var(--sar));text-align:left;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none;z-index:2;overflow-wrap:anywhere;transition:opacity .2s}
 .vcap .cap{color:#fff}.vcap .mu{color:rgba(255,255,255,.7)}
 .vcap .age{color:#fff;font-size:14px}.vcap .age span{color:rgba(255,255,255,.8)}
 .vcb{position:absolute;bottom:calc(var(--sab) + 16px);right:calc(10px + var(--sar));width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3;transition:opacity .2s}
@@ -212,7 +209,10 @@ main{overflow-x:clip}
 #up{background:rgba(255,255,255,.94);color:#111;border-color:rgba(255,255,255,.5);box-shadow:0 3px 12px rgba(0,0,0,.35)}
 .tin .tx{border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #vw.dg,#vw.dg *{transition:none}
-#vw.dg:not(.ui0) .vbar,#vw.dg:not(.ui0) .vx,#vw.dg:not(.ui0) .vcnt,#vw.dg:not(.ui0) .vcap,#vw.dg:not(.ui0) .vcb,#vw.dg:not(.ui0) .vg,#vw.dg:not(.ui0) .vdots{opacity:calc(1 - var(--dg,0))}
+.vcnt{background:rgba(30,32,34,.42)!important;border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 .5px 0 rgba(255,255,255,.16)}
+.vtl{font-weight:700;font-size:16px;line-height:1.28;margin-bottom:4px}
+#vw.ui0 .vcap{opacity:1}#vw.ui0 .vcap>:not(.vtl){opacity:0}
+#vw.dg .vx,#vw.dg .vcnt,#vw.dg .vcap,#vw.dg .vcb,#vw.dg .vg,#vw.dg .vdots{opacity:0!important;transition:none!important}
 .vs>img,.vs>video{transform-origin:50% 50%}
 .ver{text-align:center;padding:14px 18px 4px}
 #peek{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:24px;pointer-events:none}
@@ -222,6 +222,12 @@ main{overflow-x:clip}
 .pkm>img,.pkm>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pkt{padding:12px 14px 2px;font-weight:700;font-size:16px;line-height:1.28;overflow-wrap:anywhere}
 .pkx{padding:0 14px 12px;font-size:13px;color:var(--mu)}
+#hrow .ib#vb,#hrow .ib#mb{overflow:hidden;transition:width .28s cubic-bezier(.3,.8,.3,1),margin .28s cubic-bezier(.3,.8,.3,1),opacity .2s,border-width .28s}
+#hrow.sf #vb,#hrow.sf #mb{width:0;margin-left:-8px;opacity:0;border-width:0;pointer-events:none}
+.tin{transition:min-height .28s cubic-bezier(.3,.8,.3,1),border-radius .28s,border-color .2s}
+#hrow.sf .tin{min-height:80px;border-radius:26px}
+.tin .ph{transition:line-height .28s cubic-bezier(.3,.8,.3,1)}
+#hrow.sf .tin .ph{line-height:78px}
 </style>
 </head>
 <body>
@@ -251,7 +257,6 @@ main{overflow-x:clip}
 </section>
 <section id="vw" aria-hidden="true">
   <div class="vslides" id="vslides"></div>
-  <div class="vbar"><div class="vtt" id="vtt"></div></div>
   <div class="dots vdots" id="vdots" hidden></div>
   <div class="vg"></div>
   <button class="vx" id="vx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -283,7 +288,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '4.0';
+const VER = '4.1';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -531,21 +536,25 @@ function showSug() {
   box.innerHTML = h; box.hidden = !h;
 }
 const hideSug = () => { $('#sug').hidden = true; };
+let blurT = 0;
+const setSF = on => $('#hrow').classList.toggle('sf', on);
+function closeSearchUI() { clearTimeout(blurT); hideSug(); setSF(false); $('#q').blur(); }
+function clearSearch(focus) { const inp = $('#q'); inp.value = ''; chips = []; applyChips(); if (focus) { inp.focus(); showSug(); } }
 {
   const inp = $('#q');
-  inp.addEventListener('focus', showSug); inp.addEventListener('input', () => { updPh(); showSug(); });
+  inp.addEventListener('focus', () => { clearTimeout(blurT); setSF(true); showSug(); }); inp.addEventListener('blur', () => { clearTimeout(blurT); blurT = setTimeout(() => { if (document.activeElement !== inp) closeSearchUI(); }, 1000); }); inp.addEventListener('input', () => { updPh(); showSug(); });
   inp.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const v = inp.value.trim().replace(/,+$/, ''); if (!v) { inp.blur(); hideSug(); return; } const c = cands.find(x => x.disp && x.disp.toLowerCase() === v.toLowerCase()); addChip(c || makeChip(v)); showSug(); }
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const v = inp.value.trim().replace(/,+$/, ''); if (!v) { closeSearchUI(); return; } const c = cands.find(x => x.disp && x.disp.toLowerCase() === v.toLowerCase()); addChip(c || makeChip(v)); showSug(); }
     else if (e.key === 'Backspace' && !inp.value && chips.length) { chips.pop(); applyChips(); showSug(); }
   });
   $('#ti').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { chips.splice(+b.dataset.i, 1); applyChips(); showSug(); return; } if (!e.target.closest('#qx')) inp.focus(); });
-  $('#qx').addEventListener('click', e => { e.stopPropagation(); inp.value = ''; chips = []; applyChips(); inp.focus(); showSug(); });
+  $('#qx').addEventListener('click', e => { e.stopPropagation(); clearSearch(true); });
   $('#sug').addEventListener('pointerdown', e => e.preventDefault());
   $('#sug').addEventListener('click', e => {
-    const r = e.target.closest('[data-r]'); if (r) { chips = getJ('recent', [])[+r.dataset.r].chips.map(c => ({ ...c })); inp.value = ''; applyChips(); inp.blur(); hideSug(); return; }
-    const d = e.target.closest('[data-c]'); if (!d) return; const i = +d.dataset.c; if (i < 0) { addChip(makeChip(inp.value.trim())); } else addChip(cands[i]); inp.blur(); hideSug();
+    const r = e.target.closest('[data-r]'); if (r) { chips = getJ('recent', [])[+r.dataset.r].chips.map(c => ({ ...c })); inp.value = ''; applyChips(); closeSearchUI(); return; }
+    const d = e.target.closest('[data-c]'); if (!d) return; const i = +d.dataset.c; if (i < 0) { addChip(makeChip(inp.value.trim())); } else addChip(cands[i]); closeSearchUI();
   });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#hdr')) { hideSug(); } });
+  document.addEventListener('click', e => { if ($('#sug').hidden && !$('#hrow').classList.contains('sf')) return; if (e.target.closest('#hdr')) return; e.preventDefault(); e.stopPropagation(); closeSearchUI(); }, true);
 }
 
 /* ---------- which images count as showable ---------- */
@@ -751,7 +760,7 @@ function closePost() { if (/^#(post|img)-/.test(location.hash)) history.back(); 
 function vwUpd() {
   const r = VW.r, i = VW.idx, x = VW.ims[i] || {};
   $('#vcnt').textContent = VW.ims.length > 1 ? `${i + 1}/${VW.ims.length}` : '';
-  $('#vcap').innerHTML = infoHtml(r, x); $('#vshc').innerHTML = infoHtml(r, x, true); setDots($('#vdots'), i);
+  $('#vcap').innerHTML = `<div class="vtl">${esc(r.t)}</div>` + infoHtml(r, x); $('#vshc').innerHTML = infoHtml(r, x, true); setDots($('#vdots'), i);
 }
 function openViewer(id, idx, fromHash) {
   const r = BYID.get(id); if (!r || !V(r).length || VW) return;
@@ -760,7 +769,6 @@ function openViewer(id, idx, fromHash) {
   VZ = { s: 1, x: 0, y: 0 }; vReset(false); $('#vslides').style.overflowX = '';
   const s = $('#vslides'); s.innerHTML = ims.map(x => `<div class="vs">${x.u ? imgTag(x) : bangHtml}${x.rv ? vidTag(x) : ''}</div>`).join('');
   const d = $('#vdots'); d.hidden = n < 2; d.dataset.n = n; d.style.width = Math.min(n, 5) * 11 + 'px'; d.innerHTML = '<div class="dr">' + '<i></i>'.repeat(n) + '</div>';
-  $('#vtt').textContent = r.t;
   const w = $('#vw'); w.classList.remove('sh', 'ui0', 'dg'); w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
   s.style.scrollBehavior = 'auto'; s.scrollLeft = VW.idx * s.clientWidth; vwUpd();
   if (!fromHash) location.hash = 'img-' + id;
@@ -800,6 +808,36 @@ function route() {
 window.addEventListener('hashchange', route);
 $('#pback').onclick = closePost;
 /* ---------- touch gestures ---------- */
+/* one rule for every swipe: it counts as sideways only when it is clearly sideways (under ~30 degrees); anything steeper is vertical, as in iOS */
+const axisOf = (dx, dy) => { const a = Math.abs(dx), b = Math.abs(dy); if (a < 8 && b < 8) return null; return a > 1.8 * b ? 'h' : 'v'; };
+let CA = null, caAnim = 0;
+function snapTo(s, i, ms) {
+  cancelAnimationFrame(caAnim); const W = s.clientWidth || 1, from = s.scrollLeft, to = i * W, t0 = performance.now(); s.style.scrollSnapType = 'none';
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); s.scrollLeft = from + (to - from) * e; if (k < 1) caAnim = requestAnimationFrame(step); else s.style.scrollSnapType = ''; };
+  caAnim = requestAnimationFrame(step);
+}
+document.addEventListener('touchstart', e => {
+  CA = null; const s = e.target.closest && e.target.closest('.slides, .vslides'); if (!s || e.touches.length !== 1 || e.target.closest('iframe')) return;
+  if (s.id === 'vslides' && (!VW || VZ.s > 1)) return;
+  cancelAnimationFrame(caAnim); s.style.scrollSnapType = '';
+  const t = e.touches[0]; CA = { s, x: t.clientX, y: t.clientY, sl: s.scrollLeft, st: Math.round(s.scrollLeft / (s.clientWidth || 1)), lock: null, px: t.clientX, pt: performance.now(), vx: 0 };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!CA) return; if (e.touches.length !== 1) { CA = null; return; }
+  const t = e.touches[0], dx = t.clientX - CA.x, dy = t.clientY - CA.y;
+  if (!CA.lock) { const a = axisOf(dx, dy); if (!a) return; CA.lock = a; if (a === 'h') CA.s.style.scrollSnapType = 'none'; }
+  if (CA.lock !== 'h') return;
+  const s = CA.s, n = performance.now(); e.preventDefault();
+  CA.vx = .6 * CA.vx + .4 * (t.clientX - CA.px) / Math.max(1, n - CA.pt); CA.px = t.clientX; CA.pt = n;
+  s.scrollLeft = Math.max(0, Math.min(s.scrollWidth - s.clientWidth, CA.sl - dx));
+}, { passive: false });
+const caEnd = cancel => {
+  if (!CA) return; const c = CA; CA = null; if (c.lock !== 'h') { c.s.style.scrollSnapType = ''; return; }
+  const s = c.s, W = s.clientWidth || 1, cur = s.scrollLeft / W;
+  let i = cancel ? Math.round(cur) : Math.round(cur - c.vx * 200 / W);
+  i = Math.max(0, Math.min(s.children.length - 1, Math.max(c.st - 1, Math.min(c.st + 1, i)))); snapTo(s, i, 280);
+};
+document.addEventListener('touchend', () => caEnd(false), { passive: true }); document.addEventListener('touchcancel', () => caEnd(true), { passive: true });
 let ignoreClick = 0, PEEK = false, PG = null, VZ = { s: 1, x: 0, y: 0 };
 const nowMs = () => performance.now();
 const EASE = 'transform .3s cubic-bezier(.22,.8,.3,1)';
@@ -873,10 +911,10 @@ function vDrag(dy) {
       const fx = (a.clientX + b.clientX) / 2 - g.cx, fy = (a.clientY + b.clientY) / 2 - g.cy;
       VZ.s = ns; VZ.x = fx - (g.fx0 - g.x0) * k; VZ.y = fy - (g.fy0 - g.y0) * k; if (ns > 1) clampZ(); applyZ(false); e.preventDefault(); return;
     }
-    if (e.touches.length !== 1 || g.m === 'sw') return;
+    if (e.touches.length !== 1 || g.m === 'sw' || g.m === 'h') return;
     const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
     if (g.m === 'pan') { VZ.x = g.x0 + dx; VZ.y = g.y0 + dy; clampZ(); applyZ(false); e.preventDefault(); return; }
-    if (g.m === 'v?') { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.2) g.m = 'drag'; else return; }
+    if (g.m === 'v?') { const a = axisOf(dx, dy); if (a === 'v') g.m = 'drag'; else { if (a === 'h') g.m = 'h'; return; } }
     if (g.m === 'drag') { const n = nowMs(); g.vy = .6 * g.vy + .4 * (t.clientY - g.px) / Math.max(1, n - g.pt); g.px = t.clientY; g.pt = n; g.dy = dy; vDrag(dy); e.preventDefault(); }
   }, { passive: false });
   vs.addEventListener('touchend', e => {
@@ -887,7 +925,7 @@ function vDrag(dy) {
       const dy = g.dy, vy = g.vy; g = null;
       if (dy > 110 || (vy > .55 && dy > 30)) {
         const vw = $('#vw'); vs.style.transition = 'transform .25s ease-in'; vs.style.transform = `translateY(${window.innerHeight}px)`;
-        vw.style.transition = 'background-color .25s linear, opacity .18s'; vw.style.backgroundColor = 'rgba(0,0,0,0)'; vw.classList.remove('dg'); vw.classList.add('ui0');
+        vw.style.transition = 'background-color .25s linear, opacity .18s'; vw.style.backgroundColor = 'rgba(0,0,0,0)';
         setTimeout(() => { if (VW) viewerBack(); }, 230);
       } else if (dy < -70) { vReset(true); openSheet(); } else vReset(true);
       return;
@@ -900,12 +938,12 @@ function vDrag(dy) {
 {   // swipe a post to the right to go back: the post follows the finger and the list slides in underneath
   const p = $('#post'), app = $('#app'); let q = null;
   const par = pr => { app.style.transform = `translateX(${-(1 - pr) * 28}%)`; };
-  p.addEventListener('touchstart', e => { q = null; if (e.touches.length !== 1 || VW) return; const t = e.touches[0]; if (t.clientX < 24 || e.target.closest('.slides, iframe, .seg')) return; q = { x: t.clientX, y: t.clientY, on: false, px: t.clientX, pt: nowMs(), vx: 0, d: 0 }; }, { passive: true });
+  p.addEventListener('touchstart', e => { q = null; if (e.touches.length !== 1 || VW) return; const t = e.touches[0]; const sl0 = e.target.closest('.slides'); if (t.clientX < 24 || e.target.closest('iframe, .seg') || (sl0 && sl0.scrollLeft > 1)) return; q = { x: t.clientX, y: t.clientY, on: false, px: t.clientX, pt: nowMs(), vx: 0, d: 0 }; }, { passive: true });
   p.addEventListener('touchmove', e => {
     if (!q) return; const t = e.touches[0], dx = t.clientX - q.x, dy = t.clientY - q.y;
-    if (!q.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { q = null; return; } if (dx < 10 || dx < Math.abs(dy) * 1.5) return; q.on = true; p.style.transition = 'none'; app.style.transition = 'none'; }
+    if (!q.on) { const a = axisOf(dx, dy); if (!a) return; if (a === 'v' || dx < 0) { q = null; return; } q.on = true; p.style.transition = 'none'; app.style.transition = 'none'; }
     e.preventDefault(); const n = nowMs(); q.vx = .6 * q.vx + .4 * (t.clientX - q.px) / Math.max(1, n - q.pt); q.px = t.clientX; q.pt = n;
-    q.d = Math.max(0, dx - 10); p.style.transform = `translateX(${q.d}px)`; par(Math.min(1, q.d / window.innerWidth));
+    q.d = Math.max(0, dx - 8); p.style.transform = `translateX(${q.d}px)`; par(Math.min(1, q.d / window.innerWidth));
   }, { passive: false });
   const end = ok => {
     if (!q || !q.on) { q = null; return; }
@@ -920,7 +958,7 @@ function vDrag(dy) {
 {   // swipe between grid and single column
   let M = null;
   document.addEventListener('touchstart', e => {
-    M = null; if (PG || e.touches.length !== 1 || curPost || VW || !$('#sheetwrap').hidden || $('#app').hidden) return;
+    M = null; if (PG || e.touches.length !== 1 || curPost || VW || !$('#sheetwrap').hidden || $('#app').hidden || !$('#sug').hidden || $('#hrow').classList.contains('sf')) return;
     const t = e.touches[0], tg = e.target; if (tg.closest('#hdr, #up, #peek')) return;
     const sl = tg.closest('.slides'), car = !!(sl && sl.children.length > 1); if (car && sl.scrollLeft > 1) return;   // a carousel that can still scroll back keeps the swipe
     M = { x: t.clientX, y: t.clientY, on: false, px: t.clientX, pt: nowMs(), vx: 0, car };
@@ -928,16 +966,19 @@ function vDrag(dy) {
   document.addEventListener('touchmove', e => {
     if (!M || PEEK) { if (PEEK) M = null; return; } const t = e.touches[0], dx = t.clientX - M.x, dy = t.clientY - M.y;
     if (!M.on) {
-      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { M = null; return; }
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-      const v = dx < 0 && view === 'grid' ? 'feed' : dx > 0 && view === 'feed' && M.x > 24 ? 'grid' : null;
+      const a = axisOf(dx, dy); if (!a) return; if (a === 'v') { M = null; return; }
+      const v = dx < 0 && view === 'grid' ? 'feed' : dx > 0 && view === 'feed' && M.x > 24 ? 'grid' : dx > 0 && view === 'grid' && M.x > 24 && (chips.length || $('#q').value) ? 'clear' : null;
       if (!v || (M.car && dx < 0)) { M = null; return; }
-      M.on = true; pgPrep(v);
+      M.on = true; if (v === 'clear') M.clr = true; else pgPrep(v);
     }
     e.preventDefault(); const n = nowMs(); M.vx = .6 * M.vx + .4 * (t.clientX - M.px) / Math.max(1, n - M.pt); M.px = t.clientX; M.pt = n;
-    pgMove(dx - Math.sign(dx) * 10);
+    M.dx = dx; if (M.clr) { $('#grid').style.transform = `translateX(${Math.min(160, Math.max(0, dx - 8) * .45)}px)`; return; }
+    pgMove(dx - Math.sign(dx) * 8);
   }, { passive: false });
-  const mEnd = ok => { if (!M || !M.on) { M = null; return; } const prog = PG.p / PG.W, fast = -M.vx * PG.s > .4; M = null; pgEnd(ok && (prog > .35 || (fast && prog > .04))); };
+  const mEnd = ok => {
+    if (!M || !M.on) { M = null; return; }
+    if (M.clr) { const m = M, g = $('#grid'); M = null; g.style.transition = EASE; g.style.transform = ''; if (ok && (m.dx > 100 || m.vx > .5)) clearSearch(false); setTimeout(() => { g.style.transition = ''; }, 320); return; }
+    const prog = PG.p / PG.W, fast = -M.vx * PG.s > .4; M = null; pgEnd(ok && (prog > .35 || (fast && prog > .04))); };
   document.addEventListener('touchend', () => mEnd(true), { passive: true });
   document.addEventListener('touchcancel', () => mEnd(false), { passive: true });
 }
