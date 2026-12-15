@@ -33,9 +33,9 @@ svg{flex:none}
 .tin:focus-within{border-color:var(--mu)}
 .tin .sg{display:flex;align-items:center;color:var(--mu);padding-right:6px}
 .tin .tinp{flex:1;min-width:70px;border:0;background:transparent;padding:6px 2px;outline:0;font-size:16px}
-.tin .tx{display:none;margin-left:auto;color:var(--mu);width:30px;height:30px;font-size:15px}
-.tin.has .tx{display:block}
-.tin .ph{position:absolute;left:34px;right:10px;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden;color:var(--mu);font-size:14px;pointer-events:none}
+.tin .tx{display:none;margin-left:auto;color:var(--mu);width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);align-items:center;justify-content:center}
+.tin.has .tx{display:flex}
+.tin .ph{position:absolute;left:34px;right:10px;top:0;bottom:0;display:block;line-height:38px;white-space:nowrap;overflow:hidden;color:var(--mu);font-size:14px;pointer-events:none}
 .tin .ph small{font-size:11px;margin-left:4px}
 .tin.hc .tinp::placeholder{font-size:13px}
 #sug{position:absolute;left:0;right:0;top:100%;background:var(--surface);border-bottom:1px solid var(--bd);max-height:min(56vh,420px);overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 12px 24px rgba(0,0,0,.5)}
@@ -65,7 +65,7 @@ svg{flex:none}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px calc(2px + var(--sar)) 2px calc(2px + var(--sal))}
 .tile{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--surface);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 160px}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.tbadge{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-size:12px;font-weight:600;color:#fff}
+.tbadge{position:absolute;top:5px;right:5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-size:8px;font-weight:600;color:#fff}
 .tplay{position:absolute;left:5px;bottom:5px;width:22px;height:22px;border-radius:11px;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;color:#fff}
 .bang{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--mu);font-size:11px;text-align:center;padding:4px;background:var(--surface)}
 .tile .bang svg{width:26px;height:26px}
@@ -80,22 +80,28 @@ svg{flex:none}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
 .slides::-webkit-scrollbar{display:none}
 .slides .sl{flex:0 0 100%;scroll-snap-align:center;min-width:0;position:relative;background:#000;overflow:hidden}
-.slides .sl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slides .sl>img,.slides .sl>video,.tile>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .slides .bang{font-size:14px}.slides .bang svg{width:38px;height:38px}
-.slides iframe,.slides video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+.slides iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:1}
+.seg{position:absolute;top:10px;left:10px;z-index:4;display:flex;background:rgba(0,0,0,.68);border-radius:17px;padding:2px}
+.seg button{padding:5px 12px;border-radius:15px;font-size:12px;font-weight:600;color:#cfd3d7}
+.seg button.on{background:#fff;color:#000}
 .mwrap{position:relative;margin-bottom:6px}
 .cpill{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;z-index:2;pointer-events:none}
-.dots{display:flex;justify-content:center;gap:5px;padding:9px 0 2px}
-.dots i{width:6px;height:6px;border-radius:3px;background:var(--bd)}
-.dots i.on{background:var(--tx)}
-.rgb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;border-radius:18px;padding:8px 16px;font-weight:600;font-size:14px;z-index:2;display:flex;gap:6px;align-items:center;white-space:nowrap}
-.rgb.top{bottom:auto;top:10px;left:10px;transform:none;padding:5px 12px;font-size:12px}
+.dots{--dot:#4a5058;--doton:#fff;height:8px;overflow:hidden;margin:10px auto 2px}
+.dr{display:flex;transition:transform .22s ease}
+.dr i{flex:0 0 11px;height:8px;position:relative}
+.dr i::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--dot);transform:scale(1);transition:transform .22s ease,background .22s ease,opacity .22s ease}
+.dr i.s::after{transform:scale(.62)}
+.dr i.h::after{transform:scale(0);opacity:0}
+.dr i.on::after{background:var(--doton);transform:scale(1)}
 .pinfo{display:grid;padding:0 calc(14px + var(--sar)) 0 calc(14px + var(--sal))}
 .pi{grid-area:1/1;visibility:hidden;padding:6px 0 2px}
 .pi.on{visibility:visible}
-.age{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0}
+.age{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:2px 0}
 .age b{font-weight:600}
-.age span{display:inline-flex;align-items:center;gap:4px;color:var(--mu);font-size:12px}
+.age span{color:var(--mu);font-size:12px}
+.age span svg{vertical-align:-2px;margin-right:4px}
 .cap{font-size:14px;padding:2px 0;color:var(--tx);overflow-wrap:anywhere}
 
 /* post page */
@@ -103,13 +109,14 @@ svg{flex:none}
 #post.open{transform:none;visibility:visible}
 #pnav{display:flex;align-items:center;padding:calc(var(--sat) + 4px) 8px 2px;background:var(--bg);flex:none}
 #pnav .t{flex:1}
-#pnav .ib{background:transparent}
 #pnav .ib.on{color:var(--ac)}
 #pscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(30px + var(--sab))}
 .ptitle{padding:6px 14px 4px;margin:0;font-size:19px;line-height:1.28;font-weight:700;overflow-wrap:anywhere}
 .pmeta,.fh{font-size:13px;color:var(--mu);line-height:1.5}
 .pmeta{padding:0 14px 10px}
-.ms{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.mg{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.mg svg,.cmh svg{vertical-align:-2px}
+.cmh svg{vertical-align:-1px}
 .pcl{padding:0 14px 10px;display:flex;flex-wrap:wrap}
 .pcl .tagchip{cursor:pointer}
 .pself{padding:4px 14px 10px;font-size:15px;overflow-wrap:anywhere}
@@ -135,24 +142,29 @@ svg{flex:none}
 .more{display:block;width:calc(100% - 28px);margin:12px 14px;height:42px;border-radius:21px;background:var(--raised);font-weight:600}
 
 /* full-screen image viewer with the comments sheet */
-#vw{position:fixed;inset:0;z-index:70;background:#000;visibility:hidden;opacity:0;transition:opacity .18s}
+#vw{--vb:52px;position:fixed;inset:0;z-index:70;background:#000;visibility:hidden;opacity:0;transition:opacity .18s}
 #vw.open{visibility:visible;opacity:1}
-.vslides{position:absolute;left:0;right:0;top:0;height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;transition:height .3s ease}
+.vslides{position:absolute;left:0;right:0;top:calc(var(--sat) + var(--vb));height:calc(100% - var(--sat) - var(--vb));display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x;transition:height .3s ease,top .3s ease}
 .vslides::-webkit-scrollbar{display:none}
-#vw.sh .vslides{height:33.333%}
+#vw.sh .vslides{top:0;height:33.333%}
 .vs{flex:0 0 100%;height:100%;min-width:0;scroll-snap-align:center;position:relative}
-.vs>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.vs>img,.vs>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .vs .bang{background:#000;font-size:14px}.vs .bang svg{width:38px;height:38px}
-.vx{position:absolute;top:calc(var(--sat) + 10px);left:calc(12px + var(--sal));width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;display:flex;align-items:center;justify-content:center;z-index:6}
-.vcnt{position:absolute;top:calc(var(--sat) + 18px);right:calc(14px + var(--sar));background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;z-index:5}
+.vbar{position:absolute;top:0;left:0;right:0;height:calc(var(--sat) + var(--vb));background:#000;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:0 64px;transition:opacity .25s}
+.vtt{height:var(--vb);line-height:var(--vb);font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#vw.sh .vbar{opacity:0;pointer-events:none}
+.vx{position:absolute;top:calc(var(--sat) + 6px);left:calc(12px + var(--sal));width:40px;height:40px;border-radius:50%;background:rgba(40,43,46,.9);color:#fff;display:flex;align-items:center;justify-content:center;z-index:6;transition:opacity .2s}
+.vcnt{position:absolute;top:calc(var(--sat) + 15px);right:calc(14px + var(--sar));background:rgba(40,43,46,.9);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;z-index:6;transition:opacity .2s}
 .vcnt:empty{display:none}
+.vdots{--dot:rgba(255,255,255,.35);position:absolute;left:50%;transform:translateX(-50%);margin:0;top:calc(var(--sat) + var(--vb) + 10px);z-index:5;pointer-events:none;transition:top .3s ease}
+#vw.sh .vdots{top:calc(33.333% - 20px)}
 .vg{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none;transition:opacity .2s}
-.vcap{position:absolute;bottom:calc(var(--sab) + 14px);left:calc(16px + var(--sal));right:calc(76px + var(--sar));text-align:right;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none;z-index:2;overflow-wrap:anywhere;transition:opacity .2s}
+.vcap{position:absolute;bottom:calc(var(--sab) + 14px);left:calc(16px + var(--sal));right:calc(76px + var(--sar));text-align:left;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none;z-index:2;overflow-wrap:anywhere;transition:opacity .2s}
 .vcap .cap{color:#fff}.vcap .mu{color:rgba(255,255,255,.7)}
-.vcap .age{justify-content:flex-end;color:#fff;font-size:14px}.vcap .age span{color:rgba(255,255,255,.8)}
+.vcap .age{color:#fff;font-size:14px}.vcap .age span{color:rgba(255,255,255,.8)}
 .vcb{position:absolute;bottom:calc(var(--sab) + 14px);right:calc(14px + var(--sar));width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3;transition:opacity .2s}
-#vw.sh .vg,#vw.sh .vcap,#vw.sh .vcb{opacity:0;pointer-events:none}
-#vsheet{position:absolute;left:0;right:0;bottom:0;height:66.667%;background:var(--bg);border-radius:16px 16px 0 0;transform:translateY(102%);transition:transform .3s ease;display:flex;flex-direction:column;z-index:4;box-shadow:0 -10px 30px rgba(0,0,0,.55);padding-bottom:0}
+#vw.ui0 .vx,#vw.ui0 .vcnt,#vw.ui0 .vcap,#vw.ui0 .vcb,#vw.ui0 .vg,#vw.sh .vg,#vw.sh .vcap,#vw.sh .vcb{opacity:0;pointer-events:none}
+#vsheet{position:absolute;left:0;right:0;bottom:0;height:66.667%;background:var(--bg);border-radius:16px 16px 0 0;transform:translateY(102%);transition:transform .3s ease;display:flex;flex-direction:column;z-index:4;box-shadow:0 -10px 30px rgba(0,0,0,.55)}
 #vw.sh #vsheet{transform:none}
 .grab{width:36px;height:4px;border-radius:2px;background:#3a4047;margin:8px auto 2px;flex:none}
 .vsh{flex:none;padding:6px 16px 10px;border-bottom:1px solid var(--bd);max-height:38%;overflow-y:auto}
@@ -160,6 +172,10 @@ svg{flex:none}
 #vshc .cap{color:var(--mu);font-size:13px}
 #vsht{margin:2px 0 0;font-size:17px;font-weight:700;line-height:1.28;overflow-wrap:anywhere}
 .vsc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(24px + var(--sab))}
+
+/* back to top */
+#up{position:fixed;right:calc(14px + var(--sar));bottom:calc(16px + var(--sab));z-index:30;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+#up.on{opacity:1;pointer-events:auto}
 
 /* sheets, empty, toast */
 #sheetbg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55)}
@@ -183,13 +199,24 @@ svg{flex:none}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);background:var(--raised);padding:10px 16px;border-radius:20px;font-size:14px;z-index:99;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .none{padding:60px 24px;text-align:center;color:var(--mu)}
 #sent{height:1px}
+main{overflow-x:clip}
+@keyframes inR{from{transform:translateX(100%)}to{transform:none}}
+@keyframes inL{from{transform:translateX(-100%)}to{transform:none}}
+.vin-r{animation:inR .26s ease-out}.vin-l{animation:inL .26s ease-out}
+.cpill{transition:opacity .35s}.cpill.fade{opacity:0}
+.sl.rgon>img,.sl.rgon>video,.sl.rgon>.bang{display:none}
+/* frosted-glass circle buttons */
+.ib,.vx,.vcb,#up{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),0 3px 12px rgba(0,0,0,.3)}
+.vx{background-color:rgba(20,22,24,.35)}
+#up{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(228,231,234,.9));color:#111;border-color:rgba(255,255,255,.7)}
+.tin .tx{border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 </head>
 <body>
 <div id="app" hidden>
   <header id="hdr">
     <div id="hrow">
-      <div class="tin" id="ti"><span class="sg"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search">✕</button></div>
+      <div class="tin" id="ti"><span class="sg"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <button class="ib" id="vb" aria-label="Switch grid and single column"></button>
       <button class="ib" id="mb" aria-label="Filters and sorting"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 2.5h13L9.6 8.6v5l-3.2-1.8V8.6z"/></svg></button>
     </div>
@@ -212,6 +239,8 @@ svg{flex:none}
 </section>
 <section id="vw" aria-hidden="true">
   <div class="vslides" id="vslides"></div>
+  <div class="vbar"><div class="vtt" id="vtt"></div></div>
+  <div class="dots vdots" id="vdots" hidden></div>
   <div class="vg"></div>
   <button class="vx" id="vx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <span class="vcnt" id="vcnt"></span>
@@ -222,6 +251,7 @@ svg{flex:none}
 <div id="sheetwrap" hidden><div id="sheetbg"></div><div id="sheet"></div></div>
 <input type="file" id="file2" accept=".json,application/json" hidden>
 <div id="toast" hidden></div>
+<button class="ib" id="up" aria-label="Back to top"></button>
 
 <script>
 'use strict';
@@ -241,6 +271,10 @@ function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidde
 
 /* ---------- icons ---------- */
 const IC = {
+  upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
+  du: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11l6-6 6 6M6 19l6-6 6 6"/></svg>',
+  dd: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 13l6 6 6-6"/></svg>',
   grid: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
   one: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>',
   user: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
@@ -291,7 +325,8 @@ function getImagesRaw(p, depth = 0) {
 }
 const rgIdOf = p => { const m = /redgifs\.com\/(?:watch|ifr)\/([a-z0-9]+)/i.exec(p.url_overridden_by_dest || p.url || ''); return m ? m[1].toLowerCase() : ''; };
 const rgId = p => { const s = [p.url_overridden_by_dest, p.url, p.media && p.media.oembed && p.media.oembed.html, p.secure_media && p.secure_media.oembed && p.secure_media.oembed.html, p.crosspost_parent_list && p.crosspost_parent_list[0] && p.crosspost_parent_list[0].url].filter(Boolean).join(' '); const m = /redgifs\.com\/(?:watch|ifr)\/([a-z0-9]+)/i.exec(s); return m ? m[1].toLowerCase() : ''; };
-const rdVid = p => { for (const q of [p, ...(p.crosspost_parent_list || [])]) { const u = (q.media && q.media.reddit_video && q.media.reddit_video.fallback_url) || (q.secure_media && q.secure_media.reddit_video && q.secure_media.reddit_video.fallback_url) || (q.preview && q.preview.reddit_video_preview && q.preview.reddit_video_preview.fallback_url); if (u) return dec(u); } return ''; };
+const mp4v = q => q.preview?.images?.[0]?.variants?.mp4?.source?.url;
+const rdVid = p => { for (const q of [p, ...(p.crosspost_parent_list || [])]) { const u = (q.media && q.media.reddit_video && q.media.reddit_video.fallback_url) || (q.secure_media && q.secure_media.reddit_video && q.secure_media.reddit_video.fallback_url) || (q.preview && q.preview.reddit_video_preview && q.preview.reddit_video_preview.fallback_url) || mp4v(q); if (u) return dec(u); } return ''; };
 function mergedRaw(p) {
   const out = [];
   for (const part of p.merged.parts) {
@@ -374,7 +409,7 @@ async function importFile(file, setProg) {
 /* ---------- state ---------- */
 let POSTS = [], KV = null, PM = {}, RULES = [], BYID = new Map();
 let chips = [], applied = [], LIST = [], shown = 0;
-let view = lsGet('view', 'grid'), sortBy = lsGet('sort', 'saved'), showNoImg = lsGet('noimg', '0') === '1', agesOn = lsGet('ages', '1') !== '0', seed = (Math.random() * 1e9) | 0;
+let view = lsGet('view', 'grid'), sortBy = lsGet('sort', 'saved'), showNoImg = lsGet('noimg', '0') === '1', agesOn = lsGet('ages', '1') !== '0', showWeb = lsGet('web', '1') !== '0', seed = (Math.random() * 1e9) | 0;
 const SORTS = [['saved', 'Recently saved'], ['savedold', 'Earliest saved'], ['new', 'Newest posts'], ['old', 'Oldest posts'], ['score', 'Highest score'], ['comments', 'Most comments'], ['images', 'Most images'], ['random', 'Random']];
 
 /* ---------- ages (birthdays) ---------- */
@@ -447,7 +482,7 @@ function updPh() {
   const inp = $('#q'), ti = $('#ti'), n = LIST.length, t = applied.length ? `${n.toLocaleString()} of ${POSTS.length.toLocaleString()} posts` : `${n.toLocaleString()} posts`;
   ti.classList.toggle('has', chips.length > 0 || !!inp.value); ti.classList.toggle('hc', chips.length > 0);
   $('#ph').innerHTML = `Search tags or people <small>(${t})</small>`; $('#ph').hidden = chips.length > 0 || !!inp.value;
-  inp.placeholder = chips.length ? t : '';
+  inp.placeholder = '';
 }
 function renderChips() {
   const ti = $('#ti'); ti.querySelectorAll('.tagchip').forEach(x => x.remove());
@@ -499,48 +534,111 @@ const hideSug = () => { $('#sug').hidden = true; };
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#hdr')) { hideSug(); } });
 }
 
+/* ---------- which images count as showable ---------- */
+const h53 = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+let BAD = new Set(getJ('bad', [])), badT = 0;   // images that failed to load once: remembered so "hide web-only posts" can skip them
+const isBad = u => !!u && BAD.has(h53(u));
+function markBad(u) { if (!u) return; const k = h53(u); if (BAD.has(k)) return; BAD.add(k); clearTimeout(badT); badT = setTimeout(() => lsSet('bad', JSON.stringify([...BAD])), 800); }
+const vis = r => showWeb ? r.im.slice() : r.im.filter(x => x.rg || x.rv || (x.u && !isBad(x.u)));
+const snap = r => (r._v = vis(r));      // the slides a post shows, fixed while it is on screen so counters and swipes agree
+const V = r => r._v || snap(r);
+
 /* ---------- list ---------- */
+const SH = { grid: 0, feed: 0 }, SC = { grid: 0, feed: 0 };   // how many are drawn, and the scroll position, of each view
+let JUMP = null;
+const hostOf = v => v === 'grid' ? $('#grid') : $('#feed');
 function recompute() {
-  const ok = r => (showNoImg || r.im.length || r.vid) && tagOk(r);
+  const ok = r => tagOk(r) && (r.im.length ? (showWeb || vis(r).length > 0) : (showNoImg || r.vid));
   const L = POSTS.filter(ok), rk = id => { let h = seed; for (let i = 0; i < id.length; i++) h = (Math.imul(h, 31) + id.charCodeAt(i)) | 0; return h; };
   const f = { saved: (a, b) => b.sv - a.sv, savedold: (a, b) => a.sv - b.sv, new: (a, b) => b.c - a.c, old: (a, b) => a.c - b.c, score: (a, b) => (b.sc ?? 0) - (a.sc ?? 0), comments: (a, b) => (b.nc ?? 0) - (a.nc ?? 0), images: (a, b) => b.im.length - a.im.length, random: (a, b) => rk(a.id) - rk(b.id) }[sortBy] || ((a, b) => b.sv - a.sv);
-  L.sort(f); LIST = L; shown = 0;
+  L.sort(f); LIST = L; SH.grid = SH.feed = 0; SC.grid = SC.feed = 0; JUMP = null;
   $('#grid').innerHTML = ''; $('#feed').innerHTML = '';
   updPh();
-  $('#none').hidden = L.length > 0; window.scrollTo(0, 0); more();
+  $('#none').hidden = L.length > 0; window.scrollTo(0, 0); more(); updUp();
 }
-const imgTag = (x, cls) => `<img class="mi" src="${esc(x.u)}" data-f="${esc(x.f || '')}" loading="lazy" decoding="async" alt="">`;
-function tileHtml(r) {
-  const x = r.im[0], n = r.im.length;
-  return `<div class="tile" data-id="${esc(r.id)}">${x && x.u ? imgTag(x) : bangHtml}${n > 1 ? `<span class="tbadge">${n}</span>` : ''}${r.vid ? `<span class="tplay">${IC.play}</span>` : ''}</div>`;
+const imgTag = x => `<img class="mi" src="${esc(x.u)}" data-u="${esc(x.u)}" data-f="${esc(x.f || '')}" loading="lazy" decoding="async" alt="">`;
+const vidTag = x => `<video class="mv" src="${esc(x.rv)}" muted loop playsinline preload="none" disablepictureinpicture></video>`;
+function tileHtml(r, i) {
+  const v = snap(r), x = v[0], n = v.length;
+  return `<div class="tile" data-id="${esc(r.id)}" data-i="${i}">${x && x.u ? imgTag(x) : bangHtml}${x && x.rv ? vidTag(x) : ''}${n > 1 ? `<span class="tbadge">${n}</span>` : ''}${r.vid ? `<span class="tplay">${IC.play}</span>` : ''}</div>`;
 }
-function feedHtml(r) {
-  const n = r.im.length, when = r.pd ? isoFmt(r.pd) : (r.c ? ago(r.c) + ' ago' : '');
-  const slides = r.im.map(x => `<div class="sl">${x.u ? imgTag(x) : bangHtml}</div>`).join('');
-  return `<article class="fc" data-id="${esc(r.id)}"><h2 class="ft">${esc(r.t)}</h2><div class="fh">${metaHtml(r, when)}</div>`
+function feedHtml(r, i) {
+  const v = snap(r), n = v.length;
+  const slides = v.map(x => `<div class="sl">${x.u ? imgTag(x) : bangHtml}${x.rv ? vidTag(x) : ''}</div>`).join('');
+  return `<article class="fc" data-id="${esc(r.id)}" data-i="${i}"><h2 class="ft">${esc(r.t)}</h2><div class="fh">${metaHtml(r)}</div>`
     + (n ? `<div class="fm" style="aspect-ratio:${cropRatio(r)}">${n > 1 ? `<span class="cpill">1/${n}</span>` : ''}${r.vid ? `<span class="tplay" style="left:10px;bottom:10px">${IC.play}</span>` : ''}<div class="slides" style="height:100%">${slides}</div></div>` : '')
     + `</article>`;
 }
-function more() {
-  if (shown >= LIST.length) return;
-  const g = view === 'grid', host = g ? $('#grid') : $('#feed'), step = g ? 60 : 12, part = LIST.slice(shown, shown + step); shown += part.length;
-  host.insertAdjacentHTML('beforeend', part.map(g ? tileHtml : feedHtml).join(''));
+function more(v = view) {
+  if (SH[v] >= LIST.length) return;
+  const g = v === 'grid', from = SH[v], part = LIST.slice(from, from + (g ? 60 : 12)); SH[v] += part.length;
+  hostOf(v).insertAdjacentHTML('beforeend', part.map((r, k) => (g ? tileHtml : feedHtml)(r, from + k)).join(''));
 }
 new IntersectionObserver(es => { if (es[0].isIntersecting) more(); }, { rootMargin: '1400px' }).observe($('#sent'));
-function setView(v) {
-  view = v; lsSet('view', v);
-  $('#grid').hidden = v !== 'grid'; $('#feed').hidden = v === 'grid';
-  $('#vb').innerHTML = v === 'grid' ? IC.one : IC.grid; $('#vb').title = v === 'grid' ? 'Single column' : 'Grid';
-  const y = window.scrollY; recompute(); if (false) window.scrollTo(0, y);
+
+/* preview videos: play only what is on screen, a few at a time */
+const playing = new Set();
+const vObs = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { v.muted = true; if (playing.size >= 8) { const o = playing.values().next().value; o.pause(); playing.delete(o); } playing.add(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  else { v.pause(); playing.delete(v); }
+}), { threshold: 0.4 });
+let vq = 0;
+new MutationObserver(() => { if (vq) return; vq = requestAnimationFrame(() => { vq = 0; document.querySelectorAll('video.mv:not([data-w])').forEach(v => { v.dataset.w = '1'; vObs.observe(v); }); }); }).observe(document.body, { childList: true, subtree: true });
+
+/* grid <-> single column, and the jump button that lines the two up */
+function applyViewUI() {
+  $('#grid').hidden = view !== 'grid'; $('#feed').hidden = view === 'grid';
+  $('#vb').innerHTML = view === 'grid' ? IC.one : IC.grid; $('#vb').title = view === 'grid' ? 'Single column' : 'Grid';
 }
-$('#vb').onclick = () => setView(view === 'grid' ? 'feed' : 'grid');
+function setView(v) { view = v; lsSet('view', v); applyViewUI(); recompute(); }
+function topIdx(v) {   // LIST index of the post at the top of a view (in the grid: its top-right tile)
+  const hh = $('#hdr').offsetHeight, ch = hostOf(v).children; let lo = 0, hi = ch.length;
+  while (lo < hi) { const m = (lo + hi) >> 1, b = ch[m].getBoundingClientRect(); if (b.bottom - hh > b.height * .4) hi = m; else lo = m + 1; }
+  if (v === 'grid') lo += ((2 - lo % 3) + 3) % 3;
+  const el = ch[Math.min(lo, ch.length - 1)]; return el ? +el.dataset.i : -1;
+}
+const sameTop = (v, a, b) => v === 'grid' ? Math.floor(a / 3) === Math.floor(b / 3) : a === b;
+function switchView(v, anim) {
+  if (v === view || !LIST.length) return;
+  const from = view, t = topIdx(from); SC[from] = window.scrollY;
+  view = v; lsSet('view', v); applyViewUI();
+  if (!SH[v]) more(v);
+  window.scrollTo(0, SC[v]);
+  if (anim) { const h = hostOf(v); h.classList.remove('vin-l', 'vin-r'); void h.offsetWidth; h.classList.add(v === 'feed' ? 'vin-r' : 'vin-l'); setTimeout(() => h.classList.remove('vin-l', 'vin-r'), 320); }
+  const cur = topIdx(v); JUMP = t >= 0 && cur >= 0 && !sameTop(v, t, cur) ? { t } : null;
+  updUp();
+}
+function doJump() {
+  if (!JUMP) return; const v = view, t = JUMP.t; JUMP = null;
+  while (SH[v] <= t && SH[v] < LIST.length) more(v);
+  const el = hostOf(v).querySelector(`[data-i="${t}"]`);
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $('#hdr').offsetHeight - (v === 'grid' ? 2 : 0), behavior: 'smooth' });
+  updUp();
+}
+function updUp() {
+  const b = $('#up'); let on = false;
+  if (JUMP) { const cur = topIdx(view); if (cur < 0 || sameTop(view, JUMP.t, cur)) JUMP = null; else { on = true; b.dataset.m = 'j'; b.innerHTML = JUMP.t > cur ? IC.dd : IC.du; b.setAttribute('aria-label', 'Jump to the post you were on'); } }
+  if (!JUMP) { const f = hostOf(view).firstElementChild; on = !!f && f.getBoundingClientRect().bottom < $('#hdr').offsetHeight; b.dataset.m = 't'; b.innerHTML = IC.du; b.setAttribute('aria-label', 'Back to top'); }
+  b.classList.toggle('on', on);
+}
+{ let q = 0; window.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; updUp(); }); }, { passive: true }); }
+$('#vb').onclick = () => switchView(view === 'grid' ? 'feed' : 'grid', true);
+
 /* ---------- images: fall back, then "View on web" ---------- */
 function failImg(img) {
-  const par = img.parentElement; if (!par) return;
+  const u = img.dataset.u; markBad(u);
+  const tile = img.closest('.tile'), r = tile && BYID.get(tile.dataset.id);
+  if (r && !showWeb) {   // web-only images are hidden: drop the tile, or move on to the post's next showable image
+    const v = snap(r); if (!v.length) { tile.remove(); return; }
+    if (!v[0].u || v[0].u !== u) { tile.outerHTML = tileHtml(r, tile.dataset.i); return; }
+  }
   const slot = document.createElement('div'); slot.innerHTML = bangHtml; img.replaceWith(slot.firstChild);
 }
 document.addEventListener('error', e => {
-  const t = e.target; if (!t || t.tagName !== 'IMG' || !t.classList.contains('mi')) return;
+  const t = e.target; if (!t) return;
+  if (t.tagName === 'VIDEO' && t.classList.contains('mv')) { t.remove(); return; }   // the preview will not play: the still picture underneath stays
+  if (t.tagName !== 'IMG' || !t.classList.contains('mi')) return;
   const f = t.dataset.f; if (f && t.src !== f) { t.src = f; t.dataset.f = ''; return; }
   if (!t.dataset.px && /^https?:\/\/external-preview\.redd\.it\//i.test(t.src)) { t.dataset.px = '1'; t.src = t.src.replace('external-preview.redd.it', 'preview.redd.it'); return; }
   failImg(t);
@@ -559,7 +657,7 @@ const rcOf = n => n._rc ?? (n._rc = (n.k || []).reduce((a, k) => a + 1 + rcOf(k)
 function cHtml(n, op) {
   if (n.m) return `<div class="mp"><b>${esc(n.t)}</b><span>u/${esc(n.a)} · r/${esc(n.s)} · ${n.n} top-level comment${n.n === 1 ? '' : 's'}</span></div>`;
   const rc = rcOf(n), k = n.k || [];
-  return `<div class="cm"><div class="cmh"><b>${esc(n.a || '[deleted]')}</b>${n.a && n.a === op ? '<span class="opb">OP</span>' : ''}<span class="mu">&nbsp;· ${ago(n.c)} · ▲ ${num(n.s)}</span><span class="rc">&nbsp;· ${rc} ${rc === 1 ? 'reply' : 'replies'} hidden</span></div><div class="cmb">${md(n.b)}</div>${k.length ? `<div class="ck"><span class="tl"></span>${k.map(x => cHtml(x, op)).join('')}</div>` : ''}</div>`;
+  return `<div class="cm"><div class="cmh"><b>${esc(n.a || '[deleted]')}</b>${n.a && n.a === op ? '<span class="opb">OP</span>' : ''}<span class="mu">&nbsp;· ${ago(n.c)} · ${IC.upv} ${num(n.s)}</span><span class="rc">&nbsp;· ${rc} ${rc === 1 ? 'reply' : 'replies'} hidden</span></div><div class="cmb">${md(n.b)}</div>${k.length ? `<div class="ck"><span class="tl"></span>${k.map(x => cHtml(x, op)).join('')}</div>` : ''}</div>`;
 }
 async function getComments(id) {
   if (cCache.id === id) return cCache.data;
@@ -578,43 +676,53 @@ function moreC(host) {
   host.querySelector('.cl').insertAdjacentHTML('beforeend', next.map(x => cHtml(x, host._op)).join(''));
   host.querySelector('.more').hidden = host._n >= d.length;
 }
-const metaHtml = (r, when) => {   // "r/sub · u/user · 4y ago · 12 upvotes · 3 comments": each piece stays whole when the line wraps
-  const seg = [`r/${esc(r.s)}`, `u/${esc(r.a)}`, esc(when), r.sc == null ? '' : `${num(r.sc)} upvote${r.sc === 1 ? '' : 's'}`, r.nc == null ? '' : `${num(r.nc)} comment${r.nc === 1 ? '' : 's'}`].filter(Boolean);
-  return seg.map((s, i) => `<span class="ms">${s}${i < seg.length - 1 ? ' ·' : ''}</span>`).join(' ');
+const metaHtml = r => {   // "r/sub · u/user" and "4y · ▲ 12 · 💬 3": each group stays whole, so the date, votes and comments never split
+  const when = r.pd ? isoFmt(r.pd) : (r.c ? ago(r.c) : '');
+  const a = [`r/${esc(r.s)}`, `u/${esc(r.a)}`].join(' · '), b = [esc(when), r.sc == null ? '' : `${IC.upv} ${num(r.sc)}`, r.nc == null ? '' : `${IC.cmv} ${num(r.nc)}`].filter(Boolean).join(' · ');
+  return `<span class="mg">${a}${b ? ' ·' : ''}</span> <span class="mg">${b}</span>`;
 };
 function infoHtml(r, x, noAges) {   // caption, then ages
   const part = x.part && r.mg ? r.mg.find(q => q.id === x.part) : null;
   return (part ? `<div class="cap mu">${esc(part.t)}</div>` : '') + (x.c ? `<div class="cap">${esc(x.c)}</div>` : '') + (noAges ? '' : ageHtml(r, x.s));
 }
 function slideHtml(r, x) {
-  const btn = x.rg ? `<button class="rgb" data-rg="${esc(x.rg)}">${IC.play} Play RedGifs</button>` : x.rv ? `<button class="rgb" data-rv="${esc(x.rv)}">${IC.play} Play video</button>` : '';
-  return `<div class="sl">${x.u ? imgTag(x) : bangHtml}${btn}</div>`;
+  const seg = x.rg ? `<div class="seg"><button class="on" data-sm="p">Preview</button><button data-sm="r" data-rg="${esc(x.rg)}">RedGifs</button></div>` : '';
+  return `<div class="sl">${x.u ? imgTag(x) : bangHtml}${x.rv ? vidTag(x) : ''}${seg}</div>`;
 }
-const cropRatio = r => { const f = r.im[0]; return f && f.w && f.h ? Math.max(.7, Math.min(1.91, f.w / f.h)) : .8; };
+const cropRatio = r => { const f = V(r)[0]; return f && f.w && f.h ? Math.max(.7, Math.min(1.91, f.w / f.h)) : .8; };
+/* scrolling dots, like the Reddit app: five at a time, the edge ones shrink when more images lie beyond */
+const dotsHtml = n => `<div class="dots" data-n="${n}" style="width:${Math.min(n, 5) * 11}px"><div class="dr">${'<i></i>'.repeat(n)}</div></div>`;
+function setDots(d, i) {
+  if (!d || !d.firstElementChild) return; const n = +d.dataset.n, win = n > 5, w = win ? Math.max(0, Math.min(n - 5, i - 3)) : 0;
+  d.firstElementChild.style.transform = `translateX(${-w * 11}px)`;
+  [...d.firstElementChild.children].forEach((x, k) => { const p = k - w; x.className = (k === i ? 'on ' : '') + (win && k !== i && ((p === 0 && w > 0) || (p === 4 && w < n - 5)) ? 's' : ''); });
+}
+let pillT = 0;
+const pillShow = p => { p.classList.remove('fade'); clearTimeout(pillT); pillT = setTimeout(() => p.classList.add('fade'), 2500); };
 function updCar(s) {
   const i = Math.round(s.scrollLeft / (s.clientWidth || 1)), box = s.closest('.mwrap, .fm'); if (!box) return;
-  const p = box.querySelector('.cpill'); if (p) p.textContent = `${i + 1}/${s.children.length}`;
-  const d = box.querySelector('.dots'); if (d) [...d.children].forEach((x, k) => x.classList.toggle('on', k === i));
+  const p = box.querySelector('.cpill'); if (p) { p.textContent = `${i + 1}/${s.children.length}`; if (s.id === 'pslides') pillShow(p); }
+  setDots(box.querySelector('.dots'), i);
   box.querySelectorAll('.pi').forEach((x, k) => x.classList.toggle('on', k === i));
 }
 document.addEventListener('scroll', e => {
   const s = e.target; if (!s || !s.classList) return;
-  if (s.id === 'vslides') { if (!VW) return; const i = Math.round(s.scrollLeft / (s.clientWidth || 1)); if (i !== VW.idx && i >= 0 && i < VW.r.im.length) { VW.idx = i; vwUpd(); } }
+  if (s.id === 'vslides') { if (!VW) return; const i = Math.round(s.scrollLeft / (s.clientWidth || 1)); if (i !== VW.idx && i >= 0 && i < VW.ims.length) { VW.idx = i; vwUpd(); } }
   else if (s.classList.contains('slides')) updCar(s);
 }, true);
 
 async function openPost(id, fromHash) {
   const r = BYID.get(id); if (!r) return;
-  curPost = r; const n = r.im.length;
+  curPost = r; const ims = snap(r), n = ims.length;
   const whole = new Set(r.tags || []), part = new Set(); Object.values(r.it || {}).forEach(ts => (ts || []).forEach(t => { if (!whole.has(t)) part.add(t); }));
   const tg = sortTags([...whole, ...part]).map(t => `<span data-fk="tag" data-fv="${esc(t)}">${chip(t, '', '', false, false, part.has(t))}</span>`).join('');
   const pm = new Map(); Object.entries(r.pe || {}).forEach(([k, ns]) => (ns || []).forEach(nm => { pm.set(nm, (pm.get(nm) === false) ? false : k === '*'); }));
   const pp = [...pm].sort((a, b) => ci(a[0], b[0])).map(([nm, wh]) => `<span data-fk="person" data-fv="${esc(nm)}">${chip(nm, 'person', '', false, false, !wh)}</span>`).join('');
-  const anyInfo = r.im.some(x => infoHtml(r, x));
-  const media = n ? `<div class="mwrap">${n > 1 ? `<span class="cpill">1/${n}</span>` : ''}<div class="slides" id="pslides" style="aspect-ratio:${cropRatio(r)}">${r.im.map(x => slideHtml(r, x)).join('')}</div>${n > 1 ? `<div class="dots">${r.im.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}${anyInfo ? `<div class="pinfo">${r.im.map((x, i) => `<div class="pi${i ? '' : ' on'}">${infoHtml(r, x)}</div>`).join('')}</div>` : ''}</div>` : '';
-  const when = r.pd ? isoFmt(r.pd) : (r.c ? ago(r.c) + ' ago' : '');
-  $('#pscroll').innerHTML = `<h1 class="ptitle">${esc(r.t)}</h1><div class="pmeta">${metaHtml(r, when)}</div>` + (tg || pp ? `<div class="pcl">${tg}${pp}</div>` : '') + media
+  const anyInfo = ims.some(x => infoHtml(r, x));
+  const media = n ? `<div class="mwrap">${n > 1 ? `<span class="cpill">1/${n}</span>` : ''}<div class="slides" id="pslides" style="aspect-ratio:${cropRatio(r)}">${ims.map(x => slideHtml(r, x)).join('')}</div>${n > 1 ? dotsHtml(n) : ''}${anyInfo ? `<div class="pinfo">${ims.map((x, i) => `<div class="pi${i ? '' : ' on'}">${infoHtml(r, x)}</div>`).join('')}</div>` : ''}</div>` : '';
+  $('#pscroll').innerHTML = `<h1 class="ptitle">${esc(r.t)}</h1><div class="pmeta">${metaHtml(r)}</div>` + (tg || pp ? `<div class="pcl">${tg}${pp}</div>` : '') + media
     + (r.st ? `<div class="pself">${md(r.st)}</div>` : '') + `<div id="cbox" class="cwrap"><div class="chd"><span>Loading comments…</span></div></div>`;
+  setDots($('#pscroll .dots'), 0); const pill = $('#pscroll .cpill'); if (pill) pillShow(pill);
   $('#pcake').hidden = !hasBdays(r); $('#pcake').innerHTML = IC.cake.replace(/width="13" height="13"/, 'width="22" height="22"'); $('#pcake').classList.toggle('on', agesOn);
   $('#pscroll').scrollTop = 0; $('#post').classList.add('open'); $('#post').setAttribute('aria-hidden', 'false');
   if (!fromHash) location.hash = 'post-' + id;
@@ -628,21 +736,24 @@ function closePostUI() {
 function closePost() { if (/^#(post|img)-/.test(location.hash)) history.back(); else closePostUI(); }
 
 function vwUpd() {
-  const r = VW.r, i = VW.idx, x = r.im[i] || {};
-  $('#vcnt').textContent = r.im.length > 1 ? `${i + 1}/${r.im.length}` : '';
-  $('#vcap').innerHTML = infoHtml(r, x); $('#vshc').innerHTML = infoHtml(r, x, true);
+  const r = VW.r, i = VW.idx, x = VW.ims[i] || {};
+  $('#vcnt').textContent = VW.ims.length > 1 ? `${i + 1}/${VW.ims.length}` : '';
+  $('#vcap').innerHTML = infoHtml(r, x); $('#vshc').innerHTML = infoHtml(r, x, true); setDots($('#vdots'), i);
 }
 function openViewer(id, idx, fromHash) {
-  const r = BYID.get(id); if (!r || !r.im.length || VW) return;
-  VW = { r, idx: Math.max(0, Math.min(r.im.length - 1, idx || 0)), sheet: false };
-  const s = $('#vslides'); s.innerHTML = r.im.map(x => `<div class="vs">${x.u ? imgTag(x) : bangHtml}</div>`).join('');
-  const w = $('#vw'); w.classList.remove('sh'); w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
+  const r = BYID.get(id); if (!r || !V(r).length || VW) return;
+  const ims = V(r), n = ims.length;
+  VW = { r, ims, idx: Math.max(0, Math.min(n - 1, idx || 0)), sheet: false };
+  const s = $('#vslides'); s.innerHTML = ims.map(x => `<div class="vs">${x.u ? imgTag(x) : bangHtml}${x.rv ? vidTag(x) : ''}</div>`).join('');
+  const d = $('#vdots'); d.hidden = n < 2; d.dataset.n = n; d.style.width = Math.min(n, 5) * 11 + 'px'; d.innerHTML = '<div class="dr">' + '<i></i>'.repeat(n) + '</div>';
+  $('#vtt').textContent = r.t;
+  const w = $('#vw'); w.classList.remove('sh', 'ui0'); w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
   s.style.scrollBehavior = 'auto'; s.scrollLeft = VW.idx * s.clientWidth; vwUpd();
   if (!fromHash) location.hash = 'img-' + id;
 }
 function closeViewerUI() {
   if (!VW) return; const i = VW.idx;
-  const w = $('#vw'); w.classList.remove('open', 'sh'); w.setAttribute('aria-hidden', 'true'); VW = null;
+  const w = $('#vw'); w.classList.remove('open', 'sh', 'ui0'); w.setAttribute('aria-hidden', 'true'); VW = null;
   const s = $('#pslides'); if (s && curPost) { s.style.scrollBehavior = 'auto'; s.scrollLeft = i * s.clientWidth; updCar(s); }
   setTimeout(() => { if (!VW) $('#vslides').innerHTML = ''; }, 250);
 }
@@ -675,11 +786,31 @@ function route() {
 window.addEventListener('hashchange', route);
 $('#pback').onclick = closePost;
 $('#pcake').onclick = () => { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); if (curPost) { const id = curPost.id, y = $('#pscroll').scrollTop; openPost(id, true).then(() => { $('#pscroll').scrollTop = y; }); } };
+{   // swipe the comments sheet / the viewer: down closes, up opens comments; swipe right on a post goes back; swipe between grid and single column
+  const vs = $('#vslides'); let g = null;
+  vs.addEventListener('touchstart', e => { g = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  vs.addEventListener('touchend', e => {
+    if (!g || !VW) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y; g = null;
+    if (Math.abs(dy) < 70 || Math.abs(dy) < Math.abs(dx) * 1.5) return;
+    if (dy > 0) { if (VW.sheet) closeSheet(); else viewerBack(); } else if (!VW.sheet) openSheet();
+  }, { passive: true });
+  const p = $('#post'); let q = null;
+  p.addEventListener('touchstart', e => { q = null; if (e.touches.length !== 1) return; const t = e.touches[0]; if (t.clientX < 24 || e.target.closest('.slides, iframe')) return; q = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  p.addEventListener('touchend', e => { if (!q) return; const t = e.changedTouches[0], dx = t.clientX - q.x, dy = t.clientY - q.y; q = null; if (dx > 70 && dx > Math.abs(dy) * 1.8 && curPost) closePost(); }, { passive: true });
+  let m = null;
+  document.addEventListener('touchstart', e => { m = null; if (e.touches.length !== 1 || curPost || VW || !$('#sheetwrap').hidden || $('#app').hidden) return; if (e.target.closest('.slides, #hdr, #up')) return; m = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!m) return; const t = e.changedTouches[0], dx = t.clientX - m.x, dy = t.clientY - m.y, x0 = m.x; m = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    if (dx < 0 && view === 'grid') switchView('feed', true); else if (dx > 0 && view === 'feed' && x0 > 24) switchView('grid', true);
+  }, { passive: true });
+}
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('#up')) { if (JUMP) doJump(); else window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (t.closest('#vx')) { viewerBack(); return; }
   if (t.closest('#vcb')) { openSheet(); return; }
-  if (VW && VW.sheet && t.closest('#vslides')) { closeSheet(); return; }
+  if (VW && t.closest('#vslides')) { if (VW.sheet) closeSheet(); else $('#vw').classList.toggle('ui0'); return; }
   const card = t.closest('.tile, .fc');
   if (card && !t.closest('#post, #vw')) {
     const fm = t.closest('.fm');
@@ -687,15 +818,15 @@ document.addEventListener('click', e => {
     else openPost(card.dataset.id);
     return;
   }
-  const rgb = t.closest('.rgb');
-  if (rgb) {
-    const sl = rgb.parentElement; sl.dataset.orig = sl.innerHTML;
-    if (rgb.dataset.rg) sl.innerHTML = `<iframe src="https://www.redgifs.com/ifr/${esc(rgb.dataset.rg)}" allow="fullscreen; autoplay" allowfullscreen></iframe><button class="rgb top" data-back="1">Show preview</button>`;
-    else sl.innerHTML = `<video src="${esc(rgb.dataset.rv)}" controls playsinline muted loop autoplay></video><button class="rgb top" data-back="1">Show preview</button>`;
+  const sm = t.closest('[data-sm]');
+  if (sm) {   // Preview <-> RedGifs, both ways
+    const sl = sm.closest('.sl'), rg = sm.dataset.sm === 'r', f = sl.querySelector('iframe');
+    sl.querySelectorAll('[data-sm]').forEach(b => b.classList.toggle('on', b === sm));
+    if (rg && !f) { sl.classList.add('rgon'); sl.insertAdjacentHTML('afterbegin', `<iframe src="https://www.redgifs.com/ifr/${esc(sm.dataset.rg)}" allow="fullscreen; autoplay" allowfullscreen></iframe>`); }
+    else if (!rg) { if (f) f.remove(); sl.classList.remove('rgon'); }
     return;
   }
-  const back = t.closest('[data-back]'); if (back) { const sl = back.parentElement; sl.innerHTML = sl.dataset.orig || ''; return; }
-  const pic = t.closest('#pslides .sl'); if (pic && t.closest('img.mi, .bang') && curPost) { openViewer(curPost.id, [...pic.parentElement.children].indexOf(pic)); return; }
+  const pic = t.closest('#pslides .sl'); if (pic && t.closest('img.mi, .bang, video.mv') && curPost) { openViewer(curPost.id, [...pic.parentElement.children].indexOf(pic)); return; }
   const fk = t.closest('[data-fk]'); if (fk && t.closest('#post')) { const it = { k: fk.dataset.fk, v: fk.dataset.fv }; closePost(); setTimeout(() => { chips = []; addChip(it); }, 120); return; }
   const cx = t.closest('.cexp'); if (cx) { e.preventDefault(); const host = cx.closest('.cwrap'), col = cx.textContent === 'Collapse all'; host.querySelectorAll('.cl>.cm').forEach(c => c.classList.toggle('col', col)); cx.textContent = col ? 'Expand all' : 'Collapse all'; return; }
   const mo = t.closest('.more'); if (mo) { moreC(mo.closest('.cwrap')); return; }
@@ -707,15 +838,25 @@ document.addEventListener('click', e => {
 function openMenu() {
   const sw = on => `<span class="sw${on ? ' on' : ''}"></span>`;
   $('#sheet').innerHTML = `<h3>Sort by</h3>` + SORTS.map(([k, l]) => `<button class="row" data-sort="${k}"><span class="ck2">${sortBy === k ? '✓' : ''}</span><span class="l">${l}</span></button>`).join('')
-    + `<h3>Show</h3><button class="row" data-tog="noimg"><span class="l">Posts without images</span>${sw(showNoImg)}</button><button class="row" data-tog="ages"><span class="l">Ages and birthdays</span>${sw(agesOn)}</button>`
-    + `<h3>Backup</h3><div class="note">${KV ? `${POSTS.length.toLocaleString()} posts loaded ${new Date(KV.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</div><label class="row" for="file2"><span class="l">Replace backup file…</span></label>`;
+    + `<h3>Show</h3><button class="row" data-tog="noimg"><span class="l">Posts without images</span>${sw(showNoImg)}</button>`
+    + `<button class="row" data-tog="web"><span class="l">Show web-only posts</span>${sw(showWeb)}</button>`
+    + `<div class="note">Off hides posts whose images all show “View on web”. If some images load, the post stays and only the broken ones are skipped.</div>`
+    + `<button class="row" data-tog="ages"><span class="l">Ages and birthdays</span>${sw(agesOn)}</button>`
+    + `<h3>Backup</h3><div class="note">${KV ? `${POSTS.length.toLocaleString()} posts loaded ${new Date(KV.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</div><label class="row" for="file2"><span class="l">Replace backup file…</span></label>`
+    + `<button class="row" data-act="resetbad"><span class="l">Forget failed images <span class="mu">(${BAD.size.toLocaleString()})</span></span></button>`;
   $('#sheetwrap').hidden = false;
 }
 $('#mb').onclick = openMenu;
 $('#sheetbg').onclick = () => { $('#sheetwrap').hidden = true; };
 $('#sheet').addEventListener('click', e => {
   const s = e.target.closest('[data-sort]'); if (s) { sortBy = s.dataset.sort; lsSet('sort', sortBy); if (sortBy === 'random') seed = (Math.random() * 1e9) | 0; $('#sheetwrap').hidden = true; recompute(); return; }
-  const t = e.target.closest('[data-tog]'); if (t) { if (t.dataset.tog === 'noimg') { showNoImg = !showNoImg; lsSet('noimg', showNoImg ? '1' : '0'); recompute(); } else { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); } openMenu(); }
+  if (e.target.closest('[data-act="resetbad"]')) { BAD.clear(); lsSet('bad', '[]'); toast('Failed images forgotten'); $('#sheetwrap').hidden = true; recompute(); return; }
+  const t = e.target.closest('[data-tog]'); if (t) {
+    if (t.dataset.tog === 'noimg') { showNoImg = !showNoImg; lsSet('noimg', showNoImg ? '1' : '0'); recompute(); }
+    else if (t.dataset.tog === 'web') { showWeb = !showWeb; lsSet('web', showWeb ? '1' : '0'); recompute(); }
+    else { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); }
+    openMenu();
+  }
 });
 
 /* ---------- start-up and import ---------- */
