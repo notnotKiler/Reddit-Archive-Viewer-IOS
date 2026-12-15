@@ -25,17 +25,19 @@ svg{flex:none}
 [hidden]{display:none!important}
 
 /* header */
-#hdr{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(var(--sat) + 8px) calc(10px + var(--sar)) 6px calc(10px + var(--sal));border-bottom:1px solid var(--bd)}
+#hdr{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(var(--sat) + 8px) calc(10px + var(--sar)) 8px calc(10px + var(--sal));border-bottom:1px solid var(--bd)}
 #hrow{display:flex;gap:8px;align-items:flex-start}
-.ib{width:44px;height:40px;border-radius:20px;background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--tx);flex:none}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--tx);flex:none}
 .ib:active{filter:brightness(1.3)}
-.tin{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;min-height:40px;padding:3px 6px 3px 12px;border-radius:20px;background:var(--raised);border:1px solid transparent;cursor:text}
+.tin{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;position:relative;min-height:40px;padding:1px 4px 1px 12px;border-radius:20px;background:var(--raised);border:1px solid transparent;cursor:text}
 .tin:focus-within{border-color:var(--mu)}
 .tin .sg{display:flex;align-items:center;color:var(--mu);padding-right:6px}
 .tin .tinp{flex:1;min-width:70px;border:0;background:transparent;padding:6px 2px;outline:0;font-size:16px}
 .tin .tx{display:none;margin-left:auto;color:var(--mu);width:30px;height:30px;font-size:15px}
 .tin.has .tx{display:block}
-#cnt{font-size:12px;color:var(--mu);padding:5px 4px 0}
+.tin .ph{position:absolute;left:34px;right:10px;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden;color:var(--mu);font-size:14px;pointer-events:none}
+.tin .ph small{font-size:11px;margin-left:4px}
+.tin.hc .tinp::placeholder{font-size:13px}
 #sug{position:absolute;left:0;right:0;top:100%;background:var(--surface);border-bottom:1px solid var(--bd);max-height:min(56vh,420px);overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 12px 24px rgba(0,0,0,.5)}
 .acl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:10px 16px 4px}
 .acr{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--bd);min-height:44px}
@@ -63,42 +65,34 @@ svg{flex:none}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px calc(2px + var(--sar)) 2px calc(2px + var(--sal))}
 .tile{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--surface);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 160px}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.tbadge{position:absolute;top:5px;right:5px;display:flex;align-items:center;gap:3px;background:rgba(0,0,0,.6);border-radius:10px;padding:2px 6px 2px 5px;font-size:11px;font-weight:600;color:#fff}
+.tbadge{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-size:12px;font-weight:600;color:#fff}
 .tplay{position:absolute;left:5px;bottom:5px;width:22px;height:22px;border-radius:11px;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;color:#fff}
 .bang{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--mu);font-size:11px;text-align:center;padding:4px;background:var(--surface)}
 .tile .bang svg{width:26px;height:26px}
-.sm .bang,.fm .bang{position:static;min-height:220px;font-size:14px}
-.sm .bang svg,.fm .bang svg{width:38px;height:38px}
-.sm .bang{width:100%}
 
 /* feed (1x1) */
-#feed .fc{border-bottom:8px solid #000;padding:10px 0 4px;cursor:pointer}
-.fh{padding:0 calc(14px + var(--sar)) 0 calc(14px + var(--sal));font-size:12.5px;color:var(--mu)}
-.fh b{color:var(--tx);font-weight:600}
-.ft{padding:4px calc(14px + var(--sar)) 8px calc(14px + var(--sal));font-size:17px;font-weight:600;line-height:1.28;margin:0;overflow-wrap:anywhere}
+#feed .fc{border-bottom:8px solid #000;padding:12px 0 0;cursor:pointer}
+.fh{padding:0 calc(14px + var(--sar)) 10px calc(14px + var(--sal))}
+.ft{padding:0 calc(14px + var(--sar)) 4px calc(14px + var(--sal));font-size:17px;font-weight:600;line-height:1.28;margin:0;overflow-wrap:anywhere}
 .fm{position:relative;background:#000;overflow:hidden}
-.ff{display:flex;gap:8px;padding:9px calc(12px + var(--sar)) 6px calc(12px + var(--sal))}
-.pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--raised);font-size:13px;font-weight:600}
-.pill svg{color:var(--mu)}
-.pill.up svg{color:var(--ac)}
 
-/* carousels */
+/* carousels (cropped to the first image's shape, like the Reddit app) */
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
 .slides::-webkit-scrollbar{display:none}
-.sl{flex:0 0 100%;scroll-snap-align:center;min-width:0;position:relative}
-.sm{position:relative;background:#000;display:flex;align-items:center;justify-content:center}
-.sm img{display:block;width:100%;max-height:78vh;object-fit:contain}
-.fm .slides .sl{display:flex}
-.fm img{width:100%;height:100%;object-fit:cover;display:block}
+.slides .sl{flex:0 0 100%;scroll-snap-align:center;min-width:0;position:relative;background:#000;overflow:hidden}
+.slides .sl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slides .bang{font-size:14px}.slides .bang svg{width:38px;height:38px}
+.slides iframe,.slides video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+.mwrap{position:relative;margin-bottom:6px}
 .cpill{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;z-index:2;pointer-events:none}
-.dots{display:flex;justify-content:center;gap:5px;padding:8px 0 2px}
+.dots{display:flex;justify-content:center;gap:5px;padding:9px 0 2px}
 .dots i{width:6px;height:6px;border-radius:3px;background:var(--bd)}
 .dots i.on{background:var(--tx)}
 .rgb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;border-radius:18px;padding:8px 16px;font-weight:600;font-size:14px;z-index:2;display:flex;gap:6px;align-items:center;white-space:nowrap}
 .rgb.top{bottom:auto;top:10px;left:10px;transform:none;padding:5px 12px;font-size:12px}
-.sm iframe{width:100%;border:0;display:block;background:#000}
-.sm video{width:100%;max-height:78vh;display:block;background:#000}
-.sinfo{padding:8px calc(14px + var(--sar)) 4px calc(14px + var(--sal))}
+.pinfo{display:grid;padding:0 calc(14px + var(--sar)) 0 calc(14px + var(--sal))}
+.pi{grid-area:1/1;visibility:hidden;padding:6px 0 2px}
+.pi.on{visibility:visible}
 .age{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0}
 .age b{font-weight:600}
 .age span{display:inline-flex;align-items:center;gap:4px;color:var(--mu);font-size:12px}
@@ -107,36 +101,65 @@ svg{flex:none}
 /* post page */
 #post{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;visibility:hidden;padding-left:var(--sal);padding-right:var(--sar)}
 #post.open{transform:none;visibility:visible}
-#pnav{display:flex;align-items:center;gap:6px;padding:calc(var(--sat) + 4px) 8px 4px;border-bottom:1px solid var(--bd);background:var(--bg);flex:none}
-#pnav .t{flex:1;min-width:0;text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#pnav .ib{background:transparent;width:44px}
+#pnav{display:flex;align-items:center;padding:calc(var(--sat) + 4px) 8px 2px;background:var(--bg);flex:none}
+#pnav .t{flex:1}
+#pnav .ib{background:transparent}
 #pnav .ib.on{color:var(--ac)}
 #pscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(30px + var(--sab))}
-.pmeta{padding:12px 14px 0;font-size:13px;color:var(--mu)}
-.pmeta b{color:var(--tx);font-weight:600}
-.ptitle{padding:4px 14px 8px;margin:0;font-size:19px;line-height:1.28;font-weight:700;overflow-wrap:anywhere}
-.pcl{padding:0 14px 8px;display:flex;flex-wrap:wrap}
+.ptitle{padding:6px 14px 4px;margin:0;font-size:19px;line-height:1.28;font-weight:700;overflow-wrap:anywhere}
+.pmeta,.fh{font-size:13px;color:var(--mu);line-height:1.5}
+.pmeta{padding:0 14px 10px}
+.ms{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.pcl{padding:0 14px 10px;display:flex;flex-wrap:wrap}
 .pcl .tagchip{cursor:pointer}
 .pself{padding:4px 14px 10px;font-size:15px;overflow-wrap:anywhere}
-.pact{display:flex;gap:8px;padding:6px 14px 12px;border-bottom:1px solid var(--bd)}
 .chd{padding:12px 14px 4px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between}
 
-/* comments */
+/* comments: one plain grey thread line; tap it (or a comment's header) to collapse */
 .cm{padding:8px 0 0 0}
-.cmh{display:flex;flex-wrap:wrap;align-items:center;font-size:12.5px;gap:0;min-height:20px}
+.cmh{display:flex;flex-wrap:wrap;align-items:center;font-size:12.5px;gap:0;min-height:22px;cursor:pointer}
 .cmh b{font-weight:600}
 .cmh .opb{color:#fff;background:var(--ac);font-size:10px;font-weight:700;border-radius:3px;padding:0 4px;margin-left:5px}
 .rc{display:none;color:var(--mu)}
 .cmb{font-size:15px;line-height:1.38;padding:2px 0 4px;overflow-wrap:anywhere}
 .cmb p{margin:0 0 7px}
 .cmb blockquote{margin:2px 0 7px;padding:1px 0 1px 9px;border-left:3px solid var(--bd);color:var(--mu)}
-.ck{margin-left:3px;padding-left:11px;border-left:2px solid var(--lc,#2c3136)}
-#clist>.cm{padding-left:14px;padding-right:14px;border-bottom:1px solid var(--bd)}
-.cm[data-d="0"]>.ck{--lc:#e5484d}.cm[data-d="1"]>.ck{--lc:#f59e0b}.cm[data-d="2"]>.ck{--lc:#22a05a}.cm[data-d="3"]>.ck{--lc:#3b82f6}.cm[data-d="4"]>.ck{--lc:#935ce6}
+.ck{position:relative;margin-left:2px;padding-left:14px}
+.tl{position:absolute;left:-6px;top:0;bottom:0;width:16px;cursor:pointer;z-index:1}
+.tl::after{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;border-radius:1px;background:#3a4047}
+.tl:active::after{background:var(--mu)}
+.cl>.cm{padding-left:14px;padding-right:14px;border-bottom:1px solid var(--bd)}
 .cm.col>.cmb,.cm.col>.ck{display:none}.cm.col .rc{display:inline}.cm.col .cmh{opacity:.6}
 .mp{padding:14px;background:var(--surface);border-bottom:1px solid var(--bd);font-size:14px}
 .mp span{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
 .more{display:block;width:calc(100% - 28px);margin:12px 14px;height:42px;border-radius:21px;background:var(--raised);font-weight:600}
+
+/* full-screen image viewer with the comments sheet */
+#vw{position:fixed;inset:0;z-index:70;background:#000;visibility:hidden;opacity:0;transition:opacity .18s}
+#vw.open{visibility:visible;opacity:1}
+.vslides{position:absolute;left:0;right:0;top:0;height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;transition:height .3s ease}
+.vslides::-webkit-scrollbar{display:none}
+#vw.sh .vslides{height:33.333%}
+.vs{flex:0 0 100%;height:100%;min-width:0;scroll-snap-align:center;position:relative}
+.vs>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.vs .bang{background:#000;font-size:14px}.vs .bang svg{width:38px;height:38px}
+.vx{position:absolute;top:calc(var(--sat) + 10px);left:calc(12px + var(--sal));width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;display:flex;align-items:center;justify-content:center;z-index:6}
+.vcnt{position:absolute;top:calc(var(--sat) + 18px);right:calc(14px + var(--sar));background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;z-index:5}
+.vcnt:empty{display:none}
+.vg{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none;transition:opacity .2s}
+.vcap{position:absolute;bottom:calc(var(--sab) + 14px);left:calc(16px + var(--sal));right:calc(76px + var(--sar));text-align:right;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none;z-index:2;overflow-wrap:anywhere;transition:opacity .2s}
+.vcap .cap{color:#fff}.vcap .mu{color:rgba(255,255,255,.7)}
+.vcap .age{justify-content:flex-end;color:#fff;font-size:14px}.vcap .age span{color:rgba(255,255,255,.8)}
+.vcb{position:absolute;bottom:calc(var(--sab) + 14px);right:calc(14px + var(--sar));width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3;transition:opacity .2s}
+#vw.sh .vg,#vw.sh .vcap,#vw.sh .vcb{opacity:0;pointer-events:none}
+#vsheet{position:absolute;left:0;right:0;bottom:0;height:66.667%;background:var(--bg);border-radius:16px 16px 0 0;transform:translateY(102%);transition:transform .3s ease;display:flex;flex-direction:column;z-index:4;box-shadow:0 -10px 30px rgba(0,0,0,.55);padding-bottom:0}
+#vw.sh #vsheet{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:#3a4047;margin:8px auto 2px;flex:none}
+.vsh{flex:none;padding:6px 16px 10px;border-bottom:1px solid var(--bd);max-height:38%;overflow-y:auto}
+#vshc:empty{display:none}
+#vshc .cap{color:var(--mu);font-size:13px}
+#vsht{margin:2px 0 0;font-size:17px;font-weight:700;line-height:1.28;overflow-wrap:anywhere}
+.vsc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(24px + var(--sab))}
 
 /* sheets, empty, toast */
 #sheetbg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55)}
@@ -166,12 +189,11 @@ svg{flex:none}
 <div id="app" hidden>
   <header id="hdr">
     <div id="hrow">
-      <div class="tin" id="ti"><span class="sg"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></svg></span><input class="tinp" id="q" placeholder="Search tags or people" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search">✕</button></div>
+      <div class="tin" id="ti"><span class="sg"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search">✕</button></div>
       <button class="ib" id="vb" aria-label="Switch grid and single column"></button>
-      <button class="ib" id="mb" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+      <button class="ib" id="mb" aria-label="Filters and sorting"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 2.5h13L9.6 8.6v5l-3.2-1.8V8.6z"/></svg></button>
     </div>
-    <div id="cnt"></div>
-    <div id="sug" hidden></div>
+        <div id="sug" hidden></div>
   </header>
   <main><div id="grid"></div><div id="feed" hidden></div><div id="sent"></div><div class="none" id="none" hidden>No posts match.</div></main>
 </div>
@@ -185,8 +207,17 @@ svg{flex:none}
 </div>
 
 <section id="post" aria-hidden="true">
-  <div id="pnav"><button class="ib" id="pback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t" id="ptitle"></div><button class="ib" id="pcake" aria-label="Show or hide ages" hidden></button></div>
+  <div id="pnav"><button class="ib" id="pback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t"></div><button class="ib" id="pcake" aria-label="Show or hide ages" hidden></button></div>
   <div id="pscroll"></div>
+</section>
+<section id="vw" aria-hidden="true">
+  <div class="vslides" id="vslides"></div>
+  <div class="vg"></div>
+  <button class="vx" id="vx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <span class="vcnt" id="vcnt"></span>
+  <div class="vcap" id="vcap"></div>
+  <button class="vcb" id="vcb" aria-label="Comments"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></button>
+  <div id="vsheet"><div class="grab"></div><div class="vsh"><div id="vshc"></div><h2 id="vsht"></h2></div><div class="vsc cwrap" id="vsc"></div></div>
 </section>
 <div id="sheetwrap" hidden><div id="sheetbg"></div><div id="sheet"></div></div>
 <input type="file" id="file2" accept=".json,application/json" hidden>
@@ -210,8 +241,8 @@ function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidde
 
 /* ---------- icons ---------- */
 const IC = {
-  grid: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
-  one: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="8" rx="2"/><rect x="4" y="13" width="16" height="8" rx="2"/></svg>',
+  grid: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
+  one: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>',
   user: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   tag: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/></svg>',
   folder: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>',
@@ -412,12 +443,17 @@ function suggest(raw) {
 }
 const sugIcon = k => k === 'person' ? IC.user.replace('width="11" height="11"', 'width="16" height="16"') : k === 'folder' ? IC.folder : IC.tag;
 
+function updPh() {
+  const inp = $('#q'), ti = $('#ti'), n = LIST.length, t = applied.length ? `${n.toLocaleString()} of ${POSTS.length.toLocaleString()} posts` : `${n.toLocaleString()} posts`;
+  ti.classList.toggle('has', chips.length > 0 || !!inp.value); ti.classList.toggle('hc', chips.length > 0);
+  $('#ph').innerHTML = `Search tags or people <small>(${t})</small>`; $('#ph').hidden = chips.length > 0 || !!inp.value;
+  inp.placeholder = chips.length ? t : '';
+}
 function renderChips() {
   const ti = $('#ti'); ti.querySelectorAll('.tagchip').forEach(x => x.remove());
   const inp = $('#q');
   chips.forEach((it, i) => inp.insertAdjacentHTML('beforebegin', chip(chipText(it), chipKind(it.k), `<button type="button" data-i="${i}" aria-label="Remove">✕</button>`, it.neg, it.plus)));
-  ti.classList.toggle('has', chips.length > 0 || !!inp.value);
-  inp.placeholder = chips.length ? 'Add another tag…' : 'Search tags or people';
+  updPh();
 }
 function addChip(c) {
   if (!c || !c.v) return;
@@ -448,7 +484,7 @@ function showSug() {
 const hideSug = () => { $('#sug').hidden = true; };
 {
   const inp = $('#q');
-  inp.addEventListener('focus', showSug); inp.addEventListener('input', () => { $('#ti').classList.toggle('has', chips.length > 0 || !!inp.value); showSug(); });
+  inp.addEventListener('focus', showSug); inp.addEventListener('input', () => { updPh(); showSug(); });
   inp.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const v = inp.value.trim().replace(/,+$/, ''); if (!v) { inp.blur(); hideSug(); return; } const c = cands.find(x => x.disp && x.disp.toLowerCase() === v.toLowerCase()); addChip(c || makeChip(v)); showSug(); }
     else if (e.key === 'Backspace' && !inp.value && chips.length) { chips.pop(); applyChips(); showSug(); }
@@ -470,20 +506,20 @@ function recompute() {
   const f = { saved: (a, b) => b.sv - a.sv, savedold: (a, b) => a.sv - b.sv, new: (a, b) => b.c - a.c, old: (a, b) => a.c - b.c, score: (a, b) => (b.sc ?? 0) - (a.sc ?? 0), comments: (a, b) => (b.nc ?? 0) - (a.nc ?? 0), images: (a, b) => b.im.length - a.im.length, random: (a, b) => rk(a.id) - rk(b.id) }[sortBy] || ((a, b) => b.sv - a.sv);
   L.sort(f); LIST = L; shown = 0;
   $('#grid').innerHTML = ''; $('#feed').innerHTML = '';
-  $('#cnt').textContent = `${L.length.toLocaleString()} post${L.length === 1 ? '' : 's'}` + (applied.length ? ` of ${POSTS.length.toLocaleString()}` : '');
+  updPh();
   $('#none').hidden = L.length > 0; window.scrollTo(0, 0); more();
 }
 const imgTag = (x, cls) => `<img class="mi" src="${esc(x.u)}" data-f="${esc(x.f || '')}" loading="lazy" decoding="async" alt="">`;
 function tileHtml(r) {
   const x = r.im[0], n = r.im.length;
-  return `<div class="tile" data-id="${esc(r.id)}">${x && x.u ? imgTag(x) : bangHtml}${n > 1 ? `<span class="tbadge">${IC.stack}${n}</span>` : ''}${r.vid ? `<span class="tplay">${IC.play}</span>` : ''}</div>`;
+  return `<div class="tile" data-id="${esc(r.id)}">${x && x.u ? imgTag(x) : bangHtml}${n > 1 ? `<span class="tbadge">${n}</span>` : ''}${r.vid ? `<span class="tplay">${IC.play}</span>` : ''}</div>`;
 }
 function feedHtml(r) {
-  const n = r.im.length, f = r.im[0], ar = f && f.w && f.h ? Math.max(.75, Math.min(1.5, f.w / f.h)) : .8;
-  const slides = r.im.map((x, i) => `<div class="sl">${x.u ? imgTag(x) : bangHtml}</div>`).join('');
-  return `<article class="fc" data-id="${esc(r.id)}"><div class="fh"><b>r/${esc(r.s)}</b> · u/${esc(r.a)} · ${ago(r.c)}</div><h2 class="ft">${esc(r.t)}</h2>`
-    + (n ? `<div class="fm" style="aspect-ratio:${ar}">${n > 1 ? `<span class="cpill">1/${n}</span>` : ''}${r.vid ? `<span class="tplay" style="left:10px;bottom:10px">${IC.play}</span>` : ''}<div class="slides" style="height:100%">${slides}</div></div>` : '')
-    + `<div class="ff"><span class="pill up">${IC.up} ${num(r.sc)}</span><span class="pill">${IC.cmt} ${num(r.nc)}</span></div></article>`;
+  const n = r.im.length, when = r.pd ? isoFmt(r.pd) : (r.c ? ago(r.c) + ' ago' : '');
+  const slides = r.im.map(x => `<div class="sl">${x.u ? imgTag(x) : bangHtml}</div>`).join('');
+  return `<article class="fc" data-id="${esc(r.id)}"><h2 class="ft">${esc(r.t)}</h2><div class="fh">${metaHtml(r, when)}</div>`
+    + (n ? `<div class="fm" style="aspect-ratio:${cropRatio(r)}">${n > 1 ? `<span class="cpill">1/${n}</span>` : ''}${r.vid ? `<span class="tplay" style="left:10px;bottom:10px">${IC.play}</span>` : ''}<div class="slides" style="height:100%">${slides}</div></div>` : '')
+    + `</article>`;
 }
 function more() {
   if (shown >= LIST.length) return;
@@ -498,14 +534,6 @@ function setView(v) {
   const y = window.scrollY; recompute(); if (false) window.scrollTo(0, y);
 }
 $('#vb').onclick = () => setView(view === 'grid' ? 'feed' : 'grid');
-$('#feed').addEventListener('scroll', () => {}, true);
-document.addEventListener('scroll', e => {   // image counter on carousels
-  const s = e.target; if (!s || !s.classList || !s.classList.contains('slides')) return;
-  const i = Math.round(s.scrollLeft / s.clientWidth), n = s.children.length, box = s.parentElement;
-  const p = box.querySelector('.cpill'); if (p) p.textContent = `${i + 1}/${n}`;
-  const d = box.parentElement && box.parentElement.querySelector('.dots'); if (d) [...d.children].forEach((x, k) => x.classList.toggle('on', k === i));
-}, true);
-
 /* ---------- images: fall back, then "View on web" ---------- */
 function failImg(img) {
   const par = img.parentElement; if (!par) return;
@@ -519,8 +547,8 @@ document.addEventListener('error', e => {
 }, true);
 document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.classList.contains('mi') && t.naturalWidth === 130 && t.naturalHeight === 60) failImg(t); }, true);   // Reddit's "image deleted" stand-in picture
 
-/* ---------- post page ---------- */
-let curPost = null, hashLock = false;
+/* ---------- post page, image viewer, comments ---------- */
+let curPost = null, VW = null, cCache = { id: '', data: [] };
 function md(src) {
   let s = String(src ?? '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x200B;/g, '');
   s = esc(s);
@@ -528,74 +556,151 @@ function md(src) {
   return s.split(/\n{2,}/).map(par => { const L = par.split('\n'); if (L.every(l => /^&gt;\s?/.test(l))) return '<blockquote>' + inline(L.map(l => l.replace(/^&gt;\s?/, '')).join('<br>')) + '</blockquote>'; return '<p>' + inline(L.map(l => l.replace(/^[*-]\s+/, '• ')).join('<br>')) + '</p>'; }).join('');
 }
 const rcOf = n => n._rc ?? (n._rc = (n.k || []).reduce((a, k) => a + 1 + rcOf(k), 0));
-function cHtml(n, d, op) {
+function cHtml(n, op) {
   if (n.m) return `<div class="mp"><b>${esc(n.t)}</b><span>u/${esc(n.a)} · r/${esc(n.s)} · ${n.n} top-level comment${n.n === 1 ? '' : 's'}</span></div>`;
   const rc = rcOf(n), k = n.k || [];
-  return `<div class="cm" data-d="${d % 5}"><div class="cmh"><b>${esc(n.a || '[deleted]')}</b>${n.a && n.a === op ? '<span class="opb">OP</span>' : ''}<span class="mu">&nbsp;· ${ago(n.c)} · ▲ ${num(n.s)}</span><span class="rc">&nbsp;· ${rc} ${rc === 1 ? 'reply' : 'replies'} hidden</span></div><div class="cmb">${md(n.b)}</div>${k.length ? `<div class="ck">${k.map(x => cHtml(x, d + 1, op)).join('')}</div>` : ''}</div>`;
+  return `<div class="cm"><div class="cmh"><b>${esc(n.a || '[deleted]')}</b>${n.a && n.a === op ? '<span class="opb">OP</span>' : ''}<span class="mu">&nbsp;· ${ago(n.c)} · ▲ ${num(n.s)}</span><span class="rc">&nbsp;· ${rc} ${rc === 1 ? 'reply' : 'replies'} hidden</span></div><div class="cmb">${md(n.b)}</div>${k.length ? `<div class="ck"><span class="tl"></span>${k.map(x => cHtml(x, op)).join('')}</div>` : ''}</div>`;
 }
-function slideHtml(r, x, i, n) {
-  const ages = ageHtml(r, x.s), cap = x.c ? `<div class="cap">${esc(x.c)}</div>` : '', info = ages || cap ? `<div class="sinfo">${ages}${cap}</div>` : '';
-  const part = x.part && r.mg ? r.mg.find(q => q.id === x.part) : null, pt = part ? `<div class="sinfo"><div class="cap mu">${esc(part.t)}</div></div>` : '';
-  const ar = x.w && x.h ? x.w / x.h : 0;
-  const btn = x.rg ? `<button class="rgb" data-rg="${esc(x.rg)}" data-ar="${ar || 1.78}">${IC.play} Play RedGifs</button>` : x.rv ? `<button class="rgb" data-rv="${esc(x.rv)}">${IC.play} Play video</button>` : '';
-  return `<div class="sl"><div class="sm" style="min-height:240px">${x.u ? imgTag(x) : bangHtml}${btn}</div>${pt}${info}</div>`;
+async function getComments(id) {
+  if (cCache.id === id) return cCache.data;
+  let c = null; try { c = idb ? await idbGet('com', id) : null; c = c ? c.data : (memCom.get(id) || []); } catch (e) { c = []; }
+  cCache = { id, data: c }; return c;
 }
+function mountComments(host, data, r, head) {
+  host._d = data; host._n = 0; host._op = r.aa[0];
+  const total = data.reduce((a, x) => a + (x.m ? 0 : 1 + rcOf(x)), 0);
+  host.innerHTML = (head ? `<div class="chd"><span>${total ? total.toLocaleString() + ' archived comment' + (total === 1 ? '' : 's') : 'No comments archived'}</span>${total ? '<a href="#" class="cexp">Collapse all</a>' : ''}</div>` : (total ? '' : '<div class="chd"><span>No comments archived</span></div>')) + '<div class="cl"></div><button class="more" hidden>Show more comments</button>';
+  moreC(host);
+}
+function moreC(host) {
+  const d = host._d, next = []; let k = 0;
+  while (host._n < d.length && k < 30) { const x = d[host._n++]; next.push(x); if (!x.m) k++; }
+  host.querySelector('.cl').insertAdjacentHTML('beforeend', next.map(x => cHtml(x, host._op)).join(''));
+  host.querySelector('.more').hidden = host._n >= d.length;
+}
+const metaHtml = (r, when) => {   // "r/sub · u/user · 4y ago · 12 upvotes · 3 comments": each piece stays whole when the line wraps
+  const seg = [`r/${esc(r.s)}`, `u/${esc(r.a)}`, esc(when), r.sc == null ? '' : `${num(r.sc)} upvote${r.sc === 1 ? '' : 's'}`, r.nc == null ? '' : `${num(r.nc)} comment${r.nc === 1 ? '' : 's'}`].filter(Boolean);
+  return seg.map((s, i) => `<span class="ms">${s}${i < seg.length - 1 ? ' ·' : ''}</span>`).join(' ');
+};
+function infoHtml(r, x, noAges) {   // caption, then ages
+  const part = x.part && r.mg ? r.mg.find(q => q.id === x.part) : null;
+  return (part ? `<div class="cap mu">${esc(part.t)}</div>` : '') + (x.c ? `<div class="cap">${esc(x.c)}</div>` : '') + (noAges ? '' : ageHtml(r, x.s));
+}
+function slideHtml(r, x) {
+  const btn = x.rg ? `<button class="rgb" data-rg="${esc(x.rg)}">${IC.play} Play RedGifs</button>` : x.rv ? `<button class="rgb" data-rv="${esc(x.rv)}">${IC.play} Play video</button>` : '';
+  return `<div class="sl">${x.u ? imgTag(x) : bangHtml}${btn}</div>`;
+}
+const cropRatio = r => { const f = r.im[0]; return f && f.w && f.h ? Math.max(.7, Math.min(1.91, f.w / f.h)) : .8; };
+function updCar(s) {
+  const i = Math.round(s.scrollLeft / (s.clientWidth || 1)), box = s.closest('.mwrap, .fm'); if (!box) return;
+  const p = box.querySelector('.cpill'); if (p) p.textContent = `${i + 1}/${s.children.length}`;
+  const d = box.querySelector('.dots'); if (d) [...d.children].forEach((x, k) => x.classList.toggle('on', k === i));
+  box.querySelectorAll('.pi').forEach((x, k) => x.classList.toggle('on', k === i));
+}
+document.addEventListener('scroll', e => {
+  const s = e.target; if (!s || !s.classList) return;
+  if (s.id === 'vslides') { if (!VW) return; const i = Math.round(s.scrollLeft / (s.clientWidth || 1)); if (i !== VW.idx && i >= 0 && i < VW.r.im.length) { VW.idx = i; vwUpd(); } }
+  else if (s.classList.contains('slides')) updCar(s);
+}, true);
+
 async function openPost(id, fromHash) {
   const r = BYID.get(id); if (!r) return;
   curPost = r; const n = r.im.length;
-  $('#ptitle').textContent = 'r/' + (r.ss[0] || r.s) + (r.ss.length > 1 ? ' +' + (r.ss.length - 1) : '');
-  const S = sets(r), whole = new Set(r.tags || []), part = new Set(); Object.values(r.it || {}).forEach(ts => (ts || []).forEach(t => { if (!whole.has(t)) part.add(t); }));
+  const whole = new Set(r.tags || []), part = new Set(); Object.values(r.it || {}).forEach(ts => (ts || []).forEach(t => { if (!whole.has(t)) part.add(t); }));
   const tg = sortTags([...whole, ...part]).map(t => `<span data-fk="tag" data-fv="${esc(t)}">${chip(t, '', '', false, false, part.has(t))}</span>`).join('');
   const pm = new Map(); Object.entries(r.pe || {}).forEach(([k, ns]) => (ns || []).forEach(nm => { pm.set(nm, (pm.get(nm) === false) ? false : k === '*'); }));
   const pp = [...pm].sort((a, b) => ci(a[0], b[0])).map(([nm, wh]) => `<span data-fk="person" data-fv="${esc(nm)}">${chip(nm, 'person', '', false, false, !wh)}</span>`).join('');
-  const f = r.im[0], ar0 = f && f.w && f.h ? Math.max(.6, Math.min(1.8, f.w / f.h)) : 0;
-  const media = n ? `<div class="mwrap" style="position:relative">${n > 1 ? `<span class="cpill">1/${n}</span>` : ''}<div class="slides" id="pslides">${r.im.map((x, i) => slideHtml(r, x, i, n)).join('')}</div>${n > 1 ? `<div class="dots">${r.im.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>` : '';
-  const when = r.pd ? isoFmt(r.pd) : ago(r.c) + ' ago';
-  $('#pscroll').innerHTML = `<div class="pmeta"><b>r/${esc(r.s)}</b> · u/${esc(r.a)} · ${esc(when)}</div><h1 class="ptitle">${esc(r.t)}</h1>`
-    + (tg || pp ? `<div class="pcl">${tg}${pp}</div>` : '') + media
-    + (r.st ? `<div class="pself">${md(r.st)}</div>` : '')
-    + `<div class="pact"><span class="pill up">${IC.up} ${num(r.sc)}</span><span class="pill">${IC.cmt} ${num(r.nc)}</span></div><div id="cbox"><div class="chd"><span>Loading comments…</span></div></div>`;
+  const anyInfo = r.im.some(x => infoHtml(r, x));
+  const media = n ? `<div class="mwrap">${n > 1 ? `<span class="cpill">1/${n}</span>` : ''}<div class="slides" id="pslides" style="aspect-ratio:${cropRatio(r)}">${r.im.map(x => slideHtml(r, x)).join('')}</div>${n > 1 ? `<div class="dots">${r.im.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}${anyInfo ? `<div class="pinfo">${r.im.map((x, i) => `<div class="pi${i ? '' : ' on'}">${infoHtml(r, x)}</div>`).join('')}</div>` : ''}</div>` : '';
+  const when = r.pd ? isoFmt(r.pd) : (r.c ? ago(r.c) + ' ago' : '');
+  $('#pscroll').innerHTML = `<h1 class="ptitle">${esc(r.t)}</h1><div class="pmeta">${metaHtml(r, when)}</div>` + (tg || pp ? `<div class="pcl">${tg}${pp}</div>` : '') + media
+    + (r.st ? `<div class="pself">${md(r.st)}</div>` : '') + `<div id="cbox" class="cwrap"><div class="chd"><span>Loading comments…</span></div></div>`;
   $('#pcake').hidden = !hasBdays(r); $('#pcake').innerHTML = IC.cake.replace(/width="13" height="13"/, 'width="22" height="22"'); $('#pcake').classList.toggle('on', agesOn);
   $('#pscroll').scrollTop = 0; $('#post').classList.add('open'); $('#post').setAttribute('aria-hidden', 'false');
-  if (!fromHash) { hashLock = true; location.hash = 'post-' + id; setTimeout(() => { hashLock = false; }, 0); }
-  let c = null; try { c = idb ? (await idbGet('com', id)) : null; if (c) c = c.data; else c = memCom.get(id) || []; } catch (e) { c = []; }
-  if (curPost !== r) return;
-  renderComments(c, r);
+  if (!fromHash) location.hash = 'post-' + id;
+  const c = await getComments(id);
+  if (curPost === r) mountComments($('#cbox'), c, r, true);
 }
-let cData = [], cShown = 0;
-function renderComments(c, r) {
-  cData = c || []; cShown = 0; const total = cData.reduce((a, x) => a + (x.m ? 0 : 1 + rcOf(x)), 0);
-  $('#cbox').innerHTML = `<div class="chd"><span>${total ? total.toLocaleString() + ' archived comment' + (total === 1 ? '' : 's') : 'No comments archived'}</span><a href="#" id="cexp">Collapse all</a></div><div id="clist"></div><button class="more" id="cmore" hidden>Show more comments</button>`;
-  moreComments();
-}
-function moreComments() {
-  const r = curPost, op = r && r.aa[0]; const next = []; let k = 0;
-  while (cShown < cData.length && k < 30) { next.push(cData[cShown++]); if (!cData[cShown - 1].m) k++; }
-  $('#clist').insertAdjacentHTML('beforeend', next.map(x => cHtml(x, 0, op)).join('')); $('#cmore').hidden = cShown >= cData.length;
-}
-function closePost(fromHash) {
+function closePostUI() {
   $('#post').classList.remove('open'); $('#post').setAttribute('aria-hidden', 'true'); curPost = null;
   setTimeout(() => { if (!$('#post').classList.contains('open')) $('#pscroll').innerHTML = ''; }, 260);
-  if (!fromHash && /^#post-/.test(location.hash)) { hashLock = true; history.back(); setTimeout(() => { hashLock = false; }, 50); }
 }
-window.addEventListener('hashchange', () => { if (hashLock) return; const m = /^#post-(.+)$/.exec(location.hash); if (m && BYID.has(m[1])) openPost(m[1], true); else if ($('#post').classList.contains('open')) closePost(true); });
-$('#pback').onclick = () => closePost(false);
+function closePost() { if (/^#(post|img)-/.test(location.hash)) history.back(); else closePostUI(); }
+
+function vwUpd() {
+  const r = VW.r, i = VW.idx, x = r.im[i] || {};
+  $('#vcnt').textContent = r.im.length > 1 ? `${i + 1}/${r.im.length}` : '';
+  $('#vcap').innerHTML = infoHtml(r, x); $('#vshc').innerHTML = infoHtml(r, x, true);
+}
+function openViewer(id, idx, fromHash) {
+  const r = BYID.get(id); if (!r || !r.im.length || VW) return;
+  VW = { r, idx: Math.max(0, Math.min(r.im.length - 1, idx || 0)), sheet: false };
+  const s = $('#vslides'); s.innerHTML = r.im.map(x => `<div class="vs">${x.u ? imgTag(x) : bangHtml}</div>`).join('');
+  const w = $('#vw'); w.classList.remove('sh'); w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
+  s.style.scrollBehavior = 'auto'; s.scrollLeft = VW.idx * s.clientWidth; vwUpd();
+  if (!fromHash) location.hash = 'img-' + id;
+}
+function closeViewerUI() {
+  if (!VW) return; const i = VW.idx;
+  const w = $('#vw'); w.classList.remove('open', 'sh'); w.setAttribute('aria-hidden', 'true'); VW = null;
+  const s = $('#pslides'); if (s && curPost) { s.style.scrollBehavior = 'auto'; s.scrollLeft = i * s.clientWidth; updCar(s); }
+  setTimeout(() => { if (!VW) $('#vslides').innerHTML = ''; }, 250);
+}
+function viewerBack() { if (/^#img-/.test(location.hash)) history.back(); else closeViewerUI(); }
+async function openSheet() {
+  if (!VW || VW.sheet) return; VW.sheet = true; const r = VW.r;
+  $('#vw').classList.add('sh'); $('#vsht').textContent = r.t;
+  const host = $('#vsc'); host.scrollTop = 0; host.innerHTML = '<div class="chd"><span>Loading comments…</span></div>';
+  const c = await getComments(r.id); if (VW && VW.r === r) mountComments(host, c, r, false);
+}
+function closeSheet() { if (!VW) return; VW.sheet = false; $('#vw').classList.remove('sh'); }
+{   // pull the comments sheet down to dismiss it (only from its top, so normal scrolling still works)
+  const sh = $('#vsheet'), sc = $('#vsc'); let drag = null;
+  sh.addEventListener('touchstart', e => { const t = e.touches[0]; drag = { y: t.clientY, dy: 0, on: false, top: !e.target.closest('#vsc') || sc.scrollTop <= 0 }; }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (!drag) return; const dy = e.touches[0].clientY - drag.y;
+    if (!drag.on) { if (dy > 6 && drag.top && sc.scrollTop <= 0) drag.on = true; else return; }
+    e.preventDefault(); drag.dy = Math.max(0, dy); sh.style.transition = 'none'; sh.style.transform = `translateY(${drag.dy}px)`;
+  }, { passive: false });
+  const end = () => { if (!drag) return; const d = drag; drag = null; if (!d.on) return; sh.style.transition = ''; sh.style.transform = ''; if (d.dy > 90) closeSheet(); };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+}
+function route() {
+  const h = location.hash; let m;
+  if ((m = /^#img-(.+)$/.exec(h)) && BYID.has(m[1])) { if (!VW) openViewer(m[1], 0, true); return; }
+  if (VW) closeViewerUI();
+  if ((m = /^#post-(.+)$/.exec(h)) && BYID.has(m[1])) { if (!curPost || curPost.id !== m[1]) openPost(m[1], true); return; }
+  if (curPost) closePostUI();
+}
+window.addEventListener('hashchange', route);
+$('#pback').onclick = closePost;
 $('#pcake').onclick = () => { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); if (curPost) { const id = curPost.id, y = $('#pscroll').scrollTop; openPost(id, true).then(() => { $('#pscroll').scrollTop = y; }); } };
 document.addEventListener('click', e => {
   const t = e.target;
-  const tile = t.closest('.tile, .fc'); if (tile && !t.closest('.rgb') && !t.closest('#post')) { openPost(tile.dataset.id); return; }
-  const rgb = t.closest('.rgb');
-  if (rgb) {
-    const sm = rgb.parentElement;
-    if (rgb.dataset.rg) { const ar = +rgb.dataset.ar || 1.78; sm.dataset.orig = sm.innerHTML; sm.style.aspectRatio = ''; sm.innerHTML = `<iframe src="https://www.redgifs.com/ifr/${esc(rgb.dataset.rg)}" allow="fullscreen; autoplay" allowfullscreen style="aspect-ratio:${ar}"></iframe><button class="rgb top" data-back="1">Show preview</button>`; }
-    else if (rgb.dataset.rv) { sm.dataset.orig = sm.innerHTML; sm.innerHTML = `<video src="${esc(rgb.dataset.rv)}" controls playsinline muted loop autoplay></video><button class="rgb top" data-back="1">Show preview</button>`; }
+  if (t.closest('#vx')) { viewerBack(); return; }
+  if (t.closest('#vcb')) { openSheet(); return; }
+  if (VW && VW.sheet && t.closest('#vslides')) { closeSheet(); return; }
+  const card = t.closest('.tile, .fc');
+  if (card && !t.closest('#post, #vw')) {
+    const fm = t.closest('.fm');
+    if (fm && card.classList.contains('fc')) { const s = fm.querySelector('.slides'); openViewer(card.dataset.id, Math.round(s.scrollLeft / (s.clientWidth || 1))); }
+    else openPost(card.dataset.id);
     return;
   }
-  const back = t.closest('[data-back]'); if (back) { const sm = back.parentElement; sm.innerHTML = sm.dataset.orig || ''; return; }
-  const fk = t.closest('[data-fk]'); if (fk && t.closest('#post')) { const it = { k: fk.dataset.fk, v: fk.dataset.fv }; closePost(false); setTimeout(() => { chips = []; addChip(it); }, 80); return; }
-  const cx = t.closest('#cexp'); if (cx) { e.preventDefault(); const all = [...document.querySelectorAll('#clist .cm')]; const col = cx.textContent === 'Collapse all'; all.forEach(c => c.classList.toggle('col', col && c.dataset.d === '0' || (col && !!c.parentElement.closest('.cm') && false))); document.querySelectorAll('#clist .cm[data-d="0"]').forEach(c => c.classList.toggle('col', col)); cx.textContent = col ? 'Expand all' : 'Collapse all'; return; }
-  if (t.closest('#cmore')) { moreComments(); return; }
-  const cm = t.closest('.cmh, .cmb'); if (cm && !t.closest('a')) { const c = cm.parentElement; if ((c.querySelector(':scope > .ck')) || true) { if (c.querySelector(':scope > .ck') || c.classList.contains('col')) c.classList.toggle('col'); } }
+  const rgb = t.closest('.rgb');
+  if (rgb) {
+    const sl = rgb.parentElement; sl.dataset.orig = sl.innerHTML;
+    if (rgb.dataset.rg) sl.innerHTML = `<iframe src="https://www.redgifs.com/ifr/${esc(rgb.dataset.rg)}" allow="fullscreen; autoplay" allowfullscreen></iframe><button class="rgb top" data-back="1">Show preview</button>`;
+    else sl.innerHTML = `<video src="${esc(rgb.dataset.rv)}" controls playsinline muted loop autoplay></video><button class="rgb top" data-back="1">Show preview</button>`;
+    return;
+  }
+  const back = t.closest('[data-back]'); if (back) { const sl = back.parentElement; sl.innerHTML = sl.dataset.orig || ''; return; }
+  const pic = t.closest('#pslides .sl'); if (pic && t.closest('img.mi, .bang') && curPost) { openViewer(curPost.id, [...pic.parentElement.children].indexOf(pic)); return; }
+  const fk = t.closest('[data-fk]'); if (fk && t.closest('#post')) { const it = { k: fk.dataset.fk, v: fk.dataset.fv }; closePost(); setTimeout(() => { chips = []; addChip(it); }, 120); return; }
+  const cx = t.closest('.cexp'); if (cx) { e.preventDefault(); const host = cx.closest('.cwrap'), col = cx.textContent === 'Collapse all'; host.querySelectorAll('.cl>.cm').forEach(c => c.classList.toggle('col', col)); cx.textContent = col ? 'Expand all' : 'Collapse all'; return; }
+  const mo = t.closest('.more'); if (mo) { moreC(mo.closest('.cwrap')); return; }
+  const tl = t.closest('.tl'); if (tl) { tl.closest('.ck').parentElement.classList.toggle('col'); return; }
+  const hd = t.closest('.cmh'); if (hd && !t.closest('a')) { const c = hd.parentElement; if (c.querySelector(':scope > .ck') || c.classList.contains('col')) c.classList.toggle('col'); }
 });
 
 /* ---------- menu ---------- */
@@ -634,7 +739,7 @@ $('#file').addEventListener('change', e => { const f = e.target.files[0]; e.targ
 $('#file2').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; doImport(f); });
 (async function init() {
   idb = await openDB();
-  if (idb) { try { const [l, kv] = await Promise.all([idbAll('lite'), idbGet('kv', 'meta')]); if (l.length) { setData(l, kv); showApp(); const m = /^#post-(.+)$/.exec(location.hash); if (m && BYID.has(m[1])) openPost(m[1], true); else if (location.hash) history.replaceState(null, '', location.pathname + location.search); return; } } catch (e) {} }
+  if (idb) { try { const [l, kv] = await Promise.all([idbAll('lite'), idbGet('kv', 'meta')]); if (l.length) { setData(l, kv); showApp(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); return; } } catch (e) {} }
   $('#empty').hidden = false;
 })();
 </script>
