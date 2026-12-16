@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 6.2 -->
+<!-- Archive Viewer · version 6.3 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -179,9 +179,10 @@ svg{flex:none}
 .vsc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(24px + var(--sab) + var(--ex,0px))}
 
 /* back to top */
-#up{touch-action:none;position:fixed;right:calc(13.33px + var(--sar));bottom:13.33px;z-index:30;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+#up{touch-action:none;position:fixed;right:calc(13.33px + var(--sar));bottom:16.33px;z-index:30;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
 #up.on{opacity:1;pointer-events:auto}
-#up::after{content:'';position:absolute;inset:-20px;border-radius:50%}
+#up{width:34px;height:34px}#up svg{width:19px;height:19px}
+#up::after{content:'';position:absolute;inset:-23px;border-radius:50%}
 
 /* sheets, empty, toast */
 #sheetbg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55)}
@@ -277,8 +278,8 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 #vw.ui0 .vscr,#vw.sh .vscr,#vw.dg .vscr{opacity:0;pointer-events:none}
 #up.pr{transform:scale(.9)}
 #vb{display:none!important}
-.qt{display:flex;gap:2px;margin:10px 10px 6px;width:max-content;max-width:calc(100% - 20px);background:var(--raised);border-radius:20px;padding:0 4px}
-.qt button{height:40px;display:flex;align-items:center;gap:7px;padding:0 12px;font-size:14px;color:var(--tx);white-space:nowrap}
+.qt{display:flex;gap:8px;margin:2px 10px 6px;flex-wrap:wrap}
+.qt button{height:40px;display:flex;align-items:center;gap:7px;padding:0 14px 0 12px;background:var(--raised);border-radius:20px;font-size:14px;color:var(--tx);white-space:nowrap}
 .qt .ri{color:var(--tx)}
 .qt .on svg{fill:#fff;stroke:#fff}
 .qt button:active{opacity:.7}
@@ -296,13 +297,24 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 #dock button:active{transform:scale(.9)}
 #grid,#feed{padding-bottom:calc(66px + var(--sab))}
 #setc{padding-bottom:calc(80px + var(--sab))}
+#up.l{right:auto;left:calc(13.33px + var(--sal))}
+body.nodock #up,body.nodock #up.l{left:calc(50% - 17px);right:auto}
+body.nodock #dock{display:none}
+#up.sw{opacity:0!important}
+#qback{display:none;position:absolute;left:calc(var(--r) - 20px);top:calc(var(--r) - 20px);width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;color:var(--tx);z-index:2}
+#hrow.sf #qback{display:flex}
+#hrow.sf .tin .sg{display:none}
+#hrow.sf .tin{padding-left:46px}
+#hrow.sf .tin .ph{left:46px}
+#hdr{transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,background-color .2s}
+#hdr.solid{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 </head>
 <body>
 <div id="app" hidden>
   <header id="hdr">
     <div id="hrow">
-      <div class="tin" id="ti"><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tin" id="ti"><button type="button" class="qb" id="qback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <button class="ib" id="vb" aria-label="Switch grid and single column"></button>
       <button class="ib" id="mb" aria-label="Filters and sorting"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 3.75h19.5L14.4 12.9v7.5l-4.8-2.7v-4.8z"/></svg></button>
     </div>
@@ -334,7 +346,7 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
   <div id="vsheet"><div class="grab"></div><div class="vsh"><div id="vshc"></div><h2 id="vsht"></h2></div><div class="vsc cwrap" id="vsc"></div></div>
 </section>
 <section id="setp" aria-hidden="true"><div id="setnav"><button class="ib" id="setback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">Settings</div></div><div id="setc"></div></section>
-<nav id="dock" class="off" aria-label="Pages"><button data-go="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z"/></svg></button><button data-go="grid" aria-label="Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button data-go="feed" aria-label="Single"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="6" y="3" width="12" height="18" rx="2.5"/></svg></button></nav>
+<nav id="dock" class="off" aria-label="Pages"><button data-go="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z"/></svg></button><button data-go="grid" aria-label="Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button data-go="feed" aria-label="Single"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></button></nav>
 <div id="sheetwrap" hidden><div id="sheetbg"></div><div id="sheet"><div id="shg"><i></i></div><div id="shs"></div></div></div>
 <input type="file" id="file2" accept=".json,application/json" hidden>
 <div id="toast" hidden></div>
@@ -360,7 +372,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '6.2';
+const VER = '6.3';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -614,7 +626,7 @@ function showSug() {
 }
 const hideSug = () => { $('#sug').hidden = true; };
 let blurT = 0, focusT = 0, scrollBlur = false, sugY = 0;
-const setSF = on => { if (on) hdrShow(); $('#hrow').classList.toggle('sf', on); setTimeout(chkTall, on ? 0 : 340); };
+const setSF = on => { $('#hdr').classList.toggle('solid', on); if (on) hdrShow(); $('#hrow').classList.toggle('sf', on); setTimeout(chkTall, on ? 0 : 340); };
 function chkTall() { const ti = $('#ti'); ti.classList.remove('tall'); if (!$('#hrow').classList.contains('sf') && ti.offsetHeight >= 76) ti.classList.add('tall'); }
 function searchLook() { const ti = $('#ti'); setSF(true); ti.classList.add('fo'); clearTimeout(blurT); blurT = setTimeout(() => { ti.classList.remove('fo'); closeSearchUI(); }, 1000); }
 function closeSearchUI() { clearTimeout(blurT); hideSug(); setSF(false); $('#q').blur(); }
@@ -628,6 +640,7 @@ function clearSearch(focus) { const inp = $('#q'); inp.value = ''; chips = []; a
   });
   $('#ti').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { chips.splice(+b.dataset.i, 1); applyChips(); showSug(); return; } if (!e.target.closest('#qx')) inp.focus(); });
   $('#qx').addEventListener('click', e => { e.stopPropagation(); clearSearch(true); });
+  $('#qback').addEventListener('click', e => { e.stopPropagation(); closeSearchUI(); });
   $('#sug').addEventListener('pointerdown', e => e.preventDefault());
   $('#sug').addEventListener('touchmove', e => { const sg = $('#sug'); if (sg.scrollHeight <= sg.clientHeight + 1) e.preventDefault(); if (document.activeElement === inp) { scrollBlur = true; inp.blur(); } }, { passive: false });
   $('#sug').addEventListener('click', e => {
@@ -1205,7 +1218,7 @@ function vDismiss(axis) {
 {   // the jump button acts on touch-down, wherever iOS reports the touch, so it works while the page is still gliding
   const b = $('#up');
   document.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1 || !b.classList.contains('on')) return; const t = e.touches[0], r = b.getBoundingClientRect(), m = 20;
+    if (e.touches.length !== 1 || !b.classList.contains('on')) return; const t = e.touches[0], r = b.getBoundingClientRect(), m = 23;
     if (t.clientX < r.left - m || t.clientX > r.right + m || t.clientY < r.top - m || t.clientY > r.bottom + m) return;
     e.preventDefault(); e.stopPropagation(); ignoreClick = nowMs() + 500; b.classList.add('pr'); setTimeout(() => b.classList.remove('pr'), 160);
     if (JUMP) doJump(); else window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1213,7 +1226,9 @@ function vDismiss(axis) {
 }
 
 /* ---------- settings: the third page of the swipe carousel (left of the gallery, right of the single column) ---------- */
-let SET = null, SP = null;
+let SET = null, SP = null, dockOn = lsGet('dock', '1') !== '0', smartUp = lsGet('smart', '1') !== '0', hand = lsGet('hand', 'r');
+function applyDock() { document.body.classList.toggle('nodock', !dockOn); placeUp(false); }
+function placeUp(instant) { const up = $('#up'), want = dockOn && smartUp && hand === 'l' ? 'l' : 'r', cur = up.classList.contains('l') ? 'l' : 'r'; if (want === cur) return; if (instant) { up.classList.toggle('l', want === 'l'); return; } up.classList.add('sw'); setTimeout(() => { up.classList.toggle('l', want === 'l'); up.classList.remove('sw'); }, 230); }
 {
   const el = $('#setp'), app = $('#app'), sgn = side => side === 'l' ? -1 : 1;
   const pos = (side, p, W) => { el.style.transform = `translateX(${sgn(side) * (W - p)}px)`; app.style.transform = p ? `translateX(${-sgn(side) * p * .3}px)` : ''; };
@@ -1236,6 +1251,18 @@ let SET = null, SP = null;
   el.addEventListener('touchend', () => end(true), { passive: true }); el.addEventListener('touchcancel', () => end(false), { passive: true });
 }
 
+{   // which thumb? Swipes that start on one side and drift towards the middle point to that hand
+  let st = null, sc = 0, n = 0; applyDock(); placeUp(true);
+  document.addEventListener('touchstart', e => { st = e.touches.length === 1 && !e.target.closest('#dock, #up') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true, capture: true });
+  document.addEventListener('touchend', e => {
+    if (!st || VW || PEEK) { st = null; return; } const t = e.changedTouches[0], dx = t.clientX - st.x, dy = t.clientY - st.y, W = window.innerWidth; const s0 = st; st = null;
+    if (Math.abs(dy) < 90 || Math.abs(dy) < 1.5 * Math.abs(dx)) return;   // only clear up/down swipes count
+    const pos = Math.max(-1, Math.min(1, (s0.x - W / 2) / (W / 2) * 1.3)), drift = Math.max(-1, Math.min(1, -dx / Math.abs(dy) * 2.5)), v = .6 * pos + .4 * drift;   // + = right hand
+    sc = n ? sc * .7 + v * .3 : v; n++;
+    if (n >= 3) { const h = sc > .28 ? 'r' : sc < -.28 ? 'l' : hand; if (h !== hand) { hand = h; lsSet('hand', h); placeUp(false); } }
+  }, { passive: true, capture: true });
+}
+
 /* ---------- bottom dock: settings | gallery | single ---------- */
 {
   const d = $('#dock');
@@ -1248,7 +1275,7 @@ let SET = null, SP = null;
   }
   d.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
   setInterval(() => {
-    const off = curPost || VW || !$('#sheetwrap').hidden || PEEK || !$('#sug').hidden || $('#hrow').classList.contains('sf') || !$('#imenu').hidden || $('#app').hidden;
+    const off = curPost || VW || !$('#sheetwrap').hidden || PEEK || !$('#sug').hidden || $('#hrow').classList.contains('sf') || !$('#imenu').hidden || $('#app').hidden || !dockOn;
     d.classList.toggle('off', !!off); const cur = SET ? 'set' : view; d.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.go === cur));
   }, 120);
 }
@@ -1309,6 +1336,8 @@ const MI = (() => { const w = d => `<span class="ri"><svg viewBox="0 0 24 24" fi
   web: w('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>'),
   cake: w('<path d="M4 21v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6z"/><path d="M4 17c2 1.5 3.5 1.5 5 0s3-1.5 5 0 3.5 1.5 6 0"/><path d="M12 13V9M12 6.2c.7-.8 1.2-1.5 0-3-1.2 1.5-.7 2.2 0 3z"/>'),
   file: w('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'),
+  dock: w('<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="16" cy="12" r=".6"/>'),
+  hand: w('<path d="M12 19V6M7 11l5-5 5 5"/><path d="M4 21h4M16 21h4"/>'),
   redo: w('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') }; })();
 function openMenu() {
   $('#shs').innerHTML = `<h3>Sort by</h3>` + SORTS.map(([k, l]) => `<button class="row" data-sort="${k}"><span class="ck2">${sortBy === k ? '✓' : ''}</span><span class="l">${l}</span></button>`).join('');
@@ -1317,7 +1346,9 @@ function openMenu() {
 }
 function renderSettings() {
   const sw = on => `<span class="sw${on ? ' on' : ''}"></span>`;
-  $('#setc').innerHTML = `<h3>Show</h3><button class="row" data-tog="noimg">${MI.noimg}<span class="l">Posts without images</span>${sw(showNoImg)}</button>`
+  $('#setc').innerHTML = `<h3>Appearance</h3><button class="row" data-tog="dock">${MI.dock}<span class="l">${dockOn ? 'Hide' : 'Show'} tab bar</span>${sw(dockOn)}</button>`
+    + `<button class="row" data-tog="smart">${MI.hand}<span class="l">Move jump button to thumb side</span>${sw(smartUp)}</button>${smartUp && dockOn ? '' : '<div class="note">Needs the tab bar. The jump button then stays at the bottom ' + (dockOn ? 'right' : 'centre') + '.</div>'}`
+    + `<button class="row" data-tog="noimg">${MI.noimg}<span class="l">Posts without images</span>${sw(showNoImg)}</button>`
     + `<button class="row" data-tog="web">${MI.web}<span class="l">Show web-only posts</span>${sw(showWeb)}</button>`
     + `<div class="note">Off hides posts whose images all show “View on web”. If some images load, the post stays and only the broken ones are skipped.</div>`
     + `<button class="row" data-tog="ages">${MI.cake}<span class="l">Ages and birthdays</span>${sw(agesOn)}</button>`
@@ -1348,6 +1379,8 @@ const menuClick = e => {
   const t = e.target.closest('[data-tog]'); if (t) {
     if (t.dataset.tog === 'noimg') { showNoImg = !showNoImg; lsSet('noimg', showNoImg ? '1' : '0'); recompute(); }
     else if (t.dataset.tog === 'web') { showWeb = !showWeb; lsSet('web', showWeb ? '1' : '0'); recompute(); }
+    else if (t.dataset.tog === 'dock') { dockOn = !dockOn; lsSet('dock', dockOn ? '1' : '0'); applyDock(); }
+    else if (t.dataset.tog === 'smart') { smartUp = !smartUp; lsSet('smart', smartUp ? '1' : '0'); placeUp(false); }
     else { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); }
     renderSettings();
   }
