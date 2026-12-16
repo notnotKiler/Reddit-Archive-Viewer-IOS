@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 6.0 -->
+<!-- Archive Viewer · version 6.2 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -42,7 +42,7 @@ svg{flex:none}
 .tin .ph{position:absolute;left:34px;right:10px;top:0;bottom:0;display:block;line-height:38px;white-space:nowrap;overflow:hidden;color:var(--mu);font-size:14px;pointer-events:none}
 .tin .ph small{font-size:11px;margin-left:4px}
 .tin.hc .tinp::placeholder{font-size:13px}
-#sug{position:absolute;left:0;right:0;top:100%;height:calc(var(--vvh,100vh) - 100%);background:var(--bg);border-bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#sug{position:absolute;left:0;right:0;top:100%;height:calc(100vh - 100%);height:calc(100dvh - 100%);padding-bottom:var(--kb,0px);background:var(--bg);border-bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .acl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:10px 16px 4px}
 .acr{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:.5px solid var(--bd);min-height:44px}
 .acr:first-child{border-top:0}
@@ -179,7 +179,7 @@ svg{flex:none}
 .vsc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(24px + var(--sab) + var(--ex,0px))}
 
 /* back to top */
-#up{touch-action:none;position:fixed;left:calc(50% - 20px);bottom:13.33px;z-index:30;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+#up{touch-action:none;position:fixed;right:calc(13.33px + var(--sar));bottom:13.33px;z-index:30;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
 #up.on{opacity:1;pointer-events:auto}
 #up::after{content:'';position:absolute;inset:-20px;border-radius:50%}
 
@@ -276,6 +276,26 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 #vw.hv .vcap{bottom:calc(var(--sab) + 40px)}
 #vw.ui0 .vscr,#vw.sh .vscr,#vw.dg .vscr{opacity:0;pointer-events:none}
 #up.pr{transform:scale(.9)}
+#vb{display:none!important}
+.qt{display:flex;gap:2px;margin:10px 10px 6px;width:max-content;max-width:calc(100% - 20px);background:var(--raised);border-radius:20px;padding:0 4px}
+.qt button{height:40px;display:flex;align-items:center;gap:7px;padding:0 12px;font-size:14px;color:var(--tx);white-space:nowrap}
+.qt .ri{color:var(--tx)}
+.qt .on svg{fill:#fff;stroke:#fff}
+.qt button:active{opacity:.7}
+#setp{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;visibility:hidden;transform:translateX(-100%);box-shadow:0 0 30px rgba(0,0,0,.6)}
+#setnav{position:sticky;top:0;z-index:2;display:flex;align-items:center;padding:calc(var(--sat) + 8px) calc(10px + var(--sar)) 8px calc(10px + var(--sal));background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-bottom:.5px solid var(--bd)}
+#setnav .t{flex:1;text-align:center;font-weight:700;font-size:17px;padding-right:40px}
+#setc{padding-bottom:calc(30px + var(--sab))}
+#setc h3{margin:18px 18px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
+#dock{position:fixed;left:50%;bottom:13.33px;transform:translateX(-50%);height:40px;display:flex;align-items:center;gap:4px;padding:0 3px;border-radius:20px;z-index:45;background:rgba(10,10,10,.55);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 .5px 0 rgba(255,255,255,.18),0 3px 12px rgba(0,0,0,.35);transition:opacity .2s}
+#dock.off{opacity:0;pointer-events:none}
+#dock button{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tx);transition:background-color .15s,transform .14s}
+#dock button svg{width:20px;height:20px;display:block}
+#dock button.on{background:rgba(255,255,255,.16)}
+#dock button.on svg{fill:#fff;stroke:#fff;stroke-width:.6}
+#dock button:active{transform:scale(.9)}
+#grid,#feed{padding-bottom:calc(66px + var(--sab))}
+#setc{padding-bottom:calc(80px + var(--sab))}
 </style>
 </head>
 <body>
@@ -313,6 +333,8 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
   <button class="vcb" id="vcb" aria-label="Comments"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></button>
   <div id="vsheet"><div class="grab"></div><div class="vsh"><div id="vshc"></div><h2 id="vsht"></h2></div><div class="vsc cwrap" id="vsc"></div></div>
 </section>
+<section id="setp" aria-hidden="true"><div id="setnav"><button class="ib" id="setback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">Settings</div></div><div id="setc"></div></section>
+<nav id="dock" class="off" aria-label="Pages"><button data-go="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z"/></svg></button><button data-go="grid" aria-label="Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button data-go="feed" aria-label="Single"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="6" y="3" width="12" height="18" rx="2.5"/></svg></button></nav>
 <div id="sheetwrap" hidden><div id="sheetbg"></div><div id="sheet"><div id="shg"><i></i></div><div id="shs"></div></div></div>
 <input type="file" id="file2" accept=".json,application/json" hidden>
 <div id="toast" hidden></div>
@@ -338,7 +360,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '6.0';
+const VER = '6.2';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -577,7 +599,8 @@ function applyChips() {
 let cands = [];
 function showSug() {
   const q = $('#q').value.trim(), box = $('#sug');
-  let h = `<div class="acr favr" data-fav="1">${MI.fav}<span class="n">${favOnly ? 'Unfilter Favourites' : 'Filter Favourites'}</span>${favOnly ? '<span class="fck">✓</span>' : ''}</div>`;
+  const tg = (on, ic, t, a) => `<button data-${a} class="${on ? 'on' : ''}" aria-pressed="${on}">${ic}<span>${t}</span></button>`;
+  let h = `<div class="qt">${tg(favOnly, MI.fav, 'Favourites', 'fav')}${view === 'grid' ? tg(EXP, MI.exp, 'Explode Images', 'exp') : ''}</div>`;
   if (q) { cands = suggest(q); h = cands.map((x, i) => `<div class="acr" data-c="${i}">${sugIcon(x.k)}<span class="n">${esc(x.disp)}</span><span class="c">${x.c}</span></div>`).join(''); if (!h) h = `<div class="acr" data-c="-1"><span class="n">Search for “${esc(q)}”</span></div>`; }
   else {
     cands = [];
@@ -609,6 +632,7 @@ function clearSearch(focus) { const inp = $('#q'); inp.value = ''; chips = []; a
   $('#sug').addEventListener('touchmove', e => { const sg = $('#sug'); if (sg.scrollHeight <= sg.clientHeight + 1) e.preventDefault(); if (document.activeElement === inp) { scrollBlur = true; inp.blur(); } }, { passive: false });
   $('#sug').addEventListener('click', e => {
     if (e.target.closest('[data-fav]')) { favOnly = !favOnly; lsSet('fav', favOnly ? '1' : '0'); recompute(); showSug(); return; }
+    if (e.target.closest('[data-exp]')) { EXP = !EXP; lsSet('exp', EXP ? '1' : '0'); recompute(); showSug(); return; }
     if (e.target === $('#sug')) { closeSearchUI(); return; }
     const r = e.target.closest('[data-r]'); if (r) { chips = getJ('recent', [])[+r.dataset.r].chips.map(c => ({ ...c })); inp.value = ''; applyChips(); closeSearchUI(); return; }
     const d = e.target.closest('[data-c]'); if (!d) return; const i = +d.dataset.c; if (i < 0) { addChip(makeChip(inp.value.trim())); } else addChip(cands[i]); closeSearchUI();
@@ -867,15 +891,15 @@ function closeSheet() { if (!VW) return; VW.sheet = false; VW.shState = ''; $('#
     if (!d) return; const t = e.touches[0], dy = t.clientY - d.y, dx = t.clientX - d.x;
     if (!d.on) {
       const a = axisOf(dx, dy); if (!a) return; if (a === 'h') { d = null; return; }
-      if (!(d.bar || (dy > 0 && sc.scrollTop <= 0) || (dy < 0 && VW.shState === 'half'))) { d = null; return; }
+      if (!(d.bar || (dy > 0 && sc.scrollTop <= 0))) { d = null; return; }
       d.on = true; sh.style.transition = 'none';
     }
     e.preventDefault(); const n = nowMs(); d.vy = .6 * d.vy + .4 * (t.clientY - d.py) / Math.max(1, n - d.pt); d.py = t.clientY; d.pt = n;
-    d.ty = Math.max(d.G.full, Math.min(d.G.closed, d.base + dy)); sh.style.setProperty('--ty', d.ty + 'px');
+    d.ty = Math.max(d.G.half, Math.min(d.G.closed, d.base + dy)); sh.style.setProperty('--ty', d.ty + 'px');
   }, { passive: false });
   const end = ok => {
     if (!d || !d.on) { d = null; return; } const G = d.G, p = d.ty + d.vy * 240; d = null;
-    let best = ['half', G.half]; [['full', G.full], ['half', G.half], ['closed', G.closed]].forEach(o => { if (Math.abs(o[1] - p) < Math.abs(best[1] - p)) best = o; });
+    let best = ['half', G.half]; [['half', G.half], ['closed', G.closed]].forEach(o => { if (Math.abs(o[1] - p) < Math.abs(best[1] - p)) best = o; });
     if (!ok) best = VW.shState === 'full' ? ['full', G.full] : ['half', G.half];
     if (best[0] === 'closed') { closeSheet(); return; }
     VW.shState = best[0]; sh.style.setProperty('--ex', (best[0] === 'full' ? 0 : G.half - G.full) + 'px'); setTy(best[1], true);
@@ -949,22 +973,22 @@ function pgEnd(commit) {
   else { inc.style.transform = `translateX(${s * W}px)`; out.style.transform = 'translateX(0)'; }
   setTimeout(() => { inc.style.cssText = ''; out.style.cssText = ''; if (commit) switchView(P.v, false); else inc.hidden = true; PG = null; }, 310);
 }
-let hOff = 0, hT = 0;   // how far the header has slid up; it follows the scroll, then settles open or shut
+let hOff = 0, hT = 0, shut = false;   // how far the header has slid up; it follows the scroll, then settles open or shut
 function hdrApply(anim) {
-  const h = $('#hdr'), H = h.offsetHeight || 56; hOff = Math.max(0, Math.min(H, hOff));
-  h.style.transition = anim ? 'transform .35s cubic-bezier(.32,.72,0,1),opacity .35s ease' : 'none';
-  h.style.transform = hOff ? `translateY(${-hOff}px)` : ''; h.style.opacity = hOff ? String(Math.max(0, 1 - hOff / H)) : ''; h.style.pointerEvents = hOff > H * .5 ? 'none' : '';
+  const h = $('#hdr'), H = h.offsetHeight || 56; hOff = Math.max(0, Math.min(H, hOff)), shut = hOff >= H;
+  h.style.transition = anim ? 'transform .55s cubic-bezier(.25,.6,.3,1),opacity 1s ease' : 'none';
+  h.style.transform = hOff ? `translateY(${-hOff}px)` : ''; h.style.opacity = shut ? '0' : hOff ? String(1 - .6 * hOff / H) : ''; h.style.pointerEvents = hOff > H * .5 ? 'none' : '';
 }
 function hdrShow() { hOff = 0; clearTimeout(hT); hdrApply(true); }
 { let ly = window.scrollY;
   window.addEventListener('scroll', () => {
     const y = window.scrollY, dy = y - ly; ly = y;
     if (!$('#sug').hidden && performance.now() - focusT > 700 && Math.abs(y - sugY) > 14) closeSearchUI();
-    if (y <= 10 || $('#hrow').classList.contains('sf') || !$('#sug').hidden) hOff = 0; else hOff += dy;
+    if (y <= 10 || $('#hrow').classList.contains('sf') || !$('#sug').hidden) hOff = 0; else if (Math.abs(dy) < 150) hOff += dy;
     hdrApply(false); clearTimeout(hT);
     hT = setTimeout(() => { const H = $('#hdr').offsetHeight || 56; if (hOff > 0 && hOff < H) { hOff = hOff > H * .5 ? H : 0; hdrApply(true); } }, 160);
   }, { passive: true });
-  if (window.visualViewport) { const f = () => document.documentElement.style.setProperty('--vvh', window.visualViewport.height + 'px'); window.visualViewport.addEventListener('resize', f); f(); }
+  if (window.visualViewport) { const f = () => { const v = window.visualViewport; document.documentElement.style.setProperty('--vvh', v.height + 'px'); document.documentElement.style.setProperty('--kb', Math.max(0, window.innerHeight - v.height - v.offsetTop) + 'px'); }; window.visualViewport.addEventListener('resize', f); window.visualViewport.addEventListener('scroll', f); f(); }
   $('#hdr').addEventListener('click', e => { if (e.target === $('#hdr')) window.scrollTo({ top: 0, behavior: 'smooth' }); });   // tap the status-bar area to go to the top
   $('#pnav').addEventListener('click', e => { if (e.target === $('#pnav') || e.target.classList.contains('t')) $('#pscroll').scrollTo({ top: 0, behavior: 'smooth' }); });
 }
@@ -1086,8 +1110,8 @@ function vDismiss(axis) {
 {   // swipe between grid and single column
   let M = null;
   document.addEventListener('touchstart', e => {
-    M = null; if (PG || e.touches.length !== 1 || curPost || VW || !$('#sheetwrap').hidden || $('#app').hidden || !$('#sug').hidden || $('#hrow').classList.contains('sf')) return;
-    const t = e.touches[0], tg = e.target; if (tg.closest('#hdr, #up, #peek')) return;
+    M = null; if (PG || SET || SP || e.touches.length !== 1 || curPost || VW || !$('#sheetwrap').hidden || $('#app').hidden || !$('#sug').hidden || $('#hrow').classList.contains('sf')) return;
+    const t = e.touches[0], tg = e.target; if (tg.closest('#hdr, #up, #peek, #dock')) return;
     const sl = tg.closest('.slides'), car = !!(sl && sl.children.length > 1); if (car && sl.scrollLeft > 1) return;   // a carousel that can still scroll back keeps the swipe
     M = { x: t.clientX, y: t.clientY, on: false, px: t.clientX, pt: nowMs(), vx: 0, car };
   }, { passive: true });
@@ -1095,17 +1119,19 @@ function vDismiss(axis) {
     if (!M || PEEK) { if (PEEK) M = null; return; } const t = e.touches[0], dx = t.clientX - M.x, dy = t.clientY - M.y;
     if (!M.on) {
       const a = axisOf(dx, dy); if (!a) return; if (a === 'v') { M = null; return; }
-      const v = dx < 0 && view === 'grid' ? 'feed' : dx > 0 && view === 'feed' && M.x > 24 ? 'grid' : dx > 0 && view === 'grid' && M.x > 24 && (chips.length || $('#q').value) ? 'clear' : null;
+      const v = dx < 0 && view === 'grid' ? 'feed' : dx > 0 && view === 'feed' && M.x > 24 ? 'grid' : dx > 0 && view === 'grid' && M.x > 24 ? ((chips.length || $('#q').value) ? 'clear' : 'setl') : dx < 0 && view === 'feed' ? 'setr' : null;
       if (!v || (M.car && dx < 0)) { M = null; return; }
-      M.on = true; if (v === 'clear') M.clr = true; else pgPrep(v);
+      M.on = true; if (v === 'clear') M.clr = true; else if (v === 'setl' || v === 'setr') { M.set = v === 'setl' ? 'l' : 'r'; setPrep(M.set); } else pgPrep(v);
     }
     e.preventDefault(); const n = nowMs(); M.vx = .6 * M.vx + .4 * (t.clientX - M.px) / Math.max(1, n - M.pt); M.px = t.clientX; M.pt = n;
     M.dx = dx; if (M.clr) { $('#grid').style.transform = `translateX(${Math.min(160, Math.max(0, dx - 8) * .45)}px)`; return; }
+    if (M.set) { setDrag((M.set === 'l' ? 1 : -1) * (dx - Math.sign(dx) * 8)); return; }
     pgMove(dx - Math.sign(dx) * 8);
   }, { passive: false });
   const mEnd = ok => {
     if (!M || !M.on) { M = null; return; }
     if (M.clr) { const m = M, g = $('#grid'); M = null; g.style.transition = EASE; g.style.transform = ''; if (ok && (m.dx > 100 || m.vx > .5)) clearSearch(false); setTimeout(() => { g.style.transition = ''; }, 320); return; }
+    if (M.set) { const m = M, p = SP.W && Math.max(0, (m.set === 'l' ? 1 : -1) * (m.dx || 0)) / SP.W, fast = (m.set === 'l' ? 1 : -1) * m.vx > .4; M = null; setSettle(m.set, ok && (p > .35 || (fast && p > .04))); return; }
     const prog = PG.p / PG.W, fast = -M.vx * PG.s > .4; M = null; pgEnd(ok && (prog > .35 || (fast && prog > .04))); };
   document.addEventListener('touchend', () => mEnd(true), { passive: true });
   document.addEventListener('touchcancel', () => mEnd(false), { passive: true });
@@ -1185,6 +1211,48 @@ function vDismiss(axis) {
     if (JUMP) doJump(); else window.scrollTo({ top: 0, behavior: 'smooth' });
   }, { passive: false, capture: true });
 }
+
+/* ---------- settings: the third page of the swipe carousel (left of the gallery, right of the single column) ---------- */
+let SET = null, SP = null;
+{
+  const el = $('#setp'), app = $('#app'), sgn = side => side === 'l' ? -1 : 1;
+  const pos = (side, p, W) => { el.style.transform = `translateX(${sgn(side) * (W - p)}px)`; app.style.transform = p ? `translateX(${-sgn(side) * p * .3}px)` : ''; };
+  window.setPrep = side => { hdrShow(); renderSettings(); el.scrollTop = 0; el.style.transition = app.style.transition = 'none'; el.style.visibility = 'visible'; SP = { side, W: window.innerWidth }; pos(side, 0, SP.W); };
+  window.setDrag = p => pos(SP.side, Math.max(0, Math.min(SP.W, p)), SP.W);
+  window.setSettle = (side, open) => {
+    const W = window.innerWidth; el.style.transition = app.style.transition = EASE; el.style.transform = open ? 'translateX(0)' : `translateX(${sgn(side) * W}px)`; app.style.transform = open ? `translateX(${-sgn(side) * W * .3}px)` : '';
+    setTimeout(() => { el.style.transition = app.style.transition = ''; app.style.transform = ''; SP = null; if (open) { SET = { side }; el.setAttribute('aria-hidden', 'false'); } else { SET = null; el.style.visibility = 'hidden'; el.setAttribute('aria-hidden', 'true'); } }, 340);
+  };
+  $('#setback').onclick = () => { if (SET) { SP = { side: SET.side, W: window.innerWidth }; setSettle(SET.side, false); } };
+  let c = null;   // swipe the settings page back the way it came
+  el.addEventListener('touchstart', e => { c = SET && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, px: e.touches[0].clientX, pt: nowMs(), vx: 0, d: 0 } : null; }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (!c || !SET) return; const t = e.touches[0], dx = t.clientX - c.x, dy = t.clientY - c.y, s = sgn(SET.side), cd = dx * s;   // closing means moving towards the side it came from
+    if (!c.on) { const a = axisOf(dx, dy); if (!a) return; if (a === 'v' || cd <= 0) { c = null; return; } c.on = true; SP = { side: SET.side, W: window.innerWidth }; el.style.transition = app.style.transition = 'none'; }
+    e.preventDefault(); const n = nowMs(); c.vx = .6 * c.vx + .4 * (t.clientX - c.px) / Math.max(1, n - c.pt); c.px = t.clientX; c.pt = n; c.d = Math.max(0, cd - 8);
+    pos(SET.side, Math.max(0, SP.W - c.d), SP.W);
+  }, { passive: false });
+  const end = ok => { if (!c || !c.on) { c = null; return; } const q = c, side = SET.side; c = null; const fast = q.vx * sgn(side) > .4; setSettle(side, !(ok && (q.d / window.innerWidth > .35 || (fast && q.d > 12)))); };
+  el.addEventListener('touchend', () => end(true), { passive: true }); el.addEventListener('touchcancel', () => end(false), { passive: true });
+}
+
+/* ---------- bottom dock: settings | gallery | single ---------- */
+{
+  const d = $('#dock');
+  function go(t) {
+    if (PG || SP) return; const cur = SET ? 'set' : view;
+    if (t === cur) { if (t === 'set') $('#setp').scrollTo({ top: 0, behavior: 'smooth' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (t === 'set') { const side = view === 'grid' ? 'l' : 'r'; setPrep(side); void $('#setp').offsetWidth; setSettle(side, true); return; }
+    if (cur === 'set') { const side = SET.side; if (t !== view) switchView(t, false); SP = { side, W: window.innerWidth }; setSettle(side, false); return; }
+    if (!LIST.length) return; pgPrep(t); void PG.inc.offsetWidth; pgEnd(true);
+  }
+  d.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+  setInterval(() => {
+    const off = curPost || VW || !$('#sheetwrap').hidden || PEEK || !$('#sug').hidden || $('#hrow').classList.contains('sf') || !$('#imenu').hidden || $('#app').hidden;
+    d.classList.toggle('off', !!off); const cur = SET ? 'set' : view; d.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.go === cur));
+  }, 120);
+}
+
 /* ---------- remember where you were ---------- */
 function saveSt() {
   if ($('#app').hidden || !LIST.length || PG) return;
@@ -1243,18 +1311,18 @@ const MI = (() => { const w = d => `<span class="ri"><svg viewBox="0 0 24 24" fi
   file: w('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'),
   redo: w('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') }; })();
 function openMenu() {
+  $('#shs').innerHTML = `<h3>Sort by</h3>` + SORTS.map(([k, l]) => `<button class="row" data-sort="${k}"><span class="ck2">${sortBy === k ? '✓' : ''}</span><span class="l">${l}</span></button>`).join('');
+  const sh = $('#sheet'); sh.style.transition = 'none'; sh.style.transform = ''; $('#sheetbg').style.opacity = ''; $('#shs').scrollTop = 0;
+  $('#sheetwrap').hidden = false;
+}
+function renderSettings() {
   const sw = on => `<span class="sw${on ? ' on' : ''}"></span>`;
-  $('#shs').innerHTML = `<h3>Sort by</h3>` + SORTS.map(([k, l]) => `<button class="row" data-sort="${k}"><span class="ck2">${sortBy === k ? '✓' : ''}</span><span class="l">${l}</span></button>`).join('')
-    + `<button class="row" data-tog="fav">${MI.fav}<span class="l">Favourites only</span>${sw(favOnly)}</button>${favOnly && !POSTS.some(p => p.fv) ? '<div class="note">No favourites found. If you favourite posts in the desktop viewer, re-import your backup file once (Replace backup file…) so they come across.</div>' : ''}`
-    + (view === 'grid' ? `<button class="row" data-tog="exp">${MI.exp}<span class="l">Explode images</span>${sw(EXP)}</button>` : '')
-    + `<h3>Show</h3><button class="row" data-tog="noimg">${MI.noimg}<span class="l">Posts without images</span>${sw(showNoImg)}</button>`
+  $('#setc').innerHTML = `<h3>Show</h3><button class="row" data-tog="noimg">${MI.noimg}<span class="l">Posts without images</span>${sw(showNoImg)}</button>`
     + `<button class="row" data-tog="web">${MI.web}<span class="l">Show web-only posts</span>${sw(showWeb)}</button>`
     + `<div class="note">Off hides posts whose images all show “View on web”. If some images load, the post stays and only the broken ones are skipped.</div>`
     + `<button class="row" data-tog="ages">${MI.cake}<span class="l">Ages and birthdays</span>${sw(agesOn)}</button>`
     + `<h3>Backup</h3><div class="note">${KV ? `${POSTS.length.toLocaleString()} posts loaded ${new Date(KV.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</div><label class="row" for="file2">${MI.file}<span class="l">Replace backup file…</span></label>`
     + `<button class="row" data-act="resetbad">${MI.redo}<span class="l">Forget failed images <span class="mu">(${BAD.size.toLocaleString()})</span></span></button><div class="note ver">Version ${VER}</div>`;
-  const sh = $('#sheet'); sh.style.transition = 'none'; sh.style.transform = ''; $('#sheetbg').style.opacity = ''; $('#shs').scrollTop = 0;
-  $('#sheetwrap').hidden = false;
 }
 $('#mb').onclick = openMenu;
 $('#sheetbg').onclick = () => { $('#sheetwrap').hidden = true; };
@@ -1274,18 +1342,18 @@ $('#sheetbg').onclick = () => { $('#sheetwrap').hidden = true; };
   };
   sh.addEventListener('touchend', () => end(true), { passive: true }); sh.addEventListener('touchcancel', () => end(false), { passive: true });
 }
-$('#sheet').addEventListener('click', e => {
+const menuClick = e => {
   const s = e.target.closest('[data-sort]'); if (s) { sortBy = s.dataset.sort; lsSet('sort', sortBy); $('#sheetwrap').hidden = true; recompute(); return; }
-  if (e.target.closest('[data-act="resetbad"]')) { BAD.clear(); lsSet('bad', '[]'); toast('Failed images forgotten'); $('#sheetwrap').hidden = true; recompute(); return; }
+  if (e.target.closest('[data-act="resetbad"]')) { BAD.clear(); lsSet('bad', '[]'); toast('Failed images forgotten'); recompute(); renderSettings(); return; }
   const t = e.target.closest('[data-tog]'); if (t) {
     if (t.dataset.tog === 'noimg') { showNoImg = !showNoImg; lsSet('noimg', showNoImg ? '1' : '0'); recompute(); }
-    else if (t.dataset.tog === 'fav') { favOnly = !favOnly; lsSet('fav', favOnly ? '1' : '0'); recompute(); }
-    else if (t.dataset.tog === 'exp') { EXP = !EXP; lsSet('exp', EXP ? '1' : '0'); recompute(); }
     else if (t.dataset.tog === 'web') { showWeb = !showWeb; lsSet('web', showWeb ? '1' : '0'); recompute(); }
     else { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); }
-    openMenu();
+    renderSettings();
   }
-});
+};
+$('#sheet').addEventListener('click', menuClick); $('#setp').addEventListener('click', menuClick);
+
 
 /* ---------- start-up and import ---------- */
 function setData(lite, kv) {
