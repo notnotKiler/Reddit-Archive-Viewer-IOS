@@ -1,5 +1,5 @@
 /* Archive Viewer: keeps the app itself and the pictures you have looked at, so it opens without a connection */
-const APP = 'rav-app-v63', IMG = 'rav-img-v1', MAXIMG = 900;
+const APP = 'rav-app-v64', IMG = 'rav-img-v1', MAXIMG = 900;
 self.addEventListener('install', e => { e.waitUntil(caches.open(APP).then(c => c.addAll(['./', './index.html']).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== APP && k !== IMG).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const trim = c => c.keys().then(ks => { if (ks.length > MAXIMG) ks.slice(0, ks.length - MAXIMG).forEach(k => c.delete(k)); });
