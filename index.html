@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 6.6 -->
+<!-- Archive Viewer · version 6.7 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,7 +16,7 @@
 :root{--bg:#000;--surface:#111315;--raised:#222528;--spring:cubic-bezier(.34,1.2,.64,1);--tx:#e6e8ea;--mu:#8b9199;--bd:#2c3136;--ac:#ff4500;--tgbg:rgba(229,72,77,.34);--pp:#6ea8ff;--ppbg:rgba(59,130,246,.36);--sbbg:rgba(34,160,90,.36);--usbg:rgba(147,92,230,.38);--agbg:rgba(234,179,8,.5);--fldbg:rgba(245,158,11,.32);--kwbg:rgba(128,128,128,.28);--card:#181b1e;
  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);color-scheme:dark}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.0595,0.1995,0.3735,0.5493,0.7069,0.8359,0.9332,1.0003,1.0414,1.0622,1.0681,1.0642,1.0548,1.0429,1.031,1.0202,1.0114,1.0047,1.0001,0.9972,0.9958,0.9954,0.9956,0.9963,0.9971,0.9979,0.9986,0.9992,0.9997,1,1.0002,1.0003,1.0003,1.0003,1.0003,1.0002,1.0001,1.0001,1.0001,1)}}
-:root{--hbh:max(0px,calc((var(--sat) - 11px) * 1.5))}
+:root{--hbh:max(0px,calc(var(--sat) - 1.5px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:var(--sab)}
@@ -28,18 +28,18 @@ svg{flex:none}
 [hidden]{display:none!important}
 
 /* header */
-#hdr{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease;padding:calc(var(--sat) + 8px) calc(10px + var(--sar)) 8px calc(10px + var(--sal));border-bottom:.5px solid var(--bd)}
+#hdr{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.9);transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease;padding:calc(var(--sat) + 8px) calc(10px + var(--sar)) 8px calc(10px + var(--sal));border-bottom:.5px solid var(--bd)}
 #hrow{display:flex;gap:8px;align-items:flex-start}
 .ib{width:40px;height:40px;border-radius:50%;background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--tx);flex:none}
 .ib:active{filter:brightness(1.3)}
-.tin{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;position:relative;min-height:40px;padding:1px 4px 1px 12px;border-radius:20px;background:var(--raised);border:1px solid transparent;cursor:text}
+.tin{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;position:relative;min-height:40px;padding:1px 4px 1px 13px;border-radius:20px;background:var(--raised);border:1px solid transparent;cursor:text}
 .tin:focus-within{border-color:var(--mu)}
-.tin .sg{display:flex;align-items:center;color:var(--mu);padding-right:6px}
+.tin .sg{display:flex;align-items:center;color:var(--mu);padding-right:14px}
 .tin .tinp{flex:1;min-width:70px;border:0;background:transparent;padding:6px 2px;outline:0;font-size:16px}
 .tin .tx{display:none;color:var(--mu);width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);align-items:center;justify-content:center}
 .tin.has .tx{display:flex;position:absolute;right:calc(var(--r) - 20px);bottom:calc(var(--r) - 20px);margin:0;transition:right .28s,bottom .28s}
 .tin.has{padding-right:46px}
-.tin .ph{position:absolute;left:34px;right:10px;top:0;bottom:0;display:block;line-height:38px;white-space:nowrap;overflow:hidden;color:var(--mu);font-size:14px;pointer-events:none}
+.tin .ph{position:absolute;left:44px;right:10px;top:0;bottom:0;display:block;line-height:38px;white-space:nowrap;overflow:hidden;color:var(--mu);font-size:14px;pointer-events:none}
 .tin .ph small{font-size:11px;margin-left:4px}
 .tin.hc .tinp::placeholder{font-size:13px}
 #sug{position:absolute;left:0;right:0;top:100%;height:calc(100vh - 100%);height:calc(100dvh - 100%);padding-bottom:var(--kb,0px);background:var(--bg);border-bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -79,7 +79,7 @@ svg{flex:none}
 #feed .fc{--g:30px;background:var(--surface);border-bottom:.5px solid var(--bd);padding:var(--g) 0 0;cursor:pointer}
 .fh{padding:0 calc(14px + var(--sar)) calc(var(--g, 10px) - 5px) calc(14px + var(--sal))}
 .ft{padding:0 calc(14px + var(--sar)) 4px calc(14px + var(--sal));font-size:17px;font-weight:600;line-height:1.28;margin:0;overflow-wrap:anywhere}
-.fm{position:relative;background:#000;overflow:hidden;border-radius:12px;margin:0 calc(12px + var(--sar)) 0 calc(12px + var(--sal));transform:translateZ(0)}
+.fm{position:relative;background:#000;overflow:hidden;border-radius:12px;margin:0 calc(12px + var(--sar)) 0 calc(12px + var(--sal));isolation:isolate}
 #feed .ft{margin-top:calc(var(--g) - 5px)}#feed .ft.nf{margin-top:0}
 
 /* carousels (cropped to the first image's shape, like the Reddit app) */
@@ -303,13 +303,12 @@ body.nodock #dock{display:none}
 #up.sw{opacity:0!important}
 #qback{display:none;position:absolute;left:3px;top:0;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;color:var(--tx);z-index:2}
 #hrow.sf #qback{display:flex}
-#hrow.sf .tin .sg{visibility:hidden;margin-right:9px}
-#hrow.sf .tin .ph{left:44px}
+#hrow.sf .tin .sg{visibility:hidden}
 .tin .ph{transition:left .28s cubic-bezier(.3,.8,.3,1)}
 #hdr{transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,background-color .2s}
 #hdr.solid{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
-#sug{opacity:0;pointer-events:none;transition:opacity .24s ease}
-#sug.show{opacity:1;pointer-events:auto}
+#sug{opacity:0;pointer-events:none;transition:opacity .6s ease}
+#sug.show{opacity:1;pointer-events:auto;transition:opacity .24s ease}
 #dock{transform:translateX(-50%) translateY(calc(var(--dk, 0) * (64px + var(--sab))));opacity:calc(1 - var(--dko, 0))}
 #dock.off{opacity:0}
 @keyframes pop{0%{scale:1}35%{scale:1.28}70%{scale:.94}100%{scale:1}}
@@ -319,11 +318,14 @@ body.nodock #dock{display:none}
 .vs>img,.vs>video{inset:var(--hbh) 0;height:calc(100% - 2 * var(--hbh))}
 #vw.sh .vs>img,#vw.sh .vs>video{inset:0;height:100%}
 #vw::after{z-index:5}
-#up{background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 .5px 0 rgba(255,255,255,.8),0 3px 12px rgba(0,0,0,.3);color:#000}
+#up{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 .5px 0 rgba(255,255,255,.9),0 3px 12px rgba(0,0,0,.3);color:#000}
 #up svg,#up svg *{stroke-width:3!important}
 body.swap #up{left:calc(50% - 17px);right:auto}
-#dock.swapped{opacity:0;pointer-events:none}
-body.idle #hdr{transform:translateY(-115%)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
+#dock.swapped{opacity:0!important;pointer-events:none;translate:0 60px;transition:opacity 1.2s ease,translate 1.2s cubic-bezier(.4,0,.2,1)!important}
+#dock.usw{transition:opacity 1s ease,translate 0s!important}
+body.swap #up{translate:0 60px;transition:opacity 1.2s ease,translate 1.2s cubic-bezier(.4,0,.2,1)}
+body.swap #up.on{translate:0 0;transition:opacity 1s ease,translate 0s}
+body.idle:not(.atop) #hdr{transform:translateY(-115%)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
 body.idle #dock{transform:translateX(-50%) translateY(90px)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
 body.idle #up{transform:translateY(90px);opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
 body.unidle #hdr,body.unidle #dock,body.unidle #up{transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .4s ease!important}
@@ -333,7 +335,7 @@ body.unidle #hdr,body.unidle #dock,body.unidle #up{transition:transform .45s cub
 <div id="app" hidden>
   <header id="hdr">
     <div id="hrow">
-      <div class="tin" id="ti"><button type="button" class="qb" id="qback" aria-label="Back"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 6L3.5 12l7 6M4 12h15.5"/></svg></button><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tin" id="ti"><button type="button" class="qb" id="qback" aria-label="Back"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 6L3.5 12l7 6M4 12h12"/></svg></button><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <button class="ib" id="vb" aria-label="Switch grid and single column"></button>
       <button class="ib" id="mb" aria-label="Filters and sorting"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 3.75h19.5L14.4 12.9v7.5l-4.8-2.7v-4.8z"/></svg></button>
     </div>
@@ -375,7 +377,7 @@ body.unidle #hdr,body.unidle #dock,body.unidle #up{transition:transform .45s cub
 
 <script>
 'use strict';
-if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active && r.active.postMessage({ img: localStorage.getItem('imgc') === '1' })).catch(() => {}));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dec = s => s ? s.replace(/&amp;/g, '&') : s;
@@ -391,7 +393,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '6.6';
+const VER = '6.7';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -646,8 +648,9 @@ function showSug() {
   if (h) { clearTimeout(sugT); void box.offsetWidth; box.classList.add('show'); } else box.classList.remove('show');
 }
 let sugT = 0;
-const hideSug = () => { const b = $('#sug'); b.classList.remove('show'); clearTimeout(sugT); sugT = setTimeout(() => { if (!b.classList.contains('show')) b.hidden = true; }, 240); };
-let blurT = 0, focusT = 0, scrollBlur = false, sugY = 0;
+const hideSug = () => { const b = $('#sug'); b.classList.remove('show'); clearTimeout(sugT); sugT = setTimeout(() => { if (!b.classList.contains('show')) b.hidden = true; }, 650); };
+let blurT = 0, focusT = 0, scrollBlur = false, sugY = 0, noScrollClose = 0;
+const relist = () => setTimeout(() => { noScrollClose = performance.now() + 600; recompute(); sugY = window.scrollY; }, 60);   // the toggle answers at once; the list behind rebuilds a moment later
 const setSF = on => { $('#hdr').classList.toggle('solid', on); if (on) hdrShow(); $('#hrow').classList.toggle('sf', on); setTimeout(chkTall, on ? 0 : 340); };
 function chkTall() { const ti = $('#ti'); ti.classList.remove('tall'); if (!$('#hrow').classList.contains('sf') && ti.offsetHeight >= 76) ti.classList.add('tall'); }
 function searchLook() { const ti = $('#ti'); setSF(true); ti.classList.add('fo'); clearTimeout(blurT); blurT = setTimeout(() => { ti.classList.remove('fo'); closeSearchUI(); }, 1000); }
@@ -655,7 +658,7 @@ function closeSearchUI() { clearTimeout(blurT); hideSug(); setSF(false); $('#q')
 function clearSearch(focus) { const inp = $('#q'); inp.value = ''; chips = []; applyChips(); if (focus) { inp.focus(); showSug(); } }
 {
   const inp = $('#q');
-  inp.addEventListener('focus', () => { clearTimeout(blurT); focusT = performance.now(); scrollBlur = false; setSF(true); showSug(); }); inp.addEventListener('blur', () => { clearTimeout(blurT); if (scrollBlur) { scrollBlur = false; return; } blurT = setTimeout(() => { if (document.activeElement !== inp) closeSearchUI(); }, 1000); }); inp.addEventListener('input', () => { updPh(); showSug(); });
+  inp.addEventListener('focus', () => { clearTimeout(blurT); focusT = performance.now(); scrollBlur = false; setSF(true); showSug(); }); inp.addEventListener('blur', () => { clearTimeout(blurT); if (scrollBlur) { scrollBlur = false; return; } blurT = setTimeout(() => { if (document.activeElement !== inp) closeSearchUI(); }, 3000); }); inp.addEventListener('input', () => { updPh(); showSug(); });
   inp.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const v = inp.value.trim().replace(/,+$/, ''); if (!v) { closeSearchUI(); return; } const c = cands.find(x => x.disp && x.disp.toLowerCase() === v.toLowerCase()); addChip(c || makeChip(v)); showSug(); }
     else if (e.key === 'Backspace' && !inp.value && chips.length) { chips.pop(); applyChips(); showSug(); }
@@ -664,15 +667,18 @@ function clearSearch(focus) { const inp = $('#q'); inp.value = ''; chips = []; a
   $('#qx').addEventListener('click', e => { e.stopPropagation(); clearSearch(true); });
   $('#qback').addEventListener('click', e => { e.stopPropagation(); closeSearchUI(); });
   $('#sug').addEventListener('pointerdown', e => e.preventDefault());
+  document.addEventListener('touchstart', () => clearTimeout(blurT), { passive: true, capture: true });   // any touch cancels a pending close
+  const rearm = () => { if (!$('#sug').hidden && document.activeElement !== inp) { clearTimeout(blurT); blurT = setTimeout(() => { if (document.activeElement !== inp) closeSearchUI(); }, 3000); } };   // 3 s without a touch, keyboard away: close
+  document.addEventListener('touchend', rearm, { passive: true, capture: true }); document.addEventListener('touchcancel', rearm, { passive: true, capture: true });
   $('#sug').addEventListener('touchmove', e => { const sg = $('#sug'); if (sg.scrollHeight <= sg.clientHeight + 1) e.preventDefault(); if (document.activeElement === inp) { scrollBlur = true; inp.blur(); } }, { passive: false });
   $('#sug').addEventListener('click', e => {
-    if (e.target.closest('[data-fav]')) { haptic(); favOnly = !favOnly; lsSet('fav', favOnly ? '1' : '0'); recompute(); window.__popQ = 'fav'; showSug(); return; }
-    if (e.target.closest('[data-exp]')) { haptic(); EXP = !EXP; lsSet('exp', EXP ? '1' : '0'); recompute(); window.__popQ = 'exp'; showSug(); return; }
+    if (e.target.closest('[data-fav]')) { haptic(); favOnly = !favOnly; lsSet('fav', favOnly ? '1' : '0'); window.__popQ = 'fav'; showSug(); relist(); return; }
+    if (e.target.closest('[data-exp]')) { haptic(); EXP = !EXP; lsSet('exp', EXP ? '1' : '0'); window.__popQ = 'exp'; showSug(); relist(); return; }
     if (e.target === $('#sug')) { closeSearchUI(); return; }
     const r = e.target.closest('[data-r]'); if (r) { chips = getJ('recent', [])[+r.dataset.r].chips.map(c => ({ ...c })); inp.value = ''; applyChips(); closeSearchUI(); return; }
     const d = e.target.closest('[data-c]'); if (!d) return; const i = +d.dataset.c; if (i < 0) { addChip(makeChip(inp.value.trim())); } else addChip(cands[i]); closeSearchUI();
   });
-  document.addEventListener('click', e => { if (!$('#sug').classList.contains('show') && !$('#hrow').classList.contains('sf')) return; if (e.target.closest('#hdr')) return; e.preventDefault(); e.stopPropagation(); closeSearchUI(); }, true);
+  document.addEventListener('click', e => { if (!$('#sug').classList.contains('show') && !$('#hrow').classList.contains('sf')) return; if (e.target.closest('#hdr, #hpt, label[for=hpt]')) return; e.preventDefault(); e.stopPropagation(); closeSearchUI(); }, true);   // (the haptic trick clicks a hidden switch: that is not a tap outside)
 }
 
 /* ---------- which images count as showable ---------- */
@@ -686,7 +692,7 @@ const V = r => r._v || snap(r);
 
 /* ---------- list ---------- */
 const SH = { grid: 0, feed: 0 }, SC = { grid: 0, feed: 0 };   // how many are drawn, and the scroll position, of each view
-let JUMP = null;
+let JUMP = null, HH = 0, tileH = 0;
 const hostOf = v => v === 'grid' ? $('#grid') : $('#feed');
 function recompute() {
   const ok = r => tagOk(r) && (!favOnly || r.fv) && (r.im.length ? (showWeb || vis(r).length > 0) : (showNoImg || r.vid));
@@ -695,12 +701,12 @@ function recompute() {
   L.sort(f); LIST = L; SH.grid = SH.feed = 0; SC.grid = SC.feed = 0; JUMP = null;
   $('#grid').innerHTML = ''; $('#feed').innerHTML = '';
   updPh();
-  $('#none').hidden = L.length > 0; window.scrollTo(0, 0); more(); updUp();
+  $('#none').hidden = L.length > 0; window.scrollTo(0, 0); tileH = 0; more(); updUp();
 }
 const imgTag = (x, eager) => `<img class="mi" src="${esc(x.u)}" data-u="${esc(x.u)}" data-f="${esc(x.f || '')}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" alt="">`;
 const vidTag = x => `<video class="mv" src="${esc(x.rv)}" muted loop playsinline preload="none" disablepictureinpicture></video>`;
 function tileHtml(r, i, k) {   // one tile per post, or (Explode images) one per picture
-  const v = snap(r), n = v.length, one = (x, kk, badge) => `<div class="tile" data-id="${esc(r.id)}" data-i="${i}" data-k="${kk}">${x && x.u ? imgTag(x, true) : bangHtml}${x && x.rv ? vidTag(x) : ''}${badge ? `<span class="tbadge">${n}</span>` : ''}</div>`;
+  const v = snap(r), n = v.length, one = (x, kk, badge) => `<div class="tile" data-id="${esc(r.id)}" data-i="${i}" data-k="${kk}">${x && x.u ? imgTag(x, +i < 30) : bangHtml}${x && x.rv ? vidTag(x) : ''}${badge ? `<span class="tbadge">${n}</span>` : ''}</div>`;
   if (EXP && n > 1) return k !== undefined ? (v[k] ? one(v[k], k, 0) : '') : v.map((x, kk) => one(x, kk, 0)).join('');
   return one(v[0], 0, n > 1);
 }
@@ -726,7 +732,10 @@ const vObs = new IntersectionObserver(es => es.forEach(e => {
   else { v.pause(); playing.delete(v); }
 }), { threshold: 0.4 });
 let vq = 0;
-new MutationObserver(() => { if (vq) return; vq = requestAnimationFrame(() => { vq = 0; document.querySelectorAll('video.mv:not([data-w])').forEach(v => { v.dataset.w = '1'; vObs.observe(v); }); document.querySelectorAll('img.mi:not(.ld)').forEach(i => { if (i.complete && i.naturalWidth > 1) i.classList.add('ld'); }); }); }).observe(document.body, { childList: true, subtree: true });
+let vpend = [];
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) vpend.push(n); if (vq || !vpend.length) return; vq = requestAnimationFrame(() => { vq = 0; const ns = vpend; vpend = [];
+  for (const n of ns) { if (!n.isConnected) continue; const vs = n.matches('video.mv:not([data-w])') ? [n] : [...n.querySelectorAll('video.mv:not([data-w])')], is = n.matches('img.mi:not(.ld)') ? [n] : [...n.querySelectorAll('img.mi:not(.ld)')];
+    vs.forEach(v => { v.dataset.w = '1'; vObs.observe(v); }); is.forEach(i => { if (i.complete && i.naturalWidth > 1) i.classList.add('ld'); }); } }); }).observe(document.body, { childList: true, subtree: true });
 
 /* grid <-> single column, and the jump button that lines the two up */
 function applyViewUI() {
@@ -761,8 +770,10 @@ function doJump() {
 function updUp() {
   const b = $('#up'); let on = false;
   if (JUMP) { const cur = topIdx(view); if (cur < 0 || sameTop(view, JUMP.t, cur)) JUMP = null; else { on = true; b.dataset.m = 'j'; b.innerHTML = JUMP.t > cur ? IC.dd : IC.du; b.setAttribute('aria-label', 'Jump to the post you were on'); } }
-  if (!JUMP) { const f = hostOf(view).firstElementChild; on = view === 'grid' ? !!f && window.scrollY > 2 * ((f.offsetHeight || 128) + 2) : !!f && f.getBoundingClientRect().bottom < $('#hdr').offsetHeight; if (on && swapMode() && scrollDir !== 'd') on = false; b.dataset.m = 't'; b.innerHTML = IC.du; b.setAttribute('aria-label', 'Back to top'); }
-  b.classList.toggle('on', on); $('#dock').classList.toggle('swapped', swapMode() && on);
+  if (!JUMP) { const f = hostOf(view).firstElementChild; on = view === 'grid' ? !!f && window.scrollY > 2 * ((tileH || (tileH = f.offsetHeight) || 128) + 2) : !!f && f.getBoundingClientRect().bottom < (HH || $('#hdr').offsetHeight); if (on && swapMode() && scrollDir !== 'd') on = false; b.dataset.m = 't'; b.innerHTML = IC.du; b.setAttribute('aria-label', 'Back to top'); }
+  b.classList.toggle('on', on); const dk = $('#dock'), sw = swapMode() && on;
+  if (dk.classList.contains('swapped') && !sw) { dk.classList.add('usw'); clearTimeout(updUp.t); updUp.t = setTimeout(() => dk.classList.remove('usw'), 1100); }
+  dk.classList.toggle('swapped', sw);
 }
 { let q = 0; window.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; updUp(); }); }, { passive: true }); }
 $('#vb').onclick = () => switchView(view === 'grid' ? 'feed' : 'grid', true);
@@ -1009,9 +1020,10 @@ function pgEnd(commit) {
   setTimeout(() => { inc.style.cssText = ''; out.style.cssText = ''; if (commit) switchView(P.v, false); else inc.hidden = true; PG = null; }, 310);
 }
 let hOff = 0, hT = 0, shut = false, scrollDir = 'u';
+if (window.ResizeObserver) new ResizeObserver(() => { HH = $('#hdr').offsetHeight; }).observe($('#hdr'));
 const swapMode = () => dockOn && !smartUp;   // how far the header has slid up; it follows the scroll, then settles open or shut
 function hdrApply(anim) {
-  const h = $('#hdr'), H = h.offsetHeight || 56; hOff = Math.max(0, Math.min(H, hOff)), shut = hOff >= H;
+  const h = $('#hdr'), H = HH || (HH = h.offsetHeight) || 56; hOff = Math.max(0, Math.min(H, hOff)), shut = hOff >= H;
   h.style.transition = anim ? 'transform .55s cubic-bezier(.25,.6,.3,1),opacity 1s ease' : 'none';
   const d = $('#dock'); d.style.transition = anim ? 'transform .55s cubic-bezier(.25,.6,.3,1),opacity 1s ease' : 'opacity .25s'; d.style.setProperty('--dk', String(hOff / H)); d.style.setProperty('--dko', shut ? '1' : String(.6 * hOff / H)); d.style.pointerEvents = hOff > H * .5 ? 'none' : ''; clearTimeout(hdrApply.t); hdrApply.t = setTimeout(() => { d.style.transition = ''; }, 1100);
   h.style.transform = hOff ? `translateY(${-hOff}px)` : ''; h.style.opacity = shut ? '0' : hOff ? String(1 - .6 * hOff / H) : ''; h.style.pointerEvents = hOff > H * .5 ? 'none' : '';
@@ -1020,10 +1032,10 @@ function hdrShow() { hOff = 0; clearTimeout(hT); hdrApply(true); }
 { let ly = window.scrollY;
   window.addEventListener('scroll', () => {
     const y = window.scrollY, dy = y - ly; ly = y; if (dy > 3) scrollDir = 'd'; else if (dy < -3) scrollDir = 'u';
-    if (!$('#sug').hidden && performance.now() - focusT > 700 && Math.abs(y - sugY) > 14) closeSearchUI();
-    if (y <= 10 || $('#hrow').classList.contains('sf') || !$('#sug').hidden) hOff = 0; else if (Math.abs(dy) < 150) hOff += dy;
+    if (!$('#sug').hidden && performance.now() - focusT > 700 && performance.now() > noScrollClose && Math.abs(y - sugY) > 14) closeSearchUI();
+    if (y <= 10 || $('#hrow').classList.contains('sf') || !$('#sug').hidden) hOff = 0; else if (Math.abs(dy) < 150) hOff = Math.min(hOff + dy, y);
     hdrApply(false); clearTimeout(hT);
-    hT = setTimeout(() => { const H = $('#hdr').offsetHeight || 56; if (hOff > 0 && hOff < H) { hOff = hOff > H * .5 ? H : 0; hdrApply(true); } }, 160);
+    hT = setTimeout(() => { const H = HH || 56; if (hOff > 0 && hOff < H) { hOff = hOff > H * .5 && window.scrollY >= H ? H : 0; hdrApply(true); } }, 160);
   }, { passive: true });
   if (window.visualViewport) { const f = () => { const v = window.visualViewport; document.documentElement.style.setProperty('--vvh', v.height + 'px'); document.documentElement.style.setProperty('--kb', Math.max(0, window.innerHeight - v.height - v.offsetTop) + 'px'); }; window.visualViewport.addEventListener('resize', f); window.visualViewport.addEventListener('scroll', f); f(); }
   $('#hdr').addEventListener('click', e => { if (e.target === $('#hdr')) window.scrollTo({ top: 0, behavior: 'smooth' }); });   // tap the status-bar area to go to the top
@@ -1244,13 +1256,13 @@ function vDismiss(axis) {
   document.addEventListener('touchstart', e => {
     if (e.touches.length !== 1 || !b.classList.contains('on')) return; const t = e.touches[0], r = b.getBoundingClientRect(), m = 23;
     if (t.clientX < r.left - m || t.clientX > r.right + m || t.clientY < r.top - m || t.clientY > r.bottom + m) return;
-    e.preventDefault(); e.stopPropagation(); ignoreClick = nowMs() + 500; b.classList.add('pr'); setTimeout(() => b.classList.remove('pr'), 160); haptic();
+    ignoreClick = nowMs() + 500; b.classList.add('pr'); setTimeout(() => b.classList.remove('pr'), 160); haptic();
     if (JUMP) doJump(); else window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, { passive: false, capture: true });
+  }, { passive: true, capture: true });   // passive: the button has touch-action:none, so the page never waits for this handler
 }
 
 /* ---------- settings: the third page of the swipe carousel (left of the gallery, right of the single column) ---------- */
-let SET = null, SP = null, dockOn = lsGet('dock', '1') !== '0', smartUp = lsGet('smart', '1') !== '0', hand = lsGet('hand', 'l');
+let imgCache = lsGet('imgc', '0') === '1', SET = null, SP = null, dockOn = lsGet('dock', '1') !== '0', smartUp = lsGet('smart', '1') !== '0', hand = lsGet('hand', 'l');
 function applyDock() { document.body.classList.toggle('nodock', !dockOn); document.body.classList.toggle('swap', dockOn && !smartUp); placeUp(false); if (typeof updUp === 'function') updUp(); }
 function placeUp(instant) { const up = $('#up'), want = dockOn && smartUp && hand === 'l' ? 'l' : 'r', cur = up.classList.contains('l') ? 'l' : 'r'; if (want === cur) return; if (instant) { up.classList.toggle('l', want === 'l'); return; } up.classList.add('sw'); setTimeout(() => { up.classList.toggle('l', want === 'l'); up.classList.remove('sw'); }, 230); }
 {
@@ -1297,6 +1309,7 @@ function placeUp(instant) { const up = $('#up'), want = dockOn && smartUp && han
   ['touchstart', 'touchmove', 'touchend', 'pointerdown'].forEach(n => document.addEventListener(n, wake, { passive: true, capture: true }));
   setInterval(() => {
     const idle = swapMode() && nowMs() - lt > 5000 && !curPost && !VW && !SET && !SP && !PG && $('#sheetwrap').hidden && $('#sug').hidden && !PEEK && !$('#hrow').classList.contains('sf') && !$('#app').hidden;
+    b.classList.toggle('atop', window.scrollY < HH + 2);
     if (idle !== b.classList.contains('idle')) { if (idle) b.classList.add('idle'); else wake(); }
   }, 400);
 }
@@ -1393,6 +1406,7 @@ function renderSettings() {
     + `<button class="row" data-tog="noimg">${MI.noimg}<span class="l">Posts without images</span>${sw(showNoImg)}</button>`
     + `<button class="row" data-tog="web">${MI.web}<span class="l">Show web-only posts</span>${sw(showWeb)}</button>`
     + `<div class="note">Off hides posts whose images all show “View on web”. If some images load, the post stays and only the broken ones are skipped.</div>`
+    + `<button class="row" data-tog="imgc">${MI.web}<span class="l">Keep viewed images offline</span>${sw(imgCache)}</button><div class="note">Off by default. The app itself always opens without a connection and your posts are stored on this phone. Turning this on also saves pictures as you view them (up to 900), which can slow scrolling a little.</div>`
     + `<button class="row" data-tog="ages">${MI.cake}<span class="l">Ages and birthdays</span>${sw(agesOn)}</button>`
     + `<h3>Backup</h3><div class="note">${KV ? `${POSTS.length.toLocaleString()} posts loaded ${new Date(KV.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</div><label class="row" for="file2">${MI.file}<span class="l">Replace backup file…</span></label>`
     + `<button class="row" data-act="resetbad">${MI.redo}<span class="l">Forget failed images <span class="mu">(${BAD.size.toLocaleString()})</span></span></button><div class="note ver">Version ${VER}</div>`;
@@ -1423,6 +1437,7 @@ const menuClick = e => {
     if (t.dataset.tog === 'noimg') { showNoImg = !showNoImg; lsSet('noimg', showNoImg ? '1' : '0'); recompute(); }
     else if (t.dataset.tog === 'web') { showWeb = !showWeb; lsSet('web', showWeb ? '1' : '0'); recompute(); }
     else if (t.dataset.tog === 'dock') { dockOn = !dockOn; lsSet('dock', dockOn ? '1' : '0'); applyDock(); }
+    else if (t.dataset.tog === 'imgc') { imgCache = !imgCache; lsSet('imgc', imgCache ? '1' : '0'); try { navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ img: imgCache })); } catch (e) {} }
     else if (t.dataset.tog === 'smart') { smartUp = !smartUp; lsSet('smart', smartUp ? '1' : '0'); applyDock(); }
     else { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); }
     setTimeout(renderSettings, 240);
