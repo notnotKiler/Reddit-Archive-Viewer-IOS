@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 5.2 -->
+<!-- Archive Viewer · version 6.0 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -42,7 +42,7 @@ svg{flex:none}
 .tin .ph{position:absolute;left:34px;right:10px;top:0;bottom:0;display:block;line-height:38px;white-space:nowrap;overflow:hidden;color:var(--mu);font-size:14px;pointer-events:none}
 .tin .ph small{font-size:11px;margin-left:4px}
 .tin.hc .tinp::placeholder{font-size:13px}
-#sug{position:absolute;left:0;right:0;top:100%;background:var(--surface);border-bottom:.5px solid var(--bd);max-height:min(56vh,420px);overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 12px 24px rgba(0,0,0,.5)}
+#sug{position:absolute;left:0;right:0;top:100%;height:calc(var(--vvh,100vh) - 100%);background:var(--bg);border-bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .acl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:10px 16px 4px}
 .acr{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:.5px solid var(--bd);min-height:44px}
 .acr:first-child{border-top:0}
@@ -71,6 +71,7 @@ svg{flex:none}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .tbadge{position:absolute;top:5px;right:5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-size:8px;font-weight:600;color:#fff}
 .tplay{position:absolute;left:5px;bottom:5px;width:22px;height:22px;border-radius:11px;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;color:#fff}
+.bang.off{z-index:1}
 .bang{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--mu);font-size:11px;text-align:center;padding:4px;background:var(--surface)}
 .tile .bang svg{width:26px;height:26px}
 
@@ -244,7 +245,7 @@ main{overflow-x:clip}
 .tin.fo{border-color:var(--mu)}
 
 
-#hrow.sf:not(.hasq) .tin{min-height:80px;--r:26px}
+#hrow.sf .tin{min-height:80px;--r:26px}
 img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 .tile,.fc,.ib,.row,.acr,.big,.more,.vcb,#up,.pka button{transition:transform .14s ease,filter .14s,background-color .14s}
 #hrow .ib#vb,#hrow .ib#mb{transition:width .28s cubic-bezier(.3,.8,.3,1),margin .28s cubic-bezier(.3,.8,.3,1),opacity .2s,border-width .28s,transform .14s}
@@ -252,8 +253,9 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 .fc:active .ft{opacity:.7}
 .ib:active,.vcb:active,#up:active,.vx:active{transform:scale(.9)}
 .row:active,.acr:active{background:rgba(255,255,255,.07)}
-#hdr.hide{transform:translateY(-100%);opacity:0;pointer-events:none}
-#sug{max-height:min(calc(var(--vvh,100vh) - 150px),420px)}
+#hdr.hide{display:none}
+.favr .ri{margin-right:0}.favr .n{flex:1}.fck{color:var(--ac);font-weight:700;font-size:17px}
+#sug .acr{min-height:46px}
 .rgedge{position:absolute;left:0;top:0;bottom:0;width:26%;z-index:2}
 .pka{width:100%;max-width:420px;background:rgba(40,43,46,.9);border-radius:14px;overflow:hidden;animation:pkin .2s ease-out}
 .pka button{display:block;width:100%;text-align:left;padding:0 16px;height:46px;font-size:16px;border-top:.5px solid rgba(255,255,255,.1)}
@@ -273,6 +275,7 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 #vscr[hidden]{display:none}
 #vw.hv .vcap{bottom:calc(var(--sab) + 40px)}
 #vw.ui0 .vscr,#vw.sh .vscr,#vw.dg .vscr{opacity:0;pointer-events:none}
+#up.pr{transform:scale(.9)}
 </style>
 </head>
 <body>
@@ -319,6 +322,7 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 
 <script>
 'use strict';
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dec = s => s ? s.replace(/&amp;/g, '&') : s;
@@ -334,7 +338,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '5.2';
+const VER = '6.0';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -353,6 +357,7 @@ const IC = {
   cake: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6z"/><path d="M4 17c2 1.5 3.5 1.5 5 0s3-1.5 5 0 3.5 1.5 6 0"/><path d="M12 13V9M12 6.2c.7-.8 1-1.5 0-2.7-1 1.2-.7 1.9 0 2.7z"/></svg>',
   bang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6.2M12 16.6v.4"/></svg>'
 };
+const offHtml = '<div class="bang off">' + IC.bang + '<span>No Internet Connection</span></div>';
 const bangHtml = '<div class="bang">' + IC.bang + '<span>View on web</span></div>';
 
 /* ---------- storage (IndexedDB, with an in-memory fallback) ---------- */
@@ -572,7 +577,7 @@ function applyChips() {
 let cands = [];
 function showSug() {
   const q = $('#q').value.trim(), box = $('#sug');
-  let h = '';
+  let h = `<div class="acr favr" data-fav="1">${MI.fav}<span class="n">${favOnly ? 'Unfilter Favourites' : 'Filter Favourites'}</span>${favOnly ? '<span class="fck">✓</span>' : ''}</div>`;
   if (q) { cands = suggest(q); h = cands.map((x, i) => `<div class="acr" data-c="${i}">${sugIcon(x.k)}<span class="n">${esc(x.disp)}</span><span class="c">${x.c}</span></div>`).join(''); if (!h) h = `<div class="acr" data-c="-1"><span class="n">Search for “${esc(q)}”</span></div>`; }
   else {
     cands = [];
@@ -586,7 +591,7 @@ function showSug() {
 }
 const hideSug = () => { $('#sug').hidden = true; };
 let blurT = 0, focusT = 0, scrollBlur = false, sugY = 0;
-const setSF = on => { $('#hrow').classList.toggle('sf', on); setTimeout(chkTall, on ? 0 : 340); };
+const setSF = on => { if (on) hdrShow(); $('#hrow').classList.toggle('sf', on); setTimeout(chkTall, on ? 0 : 340); };
 function chkTall() { const ti = $('#ti'); ti.classList.remove('tall'); if (!$('#hrow').classList.contains('sf') && ti.offsetHeight >= 76) ti.classList.add('tall'); }
 function searchLook() { const ti = $('#ti'); setSF(true); ti.classList.add('fo'); clearTimeout(blurT); blurT = setTimeout(() => { ti.classList.remove('fo'); closeSearchUI(); }, 1000); }
 function closeSearchUI() { clearTimeout(blurT); hideSug(); setSF(false); $('#q').blur(); }
@@ -601,8 +606,10 @@ function clearSearch(focus) { const inp = $('#q'); inp.value = ''; chips = []; a
   $('#ti').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { chips.splice(+b.dataset.i, 1); applyChips(); showSug(); return; } if (!e.target.closest('#qx')) inp.focus(); });
   $('#qx').addEventListener('click', e => { e.stopPropagation(); clearSearch(true); });
   $('#sug').addEventListener('pointerdown', e => e.preventDefault());
-  $('#sug').addEventListener('touchmove', () => { if (document.activeElement === inp) { scrollBlur = true; inp.blur(); } }, { passive: true });
+  $('#sug').addEventListener('touchmove', e => { const sg = $('#sug'); if (sg.scrollHeight <= sg.clientHeight + 1) e.preventDefault(); if (document.activeElement === inp) { scrollBlur = true; inp.blur(); } }, { passive: false });
   $('#sug').addEventListener('click', e => {
+    if (e.target.closest('[data-fav]')) { favOnly = !favOnly; lsSet('fav', favOnly ? '1' : '0'); recompute(); showSug(); return; }
+    if (e.target === $('#sug')) { closeSearchUI(); return; }
     const r = e.target.closest('[data-r]'); if (r) { chips = getJ('recent', [])[+r.dataset.r].chips.map(c => ({ ...c })); inp.value = ''; applyChips(); closeSearchUI(); return; }
     const d = e.target.closest('[data-c]'); if (!d) return; const i = +d.dataset.c; if (i < 0) { addChip(makeChip(inp.value.trim())); } else addChip(cands[i]); closeSearchUI();
   });
@@ -675,7 +682,7 @@ function topIdx(v) {   // LIST index of the post at the top of a view (in the gr
 }
 const sameTop = (v, a, b) => v === 'grid' ? Math.floor(a / 3) === Math.floor(b / 3) : a === b;
 function switchView(v, anim) {
-  $('#hdr').classList.remove('hide');
+  hdrShow();
   if (v === view || !LIST.length) return;
   const from = view, t = topIdx(from); SC[from] = window.scrollY;
   view = v; lsSet('view', v); applyViewUI();
@@ -703,6 +710,7 @@ $('#vb').onclick = () => switchView(view === 'grid' ? 'feed' : 'grid', true);
 
 /* ---------- images: fall back, then "View on web" ---------- */
 function failImg(img) {
+  if (!navigator.onLine) { img.classList.add('offl'); if (!(img.nextElementSibling && img.nextElementSibling.classList.contains('off'))) img.insertAdjacentHTML('afterend', offHtml); return; }   // no network: not a broken image, so do not remember it as one
   const u = img.dataset.u; markBad(u);
   const tile = img.closest('.tile'), r = tile && BYID.get(tile.dataset.id);
   if (r && !showWeb) {   // web-only images are hidden: drop the tile, or move on to the post's next showable image
@@ -711,6 +719,7 @@ function failImg(img) {
   }
   const slot = document.createElement('div'); slot.innerHTML = bangHtml; img.replaceWith(slot.firstChild);
 }
+window.addEventListener('online', () => document.querySelectorAll('img.offl').forEach(i => { i.classList.remove('offl'); const o = i.nextElementSibling; if (o && o.classList.contains('off')) o.remove(); const u = i.src; i.removeAttribute('src'); i.src = u; }));
 document.addEventListener('error', e => {
   const t = e.target; if (!t) return;
   if (t.tagName === 'VIDEO' && t.classList.contains('mv')) { t.remove(); return; }   // the preview will not play: the still picture underneath stays
@@ -922,7 +931,7 @@ const EASE = 'transform .4s cubic-bezier(.32,.72,0,1)';
 
 /* grid <-> single column: the other page follows your finger, and lets go back if you do not drag far enough */
 function pgPrep(v) {
-  $('#hdr').classList.remove('hide');
+  hdrShow();
   const hh = $('#hdr').offsetHeight, from = view;
   SC[from] = window.scrollY; if (!SH[v]) more(v);
   const inc = hostOf(v), out = hostOf(from);
@@ -940,12 +949,20 @@ function pgEnd(commit) {
   else { inc.style.transform = `translateX(${s * W}px)`; out.style.transform = 'translateX(0)'; }
   setTimeout(() => { inc.style.cssText = ''; out.style.cssText = ''; if (commit) switchView(P.v, false); else inc.hidden = true; PG = null; }, 310);
 }
-{ let ly = 0;   // header slides away as you scroll down and returns as you scroll up; the dropdown closes when the list moves
+let hOff = 0, hT = 0;   // how far the header has slid up; it follows the scroll, then settles open or shut
+function hdrApply(anim) {
+  const h = $('#hdr'), H = h.offsetHeight || 56; hOff = Math.max(0, Math.min(H, hOff));
+  h.style.transition = anim ? 'transform .35s cubic-bezier(.32,.72,0,1),opacity .35s ease' : 'none';
+  h.style.transform = hOff ? `translateY(${-hOff}px)` : ''; h.style.opacity = hOff ? String(Math.max(0, 1 - hOff / H)) : ''; h.style.pointerEvents = hOff > H * .5 ? 'none' : '';
+}
+function hdrShow() { hOff = 0; clearTimeout(hT); hdrApply(true); }
+{ let ly = window.scrollY;
   window.addEventListener('scroll', () => {
-    const y = window.scrollY, h = $('#hdr'), dy = y - ly;
+    const y = window.scrollY, dy = y - ly; ly = y;
     if (!$('#sug').hidden && performance.now() - focusT > 700 && Math.abs(y - sugY) > 14) closeSearchUI();
-    if (y <= 10 || dy < -8) h.classList.remove('hide'); else if (dy > 8 && y > 120 && !$('#hrow').classList.contains('sf') && $('#sug').hidden) h.classList.add('hide');
-    if (Math.abs(dy) > 8 || y <= 10) ly = y;
+    if (y <= 10 || $('#hrow').classList.contains('sf') || !$('#sug').hidden) hOff = 0; else hOff += dy;
+    hdrApply(false); clearTimeout(hT);
+    hT = setTimeout(() => { const H = $('#hdr').offsetHeight || 56; if (hOff > 0 && hOff < H) { hOff = hOff > H * .5 ? H : 0; hdrApply(true); } }, 160);
   }, { passive: true });
   if (window.visualViewport) { const f = () => document.documentElement.style.setProperty('--vvh', window.visualViewport.height + 'px'); window.visualViewport.addEventListener('resize', f); f(); }
   $('#hdr').addEventListener('click', e => { if (e.target === $('#hdr')) window.scrollTo({ top: 0, behavior: 'smooth' }); });   // tap the status-bar area to go to the top
@@ -1159,14 +1176,14 @@ function vDismiss(axis) {
   bar.addEventListener('touchend', end, { passive: true }); bar.addEventListener('touchcancel', end, { passive: true });
 }
 
-{   // tap the jump button even while the page is still gliding: act on touch-up, not on the click iOS would swallow
-  const b = $('#up'); let st = null;
-  b.addEventListener('touchstart', e => { if (e.touches.length === 1) { const t = e.touches[0]; st = { x: t.clientX, y: t.clientY, t: nowMs() }; } else st = null; }, { passive: true });
-  b.addEventListener('touchend', e => {
-    if (!st) return; const t = e.changedTouches[0], ok = Math.hypot(t.clientX - st.x, t.clientY - st.y) < 12 && nowMs() - st.t < 600; st = null;
-    if (!ok || !b.classList.contains('on')) return; e.preventDefault(); ignoreClick = nowMs() + 400;
+{   // the jump button acts on touch-down, wherever iOS reports the touch, so it works while the page is still gliding
+  const b = $('#up');
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || !b.classList.contains('on')) return; const t = e.touches[0], r = b.getBoundingClientRect(), m = 20;
+    if (t.clientX < r.left - m || t.clientX > r.right + m || t.clientY < r.top - m || t.clientY > r.bottom + m) return;
+    e.preventDefault(); e.stopPropagation(); ignoreClick = nowMs() + 500; b.classList.add('pr'); setTimeout(() => b.classList.remove('pr'), 160);
     if (JUMP) doJump(); else window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, { passive: false });
+  }, { passive: false, capture: true });
 }
 /* ---------- remember where you were ---------- */
 function saveSt() {
