@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 6.7 -->
+<!-- Archive Viewer · version 6.8 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -301,7 +301,7 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 body.nodock #up,body.nodock #up.l{left:calc(50% - 17px);right:auto}
 body.nodock #dock{display:none}
 #up.sw{opacity:0!important}
-#qback{display:none;position:absolute;left:3px;top:0;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;color:var(--tx);z-index:2}
+#qback{display:none;position:absolute;left:4.2px;top:0;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;color:var(--tx);z-index:2}
 #hrow.sf #qback{display:flex}
 #hrow.sf .tin .sg{visibility:hidden}
 .tin .ph{transition:left .28s cubic-bezier(.3,.8,.3,1)}
@@ -322,9 +322,9 @@ body.nodock #dock{display:none}
 #up svg,#up svg *{stroke-width:3!important}
 body.swap #up{left:calc(50% - 17px);right:auto}
 #dock.swapped{opacity:0!important;pointer-events:none;translate:0 60px;transition:opacity 1.2s ease,translate 1.2s cubic-bezier(.4,0,.2,1)!important}
-#dock.usw{transition:opacity 1s ease,translate 0s!important}
+#dock.usw{transition:opacity .8s ease 2.2s,translate .8s cubic-bezier(.4,0,.2,1) 2.2s!important}
 body.swap #up{translate:0 60px;transition:opacity 1.2s ease,translate 1.2s cubic-bezier(.4,0,.2,1)}
-body.swap #up.on{translate:0 0;transition:opacity 1s ease,translate 0s}
+body.swap #up.on{translate:0 0;transition:opacity .8s ease 2.2s,translate .8s cubic-bezier(.4,0,.2,1) 2.2s}
 body.idle:not(.atop) #hdr{transform:translateY(-115%)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
 body.idle #dock{transform:translateX(-50%) translateY(90px)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
 body.idle #up{transform:translateY(90px);opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
@@ -335,7 +335,7 @@ body.unidle #hdr,body.unidle #dock,body.unidle #up{transition:transform .45s cub
 <div id="app" hidden>
   <header id="hdr">
     <div id="hrow">
-      <div class="tin" id="ti"><button type="button" class="qb" id="qback" aria-label="Back"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 6L3.5 12l7 6M4 12h12"/></svg></button><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tin" id="ti"><button type="button" class="qb" id="qback" aria-label="Back"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 6L3.5 12l7 6M4 12h13.5"/></svg></button><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <button class="ib" id="vb" aria-label="Switch grid and single column"></button>
       <button class="ib" id="mb" aria-label="Filters and sorting"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 3.75h19.5L14.4 12.9v7.5l-4.8-2.7v-4.8z"/></svg></button>
     </div>
@@ -393,7 +393,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '6.7';
+const VER = '6.8';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -772,7 +772,8 @@ function updUp() {
   if (JUMP) { const cur = topIdx(view); if (cur < 0 || sameTop(view, JUMP.t, cur)) JUMP = null; else { on = true; b.dataset.m = 'j'; b.innerHTML = JUMP.t > cur ? IC.dd : IC.du; b.setAttribute('aria-label', 'Jump to the post you were on'); } }
   if (!JUMP) { const f = hostOf(view).firstElementChild; on = view === 'grid' ? !!f && window.scrollY > 2 * ((tileH || (tileH = f.offsetHeight) || 128) + 2) : !!f && f.getBoundingClientRect().bottom < (HH || $('#hdr').offsetHeight); if (on && swapMode() && scrollDir !== 'd') on = false; b.dataset.m = 't'; b.innerHTML = IC.du; b.setAttribute('aria-label', 'Back to top'); }
   b.classList.toggle('on', on); const dk = $('#dock'), sw = swapMode() && on;
-  if (dk.classList.contains('swapped') && !sw) { dk.classList.add('usw'); clearTimeout(updUp.t); updUp.t = setTimeout(() => dk.classList.remove('usw'), 1100); }
+  if (dk.classList.contains('swapped') && !sw) { dk.classList.add('usw'); clearTimeout(updUp.t); updUp.t = setTimeout(() => dk.classList.remove('usw'), 3200); }
+  if (sw) dk.classList.remove('usw');
   dk.classList.toggle('swapped', sw);
 }
 { let q = 0; window.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; updUp(); }); }, { passive: true }); }
