@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 6.4 -->
+<!-- Archive Viewer · version 6.6 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,7 +16,7 @@
 :root{--bg:#000;--surface:#111315;--raised:#222528;--spring:cubic-bezier(.34,1.2,.64,1);--tx:#e6e8ea;--mu:#8b9199;--bd:#2c3136;--ac:#ff4500;--tgbg:rgba(229,72,77,.34);--pp:#6ea8ff;--ppbg:rgba(59,130,246,.36);--sbbg:rgba(34,160,90,.36);--usbg:rgba(147,92,230,.38);--agbg:rgba(234,179,8,.5);--fldbg:rgba(245,158,11,.32);--kwbg:rgba(128,128,128,.28);--card:#181b1e;
  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);color-scheme:dark}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.0595,0.1995,0.3735,0.5493,0.7069,0.8359,0.9332,1.0003,1.0414,1.0622,1.0681,1.0642,1.0548,1.0429,1.031,1.0202,1.0114,1.0047,1.0001,0.9972,0.9958,0.9954,0.9956,0.9963,0.9971,0.9979,0.9986,0.9992,0.9997,1,1.0002,1.0003,1.0003,1.0003,1.0003,1.0002,1.0001,1.0001,1.0001,1)}}
-:root{--hbh:max(0px,calc(var(--sat) - 11px))}
+:root{--hbh:max(0px,calc((var(--sat) - 11px) * 1.5))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:var(--sab)}
@@ -76,7 +76,7 @@ svg{flex:none}
 .tile .bang svg{width:26px;height:26px}
 
 /* feed (1x1) */
-#feed .fc{--g:10px;border-bottom:.5px solid var(--bd);padding:var(--g) 0 0;cursor:pointer}
+#feed .fc{--g:30px;background:var(--surface);border-bottom:.5px solid var(--bd);padding:var(--g) 0 0;cursor:pointer}
 .fh{padding:0 calc(14px + var(--sar)) calc(var(--g, 10px) - 5px) calc(14px + var(--sal))}
 .ft{padding:0 calc(14px + var(--sar)) 4px calc(14px + var(--sal));font-size:17px;font-weight:600;line-height:1.28;margin:0;overflow-wrap:anywhere}
 .fm{position:relative;background:#000;overflow:hidden;border-radius:12px;margin:0 calc(12px + var(--sar)) 0 calc(12px + var(--sal));transform:translateZ(0)}
@@ -152,10 +152,9 @@ svg{flex:none}
 #vw.open{visibility:visible;opacity:1}
 .vslides{position:absolute;left:0;right:0;top:0;height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:none;transition:height .3s ease,top .3s ease}
 .vslides::-webkit-scrollbar{display:none}
-#vw.sh .vslides{top:var(--sat);height:calc(33.333% - var(--sat))}
-#vw.hb:not(.sh)::after{content:'';position:absolute;left:0;right:0;top:0;height:var(--hbh);background:#000;z-index:4;pointer-events:none}
-#vw.hb:not(.sh) .vslides{top:var(--hbh);height:calc(100% - var(--hbh))}
-#vw.sh::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--sat);background:#000;z-index:7}
+#vw.sh .vslides{top:var(--hbh);height:calc(33.333% - var(--hbh))}
+#vw:not(.sh)::after{content:'';position:absolute;left:0;right:0;top:0;height:var(--hbh);background:#000;z-index:4;pointer-events:none}
+#vw.sh::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--hbh);background:#000;z-index:7}
 .vs{flex:0 0 100%;height:100%;min-width:0;scroll-snap-align:center;position:relative}
 .vs>img,.vs>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .vs .bang{background:#000;font-size:14px}.vs .bang svg{width:38px;height:38px}
@@ -302,20 +301,39 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 body.nodock #up,body.nodock #up.l{left:calc(50% - 17px);right:auto}
 body.nodock #dock{display:none}
 #up.sw{opacity:0!important}
-#qback{display:none;position:absolute;left:calc(var(--r) - 25px);top:calc(var(--r) - 24px);width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;color:var(--tx);z-index:2}
+#qback{display:none;position:absolute;left:3px;top:0;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;color:var(--tx);z-index:2}
 #hrow.sf #qback{display:flex}
-#hrow.sf .tin .sg{visibility:hidden}
+#hrow.sf .tin .sg{visibility:hidden;margin-right:9px}
+#hrow.sf .tin .ph{left:44px}
+.tin .ph{transition:left .28s cubic-bezier(.3,.8,.3,1)}
 #hdr{transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,background-color .2s}
 #hdr.solid{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
 #sug{opacity:0;pointer-events:none;transition:opacity .24s ease}
 #sug.show{opacity:1;pointer-events:auto}
+#dock{transform:translateX(-50%) translateY(calc(var(--dk, 0) * (64px + var(--sab))));opacity:calc(1 - var(--dko, 0))}
+#dock.off{opacity:0}
+@keyframes pop{0%{scale:1}35%{scale:1.28}70%{scale:.94}100%{scale:1}}
+.pop{animation:pop .34s ease-out}
+.sw.pop::after{animation:spop .3s ease-out}
+@keyframes spop{0%{scale:1 1}40%{scale:1.25 .92}100%{scale:1 1}}
+.vs>img,.vs>video{inset:var(--hbh) 0;height:calc(100% - 2 * var(--hbh))}
+#vw.sh .vs>img,#vw.sh .vs>video{inset:0;height:100%}
+#vw::after{z-index:5}
+#up{background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 .5px 0 rgba(255,255,255,.8),0 3px 12px rgba(0,0,0,.3);color:#000}
+#up svg,#up svg *{stroke-width:3!important}
+body.swap #up{left:calc(50% - 17px);right:auto}
+#dock.swapped{opacity:0;pointer-events:none}
+body.idle #hdr{transform:translateY(-115%)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
+body.idle #dock{transform:translateX(-50%) translateY(90px)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
+body.idle #up{transform:translateY(90px);opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
+body.unidle #hdr,body.unidle #dock,body.unidle #up{transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .4s ease!important}
 </style>
 </head>
 <body>
 <div id="app" hidden>
   <header id="hdr">
     <div id="hrow">
-      <div class="tin" id="ti"><button type="button" class="qb" id="qback" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5.5L4.5 12 11 18.5M5 12h16.5"/></svg></button><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tin" id="ti"><button type="button" class="qb" id="qback" aria-label="Back"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 6L3.5 12l7 6M4 12h15.5"/></svg></button><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <button class="ib" id="vb" aria-label="Switch grid and single column"></button>
       <button class="ib" id="mb" aria-label="Filters and sorting"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 3.75h19.5L14.4 12.9v7.5l-4.8-2.7v-4.8z"/></svg></button>
     </div>
@@ -373,7 +391,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '6.4';
+const VER = '6.6';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -624,6 +642,7 @@ function showSug() {
     if (top.length) h += '<div class="acl">Tags and people</div>' + top.map((x, i) => `<div class="acr" data-c="${i}">${sugIcon(x.k)}<span class="n">${esc(x.disp)}</span><span class="c">${x.c}</span></div>`).join('');
   }
   box.innerHTML = h; box.hidden = !h; sugY = window.scrollY;
+  if (window.__popQ) { const q = window.__popQ; window.__popQ = 0; requestAnimationFrame(() => { const el = box.querySelector(`[data-${q}] svg`); if (el) pop(el); }); }
   if (h) { clearTimeout(sugT); void box.offsetWidth; box.classList.add('show'); } else box.classList.remove('show');
 }
 let sugT = 0;
@@ -647,8 +666,8 @@ function clearSearch(focus) { const inp = $('#q'); inp.value = ''; chips = []; a
   $('#sug').addEventListener('pointerdown', e => e.preventDefault());
   $('#sug').addEventListener('touchmove', e => { const sg = $('#sug'); if (sg.scrollHeight <= sg.clientHeight + 1) e.preventDefault(); if (document.activeElement === inp) { scrollBlur = true; inp.blur(); } }, { passive: false });
   $('#sug').addEventListener('click', e => {
-    if (e.target.closest('[data-fav]')) { favOnly = !favOnly; lsSet('fav', favOnly ? '1' : '0'); recompute(); showSug(); return; }
-    if (e.target.closest('[data-exp]')) { EXP = !EXP; lsSet('exp', EXP ? '1' : '0'); recompute(); showSug(); return; }
+    if (e.target.closest('[data-fav]')) { haptic(); favOnly = !favOnly; lsSet('fav', favOnly ? '1' : '0'); recompute(); window.__popQ = 'fav'; showSug(); return; }
+    if (e.target.closest('[data-exp]')) { haptic(); EXP = !EXP; lsSet('exp', EXP ? '1' : '0'); recompute(); window.__popQ = 'exp'; showSug(); return; }
     if (e.target === $('#sug')) { closeSearchUI(); return; }
     const r = e.target.closest('[data-r]'); if (r) { chips = getJ('recent', [])[+r.dataset.r].chips.map(c => ({ ...c })); inp.value = ''; applyChips(); closeSearchUI(); return; }
     const d = e.target.closest('[data-c]'); if (!d) return; const i = +d.dataset.c; if (i < 0) { addChip(makeChip(inp.value.trim())); } else addChip(cands[i]); closeSearchUI();
@@ -742,8 +761,8 @@ function doJump() {
 function updUp() {
   const b = $('#up'); let on = false;
   if (JUMP) { const cur = topIdx(view); if (cur < 0 || sameTop(view, JUMP.t, cur)) JUMP = null; else { on = true; b.dataset.m = 'j'; b.innerHTML = JUMP.t > cur ? IC.dd : IC.du; b.setAttribute('aria-label', 'Jump to the post you were on'); } }
-  if (!JUMP) { const f = hostOf(view).firstElementChild; on = !!f && f.getBoundingClientRect().bottom < $('#hdr').offsetHeight; b.dataset.m = 't'; b.innerHTML = IC.du; b.setAttribute('aria-label', 'Back to top'); }
-  b.classList.toggle('on', on);
+  if (!JUMP) { const f = hostOf(view).firstElementChild; on = view === 'grid' ? !!f && window.scrollY > 2 * ((f.offsetHeight || 128) + 2) : !!f && f.getBoundingClientRect().bottom < $('#hdr').offsetHeight; if (on && swapMode() && scrollDir !== 'd') on = false; b.dataset.m = 't'; b.innerHTML = IC.du; b.setAttribute('aria-label', 'Back to top'); }
+  b.classList.toggle('on', on); $('#dock').classList.toggle('swapped', swapMode() && on);
 }
 { let q = 0; window.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; updUp(); }); }, { passive: true }); }
 $('#vb').onclick = () => switchView(view === 'grid' ? 'feed' : 'grid', true);
@@ -989,16 +1008,18 @@ function pgEnd(commit) {
   else { inc.style.transform = `translateX(${s * W}px)`; out.style.transform = 'translateX(0)'; }
   setTimeout(() => { inc.style.cssText = ''; out.style.cssText = ''; if (commit) switchView(P.v, false); else inc.hidden = true; PG = null; }, 310);
 }
-let hOff = 0, hT = 0, shut = false;   // how far the header has slid up; it follows the scroll, then settles open or shut
+let hOff = 0, hT = 0, shut = false, scrollDir = 'u';
+const swapMode = () => dockOn && !smartUp;   // how far the header has slid up; it follows the scroll, then settles open or shut
 function hdrApply(anim) {
   const h = $('#hdr'), H = h.offsetHeight || 56; hOff = Math.max(0, Math.min(H, hOff)), shut = hOff >= H;
   h.style.transition = anim ? 'transform .55s cubic-bezier(.25,.6,.3,1),opacity 1s ease' : 'none';
+  const d = $('#dock'); d.style.transition = anim ? 'transform .55s cubic-bezier(.25,.6,.3,1),opacity 1s ease' : 'opacity .25s'; d.style.setProperty('--dk', String(hOff / H)); d.style.setProperty('--dko', shut ? '1' : String(.6 * hOff / H)); d.style.pointerEvents = hOff > H * .5 ? 'none' : ''; clearTimeout(hdrApply.t); hdrApply.t = setTimeout(() => { d.style.transition = ''; }, 1100);
   h.style.transform = hOff ? `translateY(${-hOff}px)` : ''; h.style.opacity = shut ? '0' : hOff ? String(1 - .6 * hOff / H) : ''; h.style.pointerEvents = hOff > H * .5 ? 'none' : '';
 }
 function hdrShow() { hOff = 0; clearTimeout(hT); hdrApply(true); }
 { let ly = window.scrollY;
   window.addEventListener('scroll', () => {
-    const y = window.scrollY, dy = y - ly; ly = y;
+    const y = window.scrollY, dy = y - ly; ly = y; if (dy > 3) scrollDir = 'd'; else if (dy < -3) scrollDir = 'u';
     if (!$('#sug').hidden && performance.now() - focusT > 700 && Math.abs(y - sugY) > 14) closeSearchUI();
     if (y <= 10 || $('#hrow').classList.contains('sf') || !$('#sug').hidden) hOff = 0; else if (Math.abs(dy) < 150) hOff += dy;
     hdrApply(false); clearTimeout(hT);
@@ -1223,14 +1244,14 @@ function vDismiss(axis) {
   document.addEventListener('touchstart', e => {
     if (e.touches.length !== 1 || !b.classList.contains('on')) return; const t = e.touches[0], r = b.getBoundingClientRect(), m = 23;
     if (t.clientX < r.left - m || t.clientX > r.right + m || t.clientY < r.top - m || t.clientY > r.bottom + m) return;
-    e.preventDefault(); e.stopPropagation(); ignoreClick = nowMs() + 500; b.classList.add('pr'); setTimeout(() => b.classList.remove('pr'), 160);
+    e.preventDefault(); e.stopPropagation(); ignoreClick = nowMs() + 500; b.classList.add('pr'); setTimeout(() => b.classList.remove('pr'), 160); haptic();
     if (JUMP) doJump(); else window.scrollTo({ top: 0, behavior: 'smooth' });
   }, { passive: false, capture: true });
 }
 
 /* ---------- settings: the third page of the swipe carousel (left of the gallery, right of the single column) ---------- */
 let SET = null, SP = null, dockOn = lsGet('dock', '1') !== '0', smartUp = lsGet('smart', '1') !== '0', hand = lsGet('hand', 'l');
-function applyDock() { document.body.classList.toggle('nodock', !dockOn); placeUp(false); }
+function applyDock() { document.body.classList.toggle('nodock', !dockOn); document.body.classList.toggle('swap', dockOn && !smartUp); placeUp(false); if (typeof updUp === 'function') updUp(); }
 function placeUp(instant) { const up = $('#up'), want = dockOn && smartUp && hand === 'l' ? 'l' : 'r', cur = up.classList.contains('l') ? 'l' : 'r'; if (want === cur) return; if (instant) { up.classList.toggle('l', want === 'l'); return; } up.classList.add('sw'); setTimeout(() => { up.classList.toggle('l', want === 'l'); up.classList.remove('sw'); }, 230); }
 {
   const el = $('#setp'), app = $('#app'), sgn = side => side === 'l' ? -1 : 1;
@@ -1255,18 +1276,35 @@ function placeUp(instant) { const up = $('#up'), want = dockOn && smartUp && han
 }
 
 {   // which thumb? Swipes on the left half mean the left hand, the right half the right hand
-  let st = null, first = true, opp = 0; applyDock(); placeUp(true);
-  document.addEventListener('touchstart', e => { st = e.touches.length === 1 && !e.target.closest('#dock, #up') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true, capture: true });
-  document.addEventListener('touchend', e => {
-    if (!st || VW || PEEK) { st = null; return; } const t = e.changedTouches[0], dx = t.clientX - st.x, dy = t.clientY - st.y, W = window.innerWidth, mid = (st.x + t.clientX) / 2; st = null;
-    if (Math.abs(dy) < 90 || Math.abs(dy) < 1.5 * Math.abs(dx) || Math.abs(mid - W / 2) < W * .06) return;   // only clear up/down swipes away from the centre line count
+  let st = null, last = null, first = true, opp = 0; applyDock(); placeUp(true);
+  const pt = e => { const t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0]; return t ? { x: t.clientX, y: t.clientY } : null; };
+  document.addEventListener('touchstart', e => { st = e.touches.length === 1 && !e.target.closest('#dock, #up') ? pt(e) : null; last = st; }, { passive: true, capture: true });
+  document.addEventListener('touchmove', e => { if (e.touches.length !== 1 || e.target.closest && e.target.closest('#dock, #up')) return; const p = pt(e); if (!st) st = p; last = p; }, { passive: true, capture: true });   // a touch that stops a glide sends no touchstart: start from the first move
+  const done = e => {
+    const a = st, b = pt(e) || last; st = last = null; if (!a || !b || VW || PEEK) return; const dx = b.x - a.x, dy = b.y - a.y, W = window.innerWidth, mid = (a.x + b.x) / 2;
+    if (Math.abs(dy) < 50 || Math.abs(dy) < 1.2 * Math.abs(dx) || Math.abs(mid - W / 2) < W * .05) return;   // only clear up/down swipes away from the centre line count
     const h = mid < W / 2 ? 'l' : 'r';
     if (h === hand) { opp = 0; first = false; return; }
     if (first) { first = false; } else if (++opp < 2) return;   // the first swipe decides at once, after that it takes two in a row
     opp = 0; hand = h; lsSet('hand', h); placeUp(false);
-  }, { passive: true, capture: true });
+  };
+  document.addEventListener('touchend', done, { passive: true, capture: true }); document.addEventListener('touchcancel', done, { passive: true, capture: true });
 }
 
+{   // nothing touched for 5 s: header, tab bar and jump button slide to their edges
+  let lt = nowMs(), tT = 0; const b = document.body;
+  const wake = () => { lt = nowMs(); if (b.classList.contains('idle')) { b.classList.remove('idle'); b.classList.add('unidle'); clearTimeout(tT); tT = setTimeout(() => b.classList.remove('unidle'), 700); } };
+  ['touchstart', 'touchmove', 'touchend', 'pointerdown'].forEach(n => document.addEventListener(n, wake, { passive: true, capture: true }));
+  setInterval(() => {
+    const idle = swapMode() && nowMs() - lt > 5000 && !curPost && !VW && !SET && !SP && !PG && $('#sheetwrap').hidden && $('#sug').hidden && !PEEK && !$('#hrow').classList.contains('sf') && !$('#app').hidden;
+    if (idle !== b.classList.contains('idle')) { if (idle) b.classList.add('idle'); else wake(); }
+  }, 400);
+}
+/* ---------- feedback: a small pop and, where iOS allows it, a tap ---------- */
+const haptic = (() => { let lab; return () => { try {
+  if (!lab) { const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.id = 'hpt'; lab = document.createElement('label'); lab.htmlFor = 'hpt'; const st = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none'; i.style.cssText = st; lab.style.cssText = st; document.body.append(i, lab); }
+  lab.click(); if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }; })();
+const pop = el => { if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); haptic(); };
 /* ---------- bottom dock: settings | gallery | single ---------- */
 {
   const d = $('#dock');
@@ -1277,7 +1315,7 @@ function placeUp(instant) { const up = $('#up'), want = dockOn && smartUp && han
     if (cur === 'set') { const side = SET.side; if (t !== view) switchView(t, false); SP = { side, W: window.innerWidth }; setSettle(side, false); return; }
     if (!LIST.length) return; pgPrep(t); void PG.inc.offsetWidth; pgEnd(true);
   }
-  d.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+  d.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { pop(b.querySelector('svg')); go(b.dataset.go); } });
   setInterval(() => {
     const off = curPost || VW || !$('#sheetwrap').hidden || PEEK || !$('#sug').hidden || $('#hrow').classList.contains('sf') || !$('#imenu').hidden || $('#app').hidden || !dockOn;
     d.classList.toggle('off', !!off); const cur = SET ? 'set' : view; d.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.go === cur));
@@ -1351,7 +1389,7 @@ function openMenu() {
 function renderSettings() {
   const sw = on => `<span class="sw${on ? ' on' : ''}"></span>`;
   $('#setc').innerHTML = `<h3>Appearance</h3><button class="row" data-tog="dock">${MI.dock}<span class="l">${dockOn ? 'Hide' : 'Show'} tab bar</span>${sw(dockOn)}</button>`
-    + `<button class="row" data-tog="smart">${MI.hand}<span class="l">Move jump button to thumb side</span>${sw(smartUp)}</button>${smartUp && dockOn ? '' : '<div class="note">Needs the tab bar. The jump button then stays at the bottom ' + (dockOn ? 'right' : 'centre') + '.</div>'}`
+    + `<button class="row" data-tog="smart">${MI.hand}<span class="l">Dynamic Jump Button</span>${sw(smartUp)}</button><div class="note">${!dockOn ? 'Needs the tab bar. Without it the jump button stays at the bottom centre.' : smartUp ? 'On: the jump button sits in the bottom corner on the side of the hand you scroll with.' : 'Off: the jump button replaces the tab bar while you scroll down, and the tab bar returns when you scroll up. After 5 seconds without touching, all bars slide away.'}</div>`
     + `<button class="row" data-tog="noimg">${MI.noimg}<span class="l">Posts without images</span>${sw(showNoImg)}</button>`
     + `<button class="row" data-tog="web">${MI.web}<span class="l">Show web-only posts</span>${sw(showWeb)}</button>`
     + `<div class="note">Off hides posts whose images all show “View on web”. If some images load, the post stays and only the broken ones are skipped.</div>`
@@ -1381,12 +1419,13 @@ const menuClick = e => {
   const s = e.target.closest('[data-sort]'); if (s) { sortBy = s.dataset.sort; lsSet('sort', sortBy); $('#sheetwrap').hidden = true; recompute(); return; }
   if (e.target.closest('[data-act="resetbad"]')) { BAD.clear(); lsSet('bad', '[]'); toast('Failed images forgotten'); recompute(); renderSettings(); return; }
   const t = e.target.closest('[data-tog]'); if (t) {
+    const swEl = t.querySelector('.sw'); if (swEl) { swEl.classList.toggle('on'); pop(swEl); }
     if (t.dataset.tog === 'noimg') { showNoImg = !showNoImg; lsSet('noimg', showNoImg ? '1' : '0'); recompute(); }
     else if (t.dataset.tog === 'web') { showWeb = !showWeb; lsSet('web', showWeb ? '1' : '0'); recompute(); }
     else if (t.dataset.tog === 'dock') { dockOn = !dockOn; lsSet('dock', dockOn ? '1' : '0'); applyDock(); }
-    else if (t.dataset.tog === 'smart') { smartUp = !smartUp; lsSet('smart', smartUp ? '1' : '0'); placeUp(false); }
+    else if (t.dataset.tog === 'smart') { smartUp = !smartUp; lsSet('smart', smartUp ? '1' : '0'); applyDock(); }
     else { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); }
-    renderSettings();
+    setTimeout(renderSettings, 240);
   }
 };
 $('#sheet').addEventListener('click', menuClick); $('#setp').addEventListener('click', menuClick);
