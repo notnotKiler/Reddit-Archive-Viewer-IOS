@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 5.1 -->
+<!-- Archive Viewer · version 5.2 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,6 +16,7 @@
 :root{--bg:#000;--surface:#111315;--raised:#222528;--spring:cubic-bezier(.34,1.2,.64,1);--tx:#e6e8ea;--mu:#8b9199;--bd:#2c3136;--ac:#ff4500;--tgbg:rgba(229,72,77,.34);--pp:#6ea8ff;--ppbg:rgba(59,130,246,.36);--sbbg:rgba(34,160,90,.36);--usbg:rgba(147,92,230,.38);--agbg:rgba(234,179,8,.5);--fldbg:rgba(245,158,11,.32);--kwbg:rgba(128,128,128,.28);--card:#181b1e;
  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);color-scheme:dark}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.0595,0.1995,0.3735,0.5493,0.7069,0.8359,0.9332,1.0003,1.0414,1.0622,1.0681,1.0642,1.0548,1.0429,1.031,1.0202,1.0114,1.0047,1.0001,0.9972,0.9958,0.9954,0.9956,0.9963,0.9971,0.9979,0.9986,0.9992,0.9997,1,1.0002,1.0003,1.0003,1.0003,1.0003,1.0002,1.0001,1.0001,1.0001,1)}}
+:root{--hbh:max(0px,calc(var(--sat) - 11px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:var(--sab)}
@@ -27,7 +28,7 @@ svg{flex:none}
 [hidden]{display:none!important}
 
 /* header */
-#hdr{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);transition:transform .3s cubic-bezier(.32,.72,0,1);padding:calc(var(--sat) + 8px) calc(10px + var(--sar)) 8px calc(10px + var(--sal));border-bottom:.5px solid var(--bd)}
+#hdr{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease;padding:calc(var(--sat) + 8px) calc(10px + var(--sar)) 8px calc(10px + var(--sal));border-bottom:.5px solid var(--bd)}
 #hrow{display:flex;gap:8px;align-items:flex-start}
 .ib{width:40px;height:40px;border-radius:50%;background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--tx);flex:none}
 .ib:active{filter:brightness(1.3)}
@@ -35,8 +36,9 @@ svg{flex:none}
 .tin:focus-within{border-color:var(--mu)}
 .tin .sg{display:flex;align-items:center;color:var(--mu);padding-right:6px}
 .tin .tinp{flex:1;min-width:70px;border:0;background:transparent;padding:6px 2px;outline:0;font-size:16px}
-.tin .tx{display:none;margin-left:auto;color:var(--mu);width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);align-items:center;justify-content:center}
-.tin.has .tx{display:flex}
+.tin .tx{display:none;color:var(--mu);width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);align-items:center;justify-content:center}
+.tin.has .tx{display:flex;position:absolute;right:calc(var(--r) - 20px);bottom:calc(var(--r) - 20px);margin:0;transition:right .28s,bottom .28s}
+.tin.has{padding-right:46px}
 .tin .ph{position:absolute;left:34px;right:10px;top:0;bottom:0;display:block;line-height:38px;white-space:nowrap;overflow:hidden;color:var(--mu);font-size:14px;pointer-events:none}
 .tin .ph small{font-size:11px;margin-left:4px}
 .tin.hc .tinp::placeholder{font-size:13px}
@@ -149,6 +151,8 @@ svg{flex:none}
 .vslides{position:absolute;left:0;right:0;top:0;height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:none;transition:height .3s ease,top .3s ease}
 .vslides::-webkit-scrollbar{display:none}
 #vw.sh .vslides{top:var(--sat);height:calc(33.333% - var(--sat))}
+#vw.hb:not(.sh)::after{content:'';position:absolute;left:0;right:0;top:0;height:var(--hbh);background:#000;z-index:4;pointer-events:none}
+#vw.hb:not(.sh) .vslides{top:var(--hbh);height:calc(100% - var(--hbh))}
 #vw.sh::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--sat);background:#000;z-index:7}
 .vs{flex:0 0 100%;height:100%;min-width:0;scroll-snap-align:center;position:relative}
 .vs>img,.vs>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
@@ -174,13 +178,17 @@ svg{flex:none}
 .vsc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(24px + var(--sab) + var(--ex,0px))}
 
 /* back to top */
-#up{position:fixed;left:calc(50% - 20px);bottom:13.33px;z-index:30;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+#up{touch-action:none;position:fixed;left:calc(50% - 20px);bottom:13.33px;z-index:30;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
 #up.on{opacity:1;pointer-events:auto}
 #up::after{content:'';position:absolute;inset:-20px;border-radius:50%}
 
 /* sheets, empty, toast */
 #sheetbg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55)}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--surface);border-radius:16px 16px 0 0;padding:8px 0 calc(14px + var(--sab));max-height:66.667vh;max-height:66.667dvh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--surface);border-radius:16px 16px 0 0;max-height:66.667vh;max-height:66.667dvh;display:flex;flex-direction:column;overflow:hidden;will-change:transform}
+#shg{padding:9px 0 8px;flex:none;touch-action:none}
+#shg i{display:block;width:36px;height:4px;border-radius:2px;background:#3a4047;margin:0 auto}
+#shs{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 0 calc(14px + var(--sab))}
+.ri{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mu)}.ri svg{width:20px;height:20px;display:block}
 #sheet h3{margin:10px 18px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:0 18px;min-height:48px;text-align:left;border-top:.5px solid var(--bd)}
 .row .l{flex:1;min-width:0}
@@ -231,12 +239,12 @@ main{overflow-x:clip}
 .pkt{padding:12px 14px 2px;font-weight:700;font-size:16px;line-height:1.28;overflow-wrap:anywhere}
 .pkx{padding:0 14px 12px;font-size:13px;color:var(--mu)}
 #hrow .ib#vb,#hrow .ib#mb{overflow:hidden;transition:width .28s cubic-bezier(.3,.8,.3,1),margin .28s cubic-bezier(.3,.8,.3,1),opacity .2s,border-width .28s}
-#hrow.sf #vb,#hrow.sf #mb{width:0;margin-left:-8px;opacity:0;border-width:0;pointer-events:none}
+#hrow.sf #vb,#hrow.sf #mb,#hrow.hasq #vb{width:0;margin-left:-8px;opacity:0;border-width:0;pointer-events:none}
 .tin{--r:20px;border-radius:var(--r);align-content:flex-start;transition:min-height .28s cubic-bezier(.3,.8,.3,1),border-radius .28s,border-color .2s}
 .tin.fo{border-color:var(--mu)}
-.tin.tall.has,#hrow.sf .tin.has{padding-right:46px}
-.tin.tall.has .tx,#hrow.sf .tin.has .tx{position:absolute;right:calc(var(--r) - 20px);bottom:calc(var(--r) - 20px);margin:0;transition:right .28s,bottom .28s}
-#hrow.sf .tin{min-height:80px;--r:26px}
+
+
+#hrow.sf:not(.hasq) .tin{min-height:80px;--r:26px}
 img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 .tile,.fc,.ib,.row,.acr,.big,.more,.vcb,#up,.pka button{transition:transform .14s ease,filter .14s,background-color .14s}
 #hrow .ib#vb,#hrow .ib#mb{transition:width .28s cubic-bezier(.3,.8,.3,1),margin .28s cubic-bezier(.3,.8,.3,1),opacity .2s,border-width .28s,transform .14s}
@@ -244,7 +252,7 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 .fc:active .ft{opacity:.7}
 .ib:active,.vcb:active,#up:active,.vx:active{transform:scale(.9)}
 .row:active,.acr:active{background:rgba(255,255,255,.07)}
-#hdr.hide{transform:translateY(-100%)}
+#hdr.hide{transform:translateY(-100%);opacity:0;pointer-events:none}
 #sug{max-height:min(calc(var(--vvh,100vh) - 150px),420px)}
 .rgedge{position:absolute;left:0;top:0;bottom:0;width:26%;z-index:2}
 .pka{width:100%;max-width:420px;background:rgba(40,43,46,.9);border-radius:14px;overflow:hidden;animation:pkin .2s ease-out}
@@ -302,7 +310,7 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
   <button class="vcb" id="vcb" aria-label="Comments"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></button>
   <div id="vsheet"><div class="grab"></div><div class="vsh"><div id="vshc"></div><h2 id="vsht"></h2></div><div class="vsc cwrap" id="vsc"></div></div>
 </section>
-<div id="sheetwrap" hidden><div id="sheetbg"></div><div id="sheet"></div></div>
+<div id="sheetwrap" hidden><div id="sheetbg"></div><div id="sheet"><div id="shg"><i></i></div><div id="shs"></div></div></div>
 <input type="file" id="file2" accept=".json,application/json" hidden>
 <div id="toast" hidden></div>
 <div id="peek" hidden></div>
@@ -326,7 +334,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '5.1';
+const VER = '5.2';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -540,7 +548,7 @@ const sugIcon = k => k === 'person' ? IC.user.replace('width="11" height="11"', 
 function updPh() {
   const inp = $('#q'), ti = $('#ti'), n = LIST.length, t = applied.length ? `${n.toLocaleString()} of ${POSTS.length.toLocaleString()} posts` : `${n.toLocaleString()} posts`;
   ti.classList.toggle('has', chips.length > 0 || !!inp.value); ti.classList.toggle('hc', chips.length > 0);
-  $('#ph').innerHTML = `Search tags or people <small>(${t})</small>`; $('#ph').hidden = chips.length > 0 || !!inp.value;
+  $('#ph').innerHTML = 'Search tags or people'; $('#hrow').classList.toggle('hasq', chips.length > 0); $('#ph').hidden = chips.length > 0 || !!inp.value;
   inp.placeholder = '';
   requestAnimationFrame(chkTall);
 }
@@ -805,6 +813,7 @@ function closePost() { if (/^#(post|img)-/.test(location.hash)) history.back(); 
 
 function vwUpd() {
   const r = VW.r, i = VW.idx, x = VW.ims[i] || {};
+  $('#vw').classList.toggle('hb', !!(x.rv || x.rg));
   $('#vcnt').textContent = VW.ims.length > 1 ? `${i + 1}/${VW.ims.length}` : '';
   $('#vcap').innerHTML = `<div class="vtl">${esc(r.t)}</div>` + infoHtml(r, x); $('#vshc').innerHTML = infoHtml(r, x, true); setDots($('#vdots'), i);
 }
@@ -1150,6 +1159,15 @@ function vDismiss(axis) {
   bar.addEventListener('touchend', end, { passive: true }); bar.addEventListener('touchcancel', end, { passive: true });
 }
 
+{   // tap the jump button even while the page is still gliding: act on touch-up, not on the click iOS would swallow
+  const b = $('#up'); let st = null;
+  b.addEventListener('touchstart', e => { if (e.touches.length === 1) { const t = e.touches[0]; st = { x: t.clientX, y: t.clientY, t: nowMs() }; } else st = null; }, { passive: true });
+  b.addEventListener('touchend', e => {
+    if (!st) return; const t = e.changedTouches[0], ok = Math.hypot(t.clientX - st.x, t.clientY - st.y) < 12 && nowMs() - st.t < 600; st = null;
+    if (!ok || !b.classList.contains('on')) return; e.preventDefault(); ignoreClick = nowMs() + 400;
+    if (JUMP) doJump(); else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, { passive: false });
+}
 /* ---------- remember where you were ---------- */
 function saveSt() {
   if ($('#app').hidden || !LIST.length || PG) return;
@@ -1190,7 +1208,7 @@ document.addEventListener('click', e => {
     return;
   }
   const pic = t.closest('#pslides .sl'); if (pic && t.closest('img.mi, .bang, video.mv') && curPost) { openViewer(curPost.id, [...pic.parentElement.children].indexOf(pic)); return; }
-  const fk = t.closest('[data-fk]'); if (fk && t.closest('#post')) { const it = { k: fk.dataset.fk, v: fk.dataset.fv }; closePost(); setTimeout(() => { chips = []; addChip(it); searchLook(); }, 120); return; }
+  const fk = t.closest('[data-fk]'); if (fk && t.closest('#post')) { const it = { k: fk.dataset.fk, v: fk.dataset.fv }; closePost(); setTimeout(() => { chips = []; addChip(it); }, 120); return; }
   const cx = t.closest('.cexp'); if (cx) { e.preventDefault(); const host = cx.closest('.cwrap'), col = cx.textContent === 'Collapse all'; host.querySelectorAll('.cl>.cm').forEach(c => c.classList.toggle('col', col)); cx.textContent = col ? 'Expand all' : 'Collapse all'; return; }
   const mo = t.closest('.more'); if (mo) { moreC(mo.closest('.cwrap')); return; }
   const tl = t.closest('.tl'); if (tl) { tl.closest('.ck').parentElement.classList.toggle('col'); return; }
@@ -1199,21 +1217,46 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- menu ---------- */
+const MI = (() => { const w = d => `<span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`; return {
+  fav: w('<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/>'),
+  exp: w('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+  noimg: w('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>'),
+  web: w('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>'),
+  cake: w('<path d="M4 21v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6z"/><path d="M4 17c2 1.5 3.5 1.5 5 0s3-1.5 5 0 3.5 1.5 6 0"/><path d="M12 13V9M12 6.2c.7-.8 1.2-1.5 0-3-1.2 1.5-.7 2.2 0 3z"/>'),
+  file: w('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'),
+  redo: w('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') }; })();
 function openMenu() {
   const sw = on => `<span class="sw${on ? ' on' : ''}"></span>`;
-  $('#sheet').innerHTML = `<h3>Sort by</h3>` + SORTS.map(([k, l]) => `<button class="row" data-sort="${k}"><span class="ck2">${sortBy === k ? '✓' : ''}</span><span class="l">${l}</span></button>`).join('')
-    + `<button class="row" data-tog="fav"><span class="l">Favourites only</span>${sw(favOnly)}</button>${favOnly && !POSTS.some(p => p.fv) ? '<div class="note">No favourites found. If you favourite posts in the desktop viewer, re-import your backup file once (Replace backup file…) so they come across.</div>' : ''}`
-    + `<h3>Show</h3><button class="row" data-tog="noimg"><span class="l">Posts without images</span>${sw(showNoImg)}</button>`
-    + `<button class="row" data-tog="web"><span class="l">Show web-only posts</span>${sw(showWeb)}</button>`
+  $('#shs').innerHTML = `<h3>Sort by</h3>` + SORTS.map(([k, l]) => `<button class="row" data-sort="${k}"><span class="ck2">${sortBy === k ? '✓' : ''}</span><span class="l">${l}</span></button>`).join('')
+    + `<button class="row" data-tog="fav">${MI.fav}<span class="l">Favourites only</span>${sw(favOnly)}</button>${favOnly && !POSTS.some(p => p.fv) ? '<div class="note">No favourites found. If you favourite posts in the desktop viewer, re-import your backup file once (Replace backup file…) so they come across.</div>' : ''}`
+    + (view === 'grid' ? `<button class="row" data-tog="exp">${MI.exp}<span class="l">Explode images</span>${sw(EXP)}</button>` : '')
+    + `<h3>Show</h3><button class="row" data-tog="noimg">${MI.noimg}<span class="l">Posts without images</span>${sw(showNoImg)}</button>`
+    + `<button class="row" data-tog="web">${MI.web}<span class="l">Show web-only posts</span>${sw(showWeb)}</button>`
     + `<div class="note">Off hides posts whose images all show “View on web”. If some images load, the post stays and only the broken ones are skipped.</div>`
-    + (view === 'grid' ? `<button class="row" data-tog="exp"><span class="l">Explode images</span>${sw(EXP)}</button>` : '')
-    + `<button class="row" data-tog="ages"><span class="l">Ages and birthdays</span>${sw(agesOn)}</button>`
-    + `<h3>Backup</h3><div class="note">${KV ? `${POSTS.length.toLocaleString()} posts loaded ${new Date(KV.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</div><label class="row" for="file2"><span class="l">Replace backup file…</span></label>`
-    + `<button class="row" data-act="resetbad"><span class="l">Forget failed images <span class="mu">(${BAD.size.toLocaleString()})</span></span></button><div class="note ver">Version ${VER}</div>`;
+    + `<button class="row" data-tog="ages">${MI.cake}<span class="l">Ages and birthdays</span>${sw(agesOn)}</button>`
+    + `<h3>Backup</h3><div class="note">${KV ? `${POSTS.length.toLocaleString()} posts loaded ${new Date(KV.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</div><label class="row" for="file2">${MI.file}<span class="l">Replace backup file…</span></label>`
+    + `<button class="row" data-act="resetbad">${MI.redo}<span class="l">Forget failed images <span class="mu">(${BAD.size.toLocaleString()})</span></span></button><div class="note ver">Version ${VER}</div>`;
+  const sh = $('#sheet'); sh.style.transition = 'none'; sh.style.transform = ''; $('#sheetbg').style.opacity = ''; $('#shs').scrollTop = 0;
   $('#sheetwrap').hidden = false;
 }
 $('#mb').onclick = openMenu;
 $('#sheetbg').onclick = () => { $('#sheetwrap').hidden = true; };
+{   // swipe the filter panel down to close: from the grey bar always, from the rows only when they are scrolled to the top
+  const sh = $('#sheet'), sc = $('#shs'), bg = $('#sheetbg'); let d = null;
+  sh.addEventListener('touchstart', e => { if (e.touches.length !== 1) { d = null; return; } const t = e.touches[0]; d = { x: t.clientX, y: t.clientY, on: false, bar: !!e.target.closest('#shg'), py: t.clientY, pt: nowMs(), vy: 0, dy: 0 }; }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (!d) return; const t = e.touches[0], dy = t.clientY - d.y, dx = t.clientX - d.x;
+    if (!d.on) { const a = axisOf(dx, dy); if (!a) return; if (a === 'h' || !(d.bar || (dy > 0 && sc.scrollTop <= 0))) { d = null; return; } d.on = true; sh.style.transition = 'none'; }
+    e.preventDefault(); const n = nowMs(); d.vy = .6 * d.vy + .4 * (t.clientY - d.py) / Math.max(1, n - d.pt); d.py = t.clientY; d.pt = n; d.dy = Math.max(0, dy);
+    sh.style.transform = `translateY(${d.dy}px)`; bg.style.opacity = Math.max(0, 1 - d.dy / (sh.offsetHeight || 400));
+  }, { passive: false });
+  const end = ok => {
+    if (!d || !d.on) { d = null; return; } const q = d; d = null;
+    if (ok && (q.dy > 110 || q.vy > .55)) { sh.style.transition = 'transform .26s cubic-bezier(.32,.72,0,1)'; bg.style.transition = 'opacity .26s'; sh.style.transform = 'translateY(100%)'; bg.style.opacity = 0; setTimeout(() => { $('#sheetwrap').hidden = true; sh.style.transition = 'none'; sh.style.transform = ''; bg.style.transition = ''; bg.style.opacity = ''; }, 270); }
+    else { sh.style.transition = 'transform .32s cubic-bezier(.25,1.025,.4,1)'; bg.style.transition = 'opacity .2s'; sh.style.transform = ''; bg.style.opacity = ''; setTimeout(() => { bg.style.transition = ''; }, 330); }
+  };
+  sh.addEventListener('touchend', () => end(true), { passive: true }); sh.addEventListener('touchcancel', () => end(false), { passive: true });
+}
 $('#sheet').addEventListener('click', e => {
   const s = e.target.closest('[data-sort]'); if (s) { sortBy = s.dataset.sort; lsSet('sort', sortBy); $('#sheetwrap').hidden = true; recompute(); return; }
   if (e.target.closest('[data-act="resetbad"]')) { BAD.clear(); lsSet('bad', '[]'); toast('Failed images forgotten'); $('#sheetwrap').hidden = true; recompute(); return; }
