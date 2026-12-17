@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 7.0 -->
+<!-- Archive Viewer · version 7.1 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -56,6 +56,7 @@ svg{flex:none}
 .tagchip .tt{overflow:hidden;text-overflow:ellipsis}
 .tagchip.person{background:var(--ppbg)}.tagchip.person svg{color:var(--pp)}
 .tagchip.age{background:var(--agbg)}
+.tagchip.favt{background:rgba(255,69,0,.35)}.tagchip.favt svg{color:#fff}
 .tagchip.kw{background:var(--kwbg)}
 .tagchip.sub{background:var(--sbbg)}.tagchip.user{background:var(--usbg)}.tagchip.fld{background:var(--fldbg)}
 .tagchip.neg .tt{text-decoration:line-through;opacity:.8}
@@ -142,6 +143,7 @@ svg{flex:none}
 .tl::after{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;border-radius:1px;background:#3a4047}
 .tl:active::after{background:var(--mu)}
 .cl>.cm{padding-left:14px;padding-right:14px;border-bottom:.5px solid var(--bd)}
+.cl>.cm.pin{margin:10px 10px 6px;padding:8px 12px 6px;border:1px solid #fff;border-radius:14px}
 .cm.col>.cmb,.cm.col>.ck{display:none}.cm.col .rc{display:inline}.cm.col .cmh{opacity:.6}
 .mp{padding:14px;background:var(--surface);border-bottom:.5px solid var(--bd);font-size:14px}
 .mp span{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
@@ -275,7 +277,9 @@ img.mi{opacity:0;transition:opacity .2s}img.mi.ld{opacity:1}
 #vscr.dn::before,#vscr.dn i{height:8px;top:10px}
 #vscr[hidden]{display:none}
 #vw.hv .vcap{bottom:calc(var(--sab) + 40px)}
-#vw.ui0 .vscr,#vw.sh .vscr,#vw.dg .vscr{opacity:0;pointer-events:none}
+#vw.ui0 .vscr,#vw.sh .vscr,#vw.dg .vscr,#vw.ui0 .vsnd,#vw.sh .vsnd,#vw.dg .vsnd{opacity:0;pointer-events:none}
+.vsnd{position:absolute;right:calc(16px + var(--sar));bottom:calc(var(--sab) + 40px);width:38px;height:38px;border-radius:50%;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(60,64,70,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28);transition:opacity .2s}
+.vsnd[hidden]{display:none}.vsnd svg{width:20px;height:20px}
 #up.pr{transform:scale(.9)}
 #vb{display:none!important}
 .qt{display:flex;gap:8px;margin:2px 10px 6px;flex-wrap:wrap}
@@ -359,6 +363,7 @@ body.swap #up,body.nodock #up{left:calc(50% - 17px);right:auto}
   <button class="vx" id="vx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="vpill" id="vpill" hidden><span class="vcnt" id="vcnt"></span><div class="dots vdots" id="vdots"></div></div>
   <div class="vscr" id="vscr" hidden><i></i></div>
+  <button class="vsnd" id="vsnd" aria-label="Sound" hidden></button>
   <div class="vcap" id="vcap"></div>
   <button class="vcb" id="vcb" aria-label="Comments"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></button>
   <div id="vsheet"><div class="grab"></div><div class="vsh"><div id="vshc"></div><h2 id="vsht"></h2></div><div class="vsc cwrap" id="vsc"></div></div>
@@ -390,10 +395,11 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '7.0';
+const VER = '7.1';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
+  favs: '<svg viewBox="0 0 24 24" width="11" height="11" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>',
   du: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11l6-6 6 6M6 19l6-6 6 6"/></svg>',
   dd: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 13l6 6 6-6"/></svg>',
   grid: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
@@ -471,12 +477,12 @@ function mkLite(r) {   // everything the phone needs from one saved post, withou
   if (p.merged) { const pos = new Map((p.merged.order || []).map((s, i) => [s, i])); im = im.map((x, i) => [x, i]).sort((a, b) => (pos.has(a[0].s) ? pos.get(a[0].s) : 1e6 + a[1]) - (pos.has(b[0].s) ? pos.get(b[0].s) : 1e6 + b[1])).map(a => a[0]); }
   const rg = p.merged ? '' : rgId(p), rv = p.merged ? '' : rdVid(p);
   if (rg) { if (!im.length) im.push({ u: '', s: 0 }); im[0].rg = rg; }
-  if (rv) { if (!im.length) im.push({ u: '', s: 0 }); im[0].rv = rv; }
+  if (rv) { if (!im.length) im.push({ u: '', s: 0 }); im[0].rv = rv; const rvm = [p, ...(p.crosspost_parent_list || [])].map(q => (q.media || q.secure_media || {}).reddit_video).find(Boolean); if (rvm && rvm.has_audio === false) im[0].na = 1; }
   const folders = Array.isArray(r.folders) ? r.folders : (r.folder ? [r.folder] : []);
   const parts = p.merged ? p.merged.parts : null;
   const L2 = { id: r.id || p.id, t: ent(p.title), a: parts ? uniqL(parts.map(q => q.author)).join(', ') : p.author || '', s: parts ? uniqL(parts.map(q => q.subreddit)).join(', ') : p.subreddit || '',
     ss: (parts ? parts.map(q => q.subreddit) : [p.subreddit]).filter(Boolean), aa: (parts ? parts.map(q => q.author) : [p.author]).filter(Boolean),
-    c: p.created_utc || 0, sc: p.score, nc: p.num_comments, sv: r.savedAt || 0, fv: !!r.fav, tags: r.tags || [], it: r.itags || {}, pe: r.people || {}, fo: folders, pd: typeof r.pdate === 'string' ? r.pdate : '', idt: r.idates || {},
+    c: p.created_utc || 0, sc: p.score, nc: p.num_comments, sv: r.savedAt || 0, fv: !!r.fav, pn: Array.isArray(r.pins) ? r.pins : [], tags: r.tags || [], it: r.itags || {}, pe: r.people || {}, fo: folders, pd: typeof r.pdate === 'string' ? r.pdate : '', idt: r.idates || {},
     st: p.selftext || '', im, vid: !!(rg || rv || p.is_video || im.some(x => x.rg)), mg: parts ? parts.map(q => ({ id: q.id, t: ent(q.title), a: q.author, s: q.subreddit })) : null };
   if (L2.pe.undefined) { L2.pe['*'] = [...new Set([...(L2.pe['*'] || []), ...L2.pe.undefined])]; delete L2.pe.undefined; }
   let com = null;
@@ -553,22 +559,23 @@ const hasBdays = r => Object.values(r.pe || {}).flat().some(n => bdayOf(n));
 /* ---------- tags, chips, search ---------- */
 const unkName = 'Age Unknown';
 const isAgeTag = t => RULES.some(r => String(r.name).toLowerCase() === String(t).toLowerCase()) || String(t).toLowerCase() === unkName.toLowerCase();
-const chip = (t, kind, extra, neg, plus, part) => `<span class="tagchip${kind ? ' ' + kind : ''}${neg ? ' neg' : ''}${plus ? ' plus' : ''}${part ? ' part' : ''}${!kind && isAgeTag(t) ? ' age' : ''}">${kind === 'person' ? IC.user : ''}<span class="tt">${esc(t)}</span>${extra || ''}</span>`;
+const isFavT = t => String(t).toLowerCase() === 'favourite';
+const chip = (t, kind, extra, neg, plus, part) => (kind = kind || (isFavT(t) ? 'favt' : ''), `<span class="tagchip${kind ? ' ' + kind : ''}${neg ? ' neg' : ''}${plus ? ' plus' : ''}${part ? ' part' : ''}${!kind && isAgeTag(t) ? ' age' : ''}">${kind === 'person' ? IC.user : kind === 'favt' ? IC.favs : ''}<span class="tt">${esc(t)}</span>${extra || ''}</span>`);
 const chipKind = k => k === 'person' ? 'person' : k === 'text' ? 'kw' : k === 'sub' ? 'sub' : k === 'user' ? 'user' : k === 'folder' ? 'fld' : '';
 const chipText = it => (it.neg ? '− ' : it.plus ? '+ ' : '') + (it.k === 'sub' ? 'r/' : it.k === 'user' ? 'u/' : it.k === 'folder' ? 'F:' : '') + it.v;
-const sortTags = a => [...a].sort((x, y) => (isAgeTag(x) ? 1 : 0) - (isAgeTag(y) ? 1 : 0) || ci(x, y));
+const sortTags = a => [...a].sort((x, y) => (isFavT(y) ? 1 : 0) - (isFavT(x) ? 1 : 0) || (isAgeTag(x) ? 1 : 0) - (isAgeTag(y) ? 1 : 0) || ci(x, y));
 const wp = (a, b) => { a = a.toLowerCase(); b = b.toLowerCase(); return a.startsWith(b) || a.includes(' ' + b) || a.includes('-' + b); };
 let U = { t: new Map(), p: new Map(), sub: new Map(), usr: new Map(), fo: new Map() };
 function buildIndex() {
   U = { t: new Map(), p: new Map(), sub: new Map(), usr: new Map(), fo: new Map() };
   const inc = (m, k) => m.set(k, (m.get(k) || 0) + 1);
   POSTS.forEach(r => {
-    new Set([...(r.tags || []), ...Object.values(r.it || {}).flat()]).forEach(t => inc(U.t, t));
+    new Set([...(r.tags || []), ...Object.values(r.it || {}).flat()]).forEach(t => inc(U.t, t)); if (r.fv) inc(U.t, 'Favourite');
     new Set(Object.values(r.pe || {}).flat()).forEach(t => inc(U.p, t));
     new Set(r.ss).forEach(t => inc(U.sub, t)); new Set(r.aa).forEach(t => inc(U.usr, t)); new Set(r.fo).forEach(t => inc(U.fo, t));
   });
 }
-const sets = r => r._s || (r._s = { tg: new Set([...(r.tags || []), ...Object.values(r.it || {}).flat()].map(x => x.toLowerCase())), pp: new Set(Object.values(r.pe || {}).flat().map(x => x.toLowerCase())), sub: new Set(r.ss.map(x => x.toLowerCase())), au: new Set(r.aa.map(x => x.toLowerCase())), fo: new Set((r.fo || []).map(x => x.toLowerCase())) });
+const sets = r => r._s || (r._s = { tg: new Set([...(r.tags || []), ...(r.fv ? ['Favourite'] : []), ...Object.values(r.it || {}).flat()].map(x => x.toLowerCase())), pp: new Set(Object.values(r.pe || {}).flat().map(x => x.toLowerCase())), sub: new Set(r.ss.map(x => x.toLowerCase())), au: new Set(r.aa.map(x => x.toLowerCase())), fo: new Set((r.fo || []).map(x => x.toLowerCase())) });
 const qtext = r => r._q || (r._q = [r.t, r.st.slice(0, 3000), r.aa.join(' '), ...(r.tags || []), ...Object.values(r.it || {}).flat(), ...Object.values(r.pe || {}).flat()].join('\n').toLowerCase());
 function tagOk(r) {
   if (!applied.length) return true;
@@ -597,7 +604,7 @@ function suggest(raw) {
   const has = (k, n) => chips.some(c => c.k === k && c.v.toLowerCase() === n.toLowerCase() && !!c.neg === neg && !!c.plus === plus);
   let out;
   if (pre) out = [...pre[2]].map(([n, c]) => ({ k: pre[0], v: n, c, disp: sg + pre[1] + n }));
-  else out = [...[...U.t].map(([n, c]) => ({ k: 'tag', v: n, c, disp: sg + n })), ...[...U.p].map(([n, c]) => ({ k: 'person', v: n, c, disp: sg + n }))].sort((a, b) => b.c - a.c || ci(a.v, b.v));
+  else out = [...[...U.t].map(([n, c]) => ({ k: 'tag', v: n, c, disp: sg + n })), ...[...U.p].map(([n, c]) => ({ k: 'person', v: n, c, disp: sg + n }))].sort((a, b) => ((a.k === 'tag' && isFavT(a.v)) ? 0 : 1) - ((b.k === 'tag' && isFavT(b.v)) ? 0 : 1) || b.c - a.c || ci(a.v, b.v));
   return out.filter(x => wp(x.disp, raw) && x.disp.toLowerCase() !== raw.toLowerCase() && !has(x.k, x.v)).slice(0, 10).map(x => ({ ...x, neg, plus }));
 }
 const sugIcon = k => k === 'person' ? IC.user.replace('width="11" height="11"', 'width="16" height="16"') : k === 'folder' ? IC.folder : IC.tag;
@@ -612,7 +619,7 @@ function updPh() {
 function renderChips() {
   const ti = $('#ti'); ti.querySelectorAll('.tagchip').forEach(x => x.remove());
   const inp = $('#q');
-  chips.forEach((it, i) => inp.insertAdjacentHTML('beforebegin', chip(chipText(it), chipKind(it.k), `<button type="button" data-i="${i}" aria-label="Remove">✕</button>`, it.neg, it.plus)));
+  chips.forEach((it, i) => inp.insertAdjacentHTML('beforebegin', chip(chipText(it), chipKind(it.k) || (it.k === 'tag' && isFavT(it.v) ? 'favt' : ''), `<button type="button" data-i="${i}" aria-label="Remove">✕</button>`, it.neg, it.plus)));
   updPh();
 }
 function addChip(c) {
@@ -807,14 +814,20 @@ const rcOf = n => n._rc ?? (n._rc = (n.k || []).reduce((a, k) => a + 1 + rcOf(k)
 function cHtml(n, op) {
   if (n.m) return `<div class="mp"><b>${esc(n.t)}</b><span>u/${esc(n.a)} · r/${esc(n.s)} · ${n.n} top-level comment${n.n === 1 ? '' : 's'}</span></div>`;
   const rc = rcOf(n), k = n.k || [];
-  return `<div class="cm"><div class="cmh"><b>${esc(n.a || '[deleted]')}</b>${n.a && n.a === op ? '<span class="opb">OP</span>' : ''}<span class="mu">&nbsp;· ${ago(n.c)} · ${IC.upv} ${num(n.s)}</span><span class="rc">&nbsp;· ${rc ? `${rc} ${rc === 1 ? 'reply' : 'replies'} hidden` : 'collapsed'}</span></div><div class="cmb">${md(n.b)}</div>${k.length ? `<div class="ck"><span class="tl"></span>${k.map(x => cHtml(x, op)).join('')}</div>` : ''}</div>`;
+  return `<div class="cm${n._pin ? ' pin' : ''}"><div class="cmh"><b>${esc(n.a || '[deleted]')}</b>${n.a && n.a === op ? '<span class="opb">OP</span>' : ''}<span class="mu">&nbsp;· ${ago(n.c)} · ${IC.upv} ${num(n.s)}</span><span class="rc">&nbsp;· ${rc ? `${rc} ${rc === 1 ? 'reply' : 'replies'} hidden` : 'collapsed'}</span></div><div class="cmb">${md(n.b)}</div>${k.length ? `<div class="ck"><span class="tl"></span>${k.map(x => cHtml(x, op)).join('')}</div>` : ''}</div>`;
 }
 async function getComments(id) {
   if (cCache.id === id) return cCache.data;
   let c = null; try { c = idb ? await idbGet('com', id) : null; c = c ? c.data : (memCom.get(id) || []); } catch (e) { c = []; }
   cCache = { id, data: c }; return c;
 }
+function pinFirst(d, pn) {   // pinned threads go to the top (each keeps its own order); merged posts do it per original post
+  const out = []; let seg = []; const flush = () => { out.push(...seg.filter(x => x._pin), ...seg.filter(x => !x._pin)); seg = []; };
+  for (const x of d) { if (x.m) { flush(); out.push(x); } else { x._pin = pn.has(x.i); seg.push(x); } }
+  flush(); return out;
+}
 function mountComments(host, data, r, head) {
+  data = pinFirst(data, new Set(r.pn || []));
   host._d = data; host._n = 0; host._op = r.aa[0];
   const total = data.reduce((a, x) => a + (x.m ? 0 : 1 + rcOf(x)), 0);
   host.innerHTML = (head ? `<div class="chd"><span>${total ? total.toLocaleString() + ' archived comment' + (total === 1 ? '' : 's') : 'No comments archived'}</span>${total ? '<a href="#" class="cexp">Collapse all</a>' : ''}</div>` : (total ? '' : '<div class="chd"><span>No comments archived</span></div>')) + '<div class="cl"></div><button class="more" hidden>Show more comments</button>';
@@ -864,7 +877,7 @@ document.addEventListener('scroll', e => {
 async function openPost(id, fromHash) {
   const r = BYID.get(id); if (!r) return;
   curPost = r; const ims = snap(r), n = ims.length;
-  const whole = new Set(r.tags || []), part = new Set(); Object.values(r.it || {}).forEach(ts => (ts || []).forEach(t => { if (!whole.has(t)) part.add(t); }));
+  const whole = new Set([...(r.tags || []), ...(r.fv ? ['Favourite'] : [])]), part = new Set(); Object.values(r.it || {}).forEach(ts => (ts || []).forEach(t => { if (!whole.has(t)) part.add(t); }));
   const tg = sortTags([...whole, ...part]).map(t => `<span data-fk="tag" data-fv="${esc(t)}">${chip(t, '', '', false, false, part.has(t))}</span>`).join('');
   const pm = new Map(); Object.entries(r.pe || {}).forEach(([k, ns]) => (ns || []).forEach(nm => { pm.set(nm, (pm.get(nm) === false) ? false : k === '*'); }));
   const pp = [...pm].sort((a, b) => ci(a[0], b[0])).map(([nm, wh]) => `<span data-fk="person" data-fv="${esc(nm)}">${chip(nm, 'person', '', false, false, !wh)}</span>`).join('');
@@ -1245,6 +1258,38 @@ function vDismiss(axis) {
   });
 }
 
+
+{   // sound for Reddit videos: the audio is a separate file, played in step with the (silent) picture
+  const A = new Audio(), btn = $('#vsnd'), names = ['CMAF_AUDIO_128.mp4', 'CMAF_AUDIO_64.mp4', 'DASH_AUDIO_128.mp4', 'DASH_audio.mp4'];
+  A.preload = 'auto'; A.setAttribute('playsinline', '');
+  let on = lsGet('vsnd', '1') !== '0', cv = null, base = '', ni = 0, dead = false, blocked = false;
+  const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>', ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  const paint = () => { btn.innerHTML = on && !blocked ? ICON_ON : ICON_OFF; };
+  const unlock = () => { document.removeEventListener('touchend', unlock, true); A.muted = true; A.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const p = A.play(); if (p && p.catch) p.catch(() => {}); };
+  document.addEventListener('touchend', unlock, { once: true, capture: true, passive: true });   // iOS only allows sound after a touch: unlock the player on the first one
+  A.onerror = () => { if (cv && ++ni < names.length) A.src = base + names[ni]; else { dead = true; btn.hidden = true; } };
+  const stop = () => { A.pause(); };
+  const grab = v => {
+    cv = v; stop(); dead = false; blocked = false; ni = 0; A.muted = false;
+    const m = v && /^(https:\/\/v\.redd\.it\/\w+\/)/.exec(v.getAttribute('src') || ''), x = v && curVidMeta(v);
+    if (!m || (x && x.na)) { cv = null; return; }
+    base = m[1]; A.src = base + names[0]; paint();
+  };
+  const curVidMeta = v => (VW && VW.ims && VW.ims[VW.idx]) || null;
+  btn.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+  btn.addEventListener('click', e => { e.stopPropagation(); ignoreClick = nowMs() + 300; if (blocked) { blocked = false; on = true; A.muted = false; const p = A.play(); if (p && p.catch) p.catch(() => { blocked = true; }); } else on = !on; lsSet('vsnd', on ? '1' : '0'); paint(); haptic(); tick(); });
+  function tick() {
+    const v = VW && $('#vslides').children[VW.idx] ? $('#vslides').children[VW.idx].querySelector('video') : null;
+    if (v !== cv) grab(v);
+    btn.hidden = !cv || dead;
+    if (!cv || dead) return;
+    if (!on || v.paused || document.hidden) { if (!A.paused) A.pause(); return; }
+    if (Math.abs(A.currentTime - v.currentTime) > .3) { try { A.currentTime = v.currentTime; } catch (e) {} }
+    if (A.paused && A.readyState >= 2 && !blocked) { A.muted = false; const p = A.play(); if (p && p.catch) p.catch(() => { blocked = true; paint(); }); }
+  }
+  setInterval(tick, 120);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) A.pause(); });
+}
 
 {   // a scrub bar for the Reddit preview video in the viewer
   const bar = $('#vscr'), fill = bar.firstElementChild; let drag = null;
