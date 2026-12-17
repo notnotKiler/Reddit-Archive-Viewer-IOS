@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 7.2 -->
+<!-- Archive Viewer · version 7.3 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -56,7 +56,7 @@ svg{flex:none}
 .tagchip .tt{overflow:hidden;text-overflow:ellipsis}
 .tagchip.person{background:var(--ppbg)}.tagchip.person svg{color:var(--pp)}
 .tagchip.age{background:var(--agbg)}
-.tagchip.favt{background:#ee5a12}.tagchip.favt svg{color:#fff}
+.tagchip.favt{background:#DB490F}.tagchip.favt svg{color:#fff}
 .tagchip.kw{background:var(--kwbg)}
 .tagchip.sub{background:var(--sbbg)}.tagchip.user{background:var(--usbg)}.tagchip.fld{background:var(--fldbg)}
 .tagchip.neg .tt{text-decoration:line-through;opacity:.8}
@@ -108,7 +108,7 @@ svg{flex:none}
 .age{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:2px 0}
 .age b{font-weight:600}
 .age span{color:var(--mu);font-size:12px}
-.age span svg{vertical-align:-2px;margin-right:4px}
+.age span svg{vertical-align:-1px;margin-right:4px}
 .cap{font-size:14px;padding:2px 0;color:var(--tx);overflow-wrap:anywhere}
 
 /* post page */
@@ -127,7 +127,8 @@ svg{flex:none}
 .pcl{padding:0 14px 10px;display:flex;flex-wrap:wrap}
 .pcl .tagchip{cursor:pointer}
 .pself{padding:4px 14px 10px;font-size:15px;overflow-wrap:anywhere}
-.chd{padding:12px 14px 4px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between}
+.chd{padding:12px 14px 4px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
+.cexp{display:inline-flex;align-items:center;justify-content:center;width:104px;height:30px;border-radius:15px;background:var(--raised);color:#fff;font-weight:600;text-decoration:none;text-align:center}.cexp:active{opacity:.7}
 
 /* comments: one plain grey thread line; tap it (or a comment's header) to collapse */
 .cm{padding:8px 0 0 0}
@@ -396,7 +397,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '7.2';
+const VER = '7.3';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -559,7 +560,7 @@ const hasBdays = r => Object.values(r.pe || {}).flat().some(n => bdayOf(n));
 
 /* ---------- tags, chips, search ---------- */
 const unkName = 'Age Unknown';
-const isAgeTag = t => RULES.some(r => String(r.name).toLowerCase() === String(t).toLowerCase()) || String(t).toLowerCase() === unkName.toLowerCase();
+const isAgeTag = t => RULES.some(r => String(r.name).toLowerCase() === String(t).toLowerCase()) || String(t).toLowerCase() === unkName.toLowerCase() || String(t).toLowerCase() === 'long comment';
 const isFavT = t => String(t).toLowerCase() === 'favourite';
 const chip = (t, kind, extra, neg, plus, part) => (kind = kind || (isFavT(t) ? 'favt' : ''), `<span class="tagchip${kind ? ' ' + kind : ''}${neg ? ' neg' : ''}${plus ? ' plus' : ''}${part ? ' part' : ''}${!kind && isAgeTag(t) ? ' age' : ''}">${kind === 'person' ? IC.user : kind === 'favt' ? IC.favs : ''}<span class="tt">${esc(t)}</span>${extra || ''}</span>`);
 const chipKind = k => k === 'person' ? 'person' : k === 'text' ? 'kw' : k === 'sub' ? 'sub' : k === 'user' ? 'user' : k === 'folder' ? 'fld' : '';
@@ -815,7 +816,7 @@ const rcOf = n => n._rc ?? (n._rc = (n.k || []).reduce((a, k) => a + 1 + rcOf(k)
 function cHtml(n, op) {
   if (n.m) return `<div class="mp"><b>${esc(n.t)}</b><span>u/${esc(n.a)} · r/${esc(n.s)} · ${n.n} top-level comment${n.n === 1 ? '' : 's'}</span></div>`;
   const rc = rcOf(n), k = n.k || [];
-  return `<div class="cm${n._pin ? ' pin' : ''}"><div class="cmh"><b>${esc(n.a || '[deleted]')}</b>${n.a && n.a === op ? '<span class="opb">OP</span>' : ''}<span class="mu">&nbsp;· ${ago(n.c)} · ${IC.upv} ${num(n.s)}</span><span class="rc">&nbsp;· ${rc ? `${rc} ${rc === 1 ? 'reply' : 'replies'} hidden` : 'collapsed'}</span>${n._pin ? '<span class="pinic"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h8l-1 7 3 3v2H6v-2l3-3z"/><path d="M12 15v6" fill="none"/></svg></span>' : ''}</div><div class="cmb">${md(n.b)}</div>${k.length ? `<div class="ck"><span class="tl"></span>${k.map(x => cHtml(x, op)).join('')}</div>` : ''}</div>`;
+  return `<div class="cm${n._pin ? ' pin' : ''}"><div class="cmh"><b>${esc(n.a || '[deleted]')}</b>${n.a && n.a === op ? '<span class="opb">OP</span>' : ''}<span class="mu">&nbsp;· ${ago(n.c)} · ${IC.upv} ${num(n.s)}</span><span class="rc">${rc ? `&nbsp;· ${rc} ${rc === 1 ? 'reply' : 'replies'} hidden` : ''}</span>${n._pin ? '<span class="pinic"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h8l-1 7 3 3v2H6v-2l3-3z"/><path d="M12 15v6" fill="none"/></svg></span>' : ''}</div><div class="cmb">${md(n.b)}</div>${k.length ? `<div class="ck"><span class="tl"></span>${k.map(x => cHtml(x, op)).join('')}</div>` : ''}</div>`;
 }
 async function getComments(id) {
   if (cCache.id === id) return cCache.data;
