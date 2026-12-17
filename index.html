@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 6.8 -->
+<!-- Archive Viewer · version 6.9 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -305,12 +305,11 @@ body.nodock #dock{display:none}
 #hrow.sf #qback{display:flex}
 #hrow.sf .tin .sg{visibility:hidden}
 .tin .ph{transition:left .28s cubic-bezier(.3,.8,.3,1)}
-#hdr{transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,background-color .2s}
+#hdr{transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .45s ease,background-color .2s}
+#hdr.gone{transform:translateY(-100%);opacity:0;pointer-events:none}
 #hdr.solid{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
 #sug{opacity:0;pointer-events:none;transition:opacity .6s ease}
 #sug.show{opacity:1;pointer-events:auto;transition:opacity .24s ease}
-#dock{transform:translateX(-50%) translateY(calc(var(--dk, 0) * (64px + var(--sab))));opacity:calc(1 - var(--dko, 0))}
-#dock.off{opacity:0}
 @keyframes pop{0%{scale:1}35%{scale:1.28}70%{scale:.94}100%{scale:1}}
 .pop{animation:pop .34s ease-out}
 .sw.pop::after{animation:spop .3s ease-out}
@@ -320,15 +319,13 @@ body.nodock #dock{display:none}
 #vw::after{z-index:5}
 #up{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 .5px 0 rgba(255,255,255,.9),0 3px 12px rgba(0,0,0,.3);color:#000}
 #up svg,#up svg *{stroke-width:3!important}
-body.swap #up{left:calc(50% - 17px);right:auto}
-#dock.swapped{opacity:0!important;pointer-events:none;translate:0 60px;transition:opacity 1.2s ease,translate 1.2s cubic-bezier(.4,0,.2,1)!important}
-#dock.usw{transition:opacity .8s ease 2.2s,translate .8s cubic-bezier(.4,0,.2,1) 2.2s!important}
+#dock{transform:translateX(-50%);transition:opacity .45s ease,translate .45s cubic-bezier(.32,.72,0,1)}
+#dock.gone,#dock.off{opacity:0;translate:0 60px;pointer-events:none}
+body.swap #dock.gone{transition:opacity 1.2s ease,translate 1.2s cubic-bezier(.4,0,.2,1)}
+body.swap #dock:not(.gone){transition:opacity .8s ease,translate .8s cubic-bezier(.4,0,.2,1)}
 body.swap #up{translate:0 60px;transition:opacity 1.2s ease,translate 1.2s cubic-bezier(.4,0,.2,1)}
-body.swap #up.on{translate:0 0;transition:opacity .8s ease 2.2s,translate .8s cubic-bezier(.4,0,.2,1) 2.2s}
-body.idle:not(.atop) #hdr{transform:translateY(-115%)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
-body.idle #dock{transform:translateX(-50%) translateY(90px)!important;opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
-body.idle #up{transform:translateY(90px);opacity:0!important;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s ease!important}
-body.unidle #hdr,body.unidle #dock,body.unidle #up{transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .4s ease!important}
+body.swap #up.on{translate:0 0;transition:opacity .8s ease,translate .8s cubic-bezier(.4,0,.2,1)}
+body.nodock #up{left:calc(50% - 17px);right:auto}
 </style>
 </head>
 <body>
@@ -393,7 +390,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '6.8';
+const VER = '6.9';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -770,11 +767,8 @@ function doJump() {
 function updUp() {
   const b = $('#up'); let on = false;
   if (JUMP) { const cur = topIdx(view); if (cur < 0 || sameTop(view, JUMP.t, cur)) JUMP = null; else { on = true; b.dataset.m = 'j'; b.innerHTML = JUMP.t > cur ? IC.dd : IC.du; b.setAttribute('aria-label', 'Jump to the post you were on'); } }
-  if (!JUMP) { const f = hostOf(view).firstElementChild; on = view === 'grid' ? !!f && window.scrollY > 2 * ((tileH || (tileH = f.offsetHeight) || 128) + 2) : !!f && f.getBoundingClientRect().bottom < (HH || $('#hdr').offsetHeight); if (on && swapMode() && scrollDir !== 'd') on = false; b.dataset.m = 't'; b.innerHTML = IC.du; b.setAttribute('aria-label', 'Back to top'); }
-  b.classList.toggle('on', on); const dk = $('#dock'), sw = swapMode() && on;
-  if (dk.classList.contains('swapped') && !sw) { dk.classList.add('usw'); clearTimeout(updUp.t); updUp.t = setTimeout(() => dk.classList.remove('usw'), 3200); }
-  if (sw) dk.classList.remove('usw');
-  dk.classList.toggle('swapped', sw);
+  if (!JUMP) { const f = hostOf(view).firstElementChild; on = view === 'grid' ? !!f && window.scrollY > 2 * ((tileH || (tileH = f.offsetHeight) || 128) + 2) : !!f && f.getBoundingClientRect().bottom < (HH || $('#hdr').offsetHeight); b.dataset.m = 't'; b.innerHTML = IC.du; b.setAttribute('aria-label', 'Back to top'); }
+  CRIT = on; CRITJ = !!JUMP; applyChrome();
 }
 { let q = 0; window.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; updUp(); }); }, { passive: true }); }
 $('#vb').onclick = () => switchView(view === 'grid' ? 'feed' : 'grid', true);
@@ -1020,23 +1014,34 @@ function pgEnd(commit) {
   else { inc.style.transform = `translateX(${s * W}px)`; out.style.transform = 'translateX(0)'; }
   setTimeout(() => { inc.style.cssText = ''; out.style.cssText = ''; if (commit) switchView(P.v, false); else inc.hidden = true; PG = null; }, 310);
 }
-let hOff = 0, hT = 0, shut = false, scrollDir = 'u';
 if (window.ResizeObserver) new ResizeObserver(() => { HH = $('#hdr').offsetHeight; }).observe($('#hdr'));
-const swapMode = () => dockOn && !smartUp;   // how far the header has slid up; it follows the scroll, then settles open or shut
-function hdrApply(anim) {
-  const h = $('#hdr'), H = HH || (HH = h.offsetHeight) || 56; hOff = Math.max(0, Math.min(H, hOff)), shut = hOff >= H;
-  h.style.transition = anim ? 'transform .55s cubic-bezier(.25,.6,.3,1),opacity 1s ease' : 'none';
-  const d = $('#dock'); d.style.transition = anim ? 'transform .55s cubic-bezier(.25,.6,.3,1),opacity 1s ease' : 'opacity .25s'; d.style.setProperty('--dk', String(hOff / H)); d.style.setProperty('--dko', shut ? '1' : String(.6 * hOff / H)); d.style.pointerEvents = hOff > H * .5 ? 'none' : ''; clearTimeout(hdrApply.t); hdrApply.t = setTimeout(() => { d.style.transition = ''; }, 1100);
-  h.style.transform = hOff ? `translateY(${-hOff}px)` : ''; h.style.opacity = shut ? '0' : hOff ? String(1 - .6 * hOff / H) : ''; h.style.pointerEvents = hOff > H * .5 ? 'none' : '';
+const swapMode = () => dockOn;
+/* header, tab bar and jump button: one state machine.
+   hidden  = scrolling down past the header; shown again by any upward scroll of 8px or more
+   idleOn  = 5 s without a touch (tab bar and jump button always go, the header too unless the first row is still tucked under it)
+   The jump button replaces the tab bar while scrolling down (swap mode): the one leaving always fades out completely, then 1 s later the other fades in. */
+let hidden = false, idleOn = false, dir = 'u', ref = 0, goneAt = 0, jumpOffAt = 0, prevWant = false, CRIT = false, CRITJ = false;
+function applyChrome() {
+  const y = window.scrollY, H = HH || (HH = $('#hdr').offsetHeight) || 56, now = performance.now(), sw = swapMode();
+  const sf = $('#hrow').classList.contains('sf') || !$('#sug').hidden; if (sf) hidden = false;
+  const atop = y < H + 2, hdr = $('#hdr'), dk = $('#dock'), up = $('#up');
+  hdr.classList.toggle('gone', !sf && (hidden || (idleOn && !atop)));
+  const want = CRIT && !idleOn && (!sw || CRITJ || hidden);
+  const isOn = up.classList.contains('on'); if (!want && isOn) jumpOffAt = now;
+  const dockGone = hidden || idleOn || (sw && want);
+  if (dockGone && !dk.classList.contains('gone')) { goneAt = now; dk.style.transitionDelay = ''; }
+  if (!dockGone && dk.classList.contains('gone')) dk.style.transitionDelay = (sw && prevWant ? Math.max(0, jumpOffAt + 2200 - now) : 0) + 'ms';
+  dk.classList.toggle('gone', dockGone);
+  if (want && !isOn) up.style.transitionDelay = (sw ? Math.max(0, goneAt + 2200 - now) : 0) + 'ms';
+  if (!want && isOn) up.style.transitionDelay = '';
+  up.classList.toggle('on', want); prevWant = want;
 }
-function hdrShow() { hOff = 0; clearTimeout(hT); hdrApply(true); }
-{ let ly = window.scrollY;
+function hdrShow() { hidden = false; dir = 'u'; ref = window.scrollY; applyChrome(); }
+{
   window.addEventListener('scroll', () => {
-    const y = window.scrollY, dy = y - ly; ly = y; if (dy > 3) scrollDir = 'd'; else if (dy < -3) scrollDir = 'u';
+    const y = window.scrollY, d = y - ref; if (d > 8) { dir = 'd'; ref = y; } else if (d < -8) { dir = 'u'; ref = y; }
     if (!$('#sug').hidden && performance.now() - focusT > 700 && performance.now() > noScrollClose && Math.abs(y - sugY) > 14) closeSearchUI();
-    if (y <= 10 || $('#hrow').classList.contains('sf') || !$('#sug').hidden) hOff = 0; else if (Math.abs(dy) < 150) hOff = Math.min(hOff + dy, y);
-    hdrApply(false); clearTimeout(hT);
-    hT = setTimeout(() => { const H = HH || 56; if (hOff > 0 && hOff < H) { hOff = hOff > H * .5 && window.scrollY >= H ? H : 0; hdrApply(true); } }, 160);
+    hidden = y > (HH || 56) && dir === 'd';
   }, { passive: true });
   if (window.visualViewport) { const f = () => { const v = window.visualViewport; document.documentElement.style.setProperty('--vvh', v.height + 'px'); document.documentElement.style.setProperty('--kb', Math.max(0, window.innerHeight - v.height - v.offsetTop) + 'px'); }; window.visualViewport.addEventListener('resize', f); window.visualViewport.addEventListener('scroll', f); f(); }
   $('#hdr').addEventListener('click', e => { if (e.target === $('#hdr')) window.scrollTo({ top: 0, behavior: 'smooth' }); });   // tap the status-bar area to go to the top
@@ -1263,9 +1268,9 @@ function vDismiss(axis) {
 }
 
 /* ---------- settings: the third page of the swipe carousel (left of the gallery, right of the single column) ---------- */
-let imgCache = lsGet('imgc', '0') === '1', SET = null, SP = null, dockOn = lsGet('dock', '1') !== '0', smartUp = lsGet('smart', '1') !== '0', hand = lsGet('hand', 'l');
-function applyDock() { document.body.classList.toggle('nodock', !dockOn); document.body.classList.toggle('swap', dockOn && !smartUp); placeUp(false); if (typeof updUp === 'function') updUp(); }
-function placeUp(instant) { const up = $('#up'), want = dockOn && smartUp && hand === 'l' ? 'l' : 'r', cur = up.classList.contains('l') ? 'l' : 'r'; if (want === cur) return; if (instant) { up.classList.toggle('l', want === 'l'); return; } up.classList.add('sw'); setTimeout(() => { up.classList.toggle('l', want === 'l'); up.classList.remove('sw'); }, 230); }
+let imgCache = lsGet('imgc', '0') === '1', SET = null, SP = null, dockOn = lsGet('dock', '1') !== '0';
+function applyDock() { document.body.classList.toggle('nodock', !dockOn); document.body.classList.toggle('swap', dockOn); if (typeof updUp === 'function') updUp(); }
+applyDock();
 {
   const el = $('#setp'), app = $('#app'), sgn = side => side === 'l' ? -1 : 1;
   const pos = (side, p, W) => { el.style.transform = `translateX(${sgn(side) * (W - p)}px)`; app.style.transform = p ? `translateX(${-sgn(side) * p * .3}px)` : ''; };
@@ -1288,30 +1293,14 @@ function placeUp(instant) { const up = $('#up'), want = dockOn && smartUp && han
   el.addEventListener('touchend', () => end(true), { passive: true }); el.addEventListener('touchcancel', () => end(false), { passive: true });
 }
 
-{   // which thumb? Swipes on the left half mean the left hand, the right half the right hand
-  let st = null, last = null, first = true, opp = 0; applyDock(); placeUp(true);
-  const pt = e => { const t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0]; return t ? { x: t.clientX, y: t.clientY } : null; };
-  document.addEventListener('touchstart', e => { st = e.touches.length === 1 && !e.target.closest('#dock, #up') ? pt(e) : null; last = st; }, { passive: true, capture: true });
-  document.addEventListener('touchmove', e => { if (e.touches.length !== 1 || e.target.closest && e.target.closest('#dock, #up')) return; const p = pt(e); if (!st) st = p; last = p; }, { passive: true, capture: true });   // a touch that stops a glide sends no touchstart: start from the first move
-  const done = e => {
-    const a = st, b = pt(e) || last; st = last = null; if (!a || !b || VW || PEEK) return; const dx = b.x - a.x, dy = b.y - a.y, W = window.innerWidth, mid = (a.x + b.x) / 2;
-    if (Math.abs(dy) < 50 || Math.abs(dy) < 1.2 * Math.abs(dx) || Math.abs(mid - W / 2) < W * .05) return;   // only clear up/down swipes away from the centre line count
-    const h = mid < W / 2 ? 'l' : 'r';
-    if (h === hand) { opp = 0; first = false; return; }
-    if (first) { first = false; } else if (++opp < 2) return;   // the first swipe decides at once, after that it takes two in a row
-    opp = 0; hand = h; lsSet('hand', h); placeUp(false);
-  };
-  document.addEventListener('touchend', done, { passive: true, capture: true }); document.addEventListener('touchcancel', done, { passive: true, capture: true });
-}
-
 {   // nothing touched for 5 s: header, tab bar and jump button slide to their edges
-  let lt = nowMs(), tT = 0; const b = document.body;
-  const wake = () => { lt = nowMs(); if (b.classList.contains('idle')) { b.classList.remove('idle'); b.classList.add('unidle'); clearTimeout(tT); tT = setTimeout(() => b.classList.remove('unidle'), 700); } };
+  let lt = nowMs(); const b = document.body;
+  const wake = () => { lt = nowMs(); if (idleOn) { idleOn = false; applyChrome(); } };
   ['touchstart', 'touchmove', 'touchend', 'pointerdown'].forEach(n => document.addEventListener(n, wake, { passive: true, capture: true }));
+  window.addEventListener('scroll', () => { lt = nowMs(); }, { passive: true });
   setInterval(() => {
     const idle = swapMode() && nowMs() - lt > 5000 && !curPost && !VW && !SET && !SP && !PG && $('#sheetwrap').hidden && $('#sug').hidden && !PEEK && !$('#hrow').classList.contains('sf') && !$('#app').hidden;
-    b.classList.toggle('atop', window.scrollY < HH + 2);
-    if (idle !== b.classList.contains('idle')) { if (idle) b.classList.add('idle'); else wake(); }
+    if (idle !== idleOn) { idleOn = idle; applyChrome(); }
   }, 400);
 }
 /* ---------- feedback: a small pop and, where iOS allows it, a tap ---------- */
@@ -1403,7 +1392,7 @@ function openMenu() {
 function renderSettings() {
   const sw = on => `<span class="sw${on ? ' on' : ''}"></span>`;
   $('#setc').innerHTML = `<h3>Appearance</h3><button class="row" data-tog="dock">${MI.dock}<span class="l">${dockOn ? 'Hide' : 'Show'} tab bar</span>${sw(dockOn)}</button>`
-    + `<button class="row" data-tog="smart">${MI.hand}<span class="l">Dynamic Jump Button</span>${sw(smartUp)}</button><div class="note">${!dockOn ? 'Needs the tab bar. Without it the jump button stays at the bottom centre.' : smartUp ? 'On: the jump button sits in the bottom corner on the side of the hand you scroll with.' : 'Off: the jump button replaces the tab bar while you scroll down, and the tab bar returns when you scroll up. After 5 seconds without touching, all bars slide away.'}</div>`
+    + (dockOn ? '' : `<div class="note">Without the tab bar the jump button stays at the bottom centre.</div>`)
     + `<button class="row" data-tog="noimg">${MI.noimg}<span class="l">Posts without images</span>${sw(showNoImg)}</button>`
     + `<button class="row" data-tog="web">${MI.web}<span class="l">Show web-only posts</span>${sw(showWeb)}</button>`
     + `<div class="note">Off hides posts whose images all show “View on web”. If some images load, the post stays and only the broken ones are skipped.</div>`
@@ -1439,7 +1428,6 @@ const menuClick = e => {
     else if (t.dataset.tog === 'web') { showWeb = !showWeb; lsSet('web', showWeb ? '1' : '0'); recompute(); }
     else if (t.dataset.tog === 'dock') { dockOn = !dockOn; lsSet('dock', dockOn ? '1' : '0'); applyDock(); }
     else if (t.dataset.tog === 'imgc') { imgCache = !imgCache; lsSet('imgc', imgCache ? '1' : '0'); try { navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ img: imgCache })); } catch (e) {} }
-    else if (t.dataset.tog === 'smart') { smartUp = !smartUp; lsSet('smart', smartUp ? '1' : '0'); applyDock(); }
     else { agesOn = !agesOn; lsSet('ages', agesOn ? '1' : '0'); }
     setTimeout(renderSettings, 240);
   }
