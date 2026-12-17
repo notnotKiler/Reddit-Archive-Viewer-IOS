@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 7.3 -->
+<!-- Archive Viewer · version 7.4 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -56,7 +56,7 @@ svg{flex:none}
 .tagchip .tt{overflow:hidden;text-overflow:ellipsis}
 .tagchip.person{background:var(--ppbg)}.tagchip.person svg{color:var(--pp)}
 .tagchip.age{background:var(--agbg)}
-.tagchip.favt{background:#DB490F}.tagchip.favt svg{color:#fff}
+.tagchip.favt{background:#B53200}.tagchip.favt svg{color:#fff}
 .tagchip.kw{background:var(--kwbg)}
 .tagchip.sub{background:var(--sbbg)}.tagchip.user{background:var(--usbg)}.tagchip.fld{background:var(--fldbg)}
 .tagchip.neg .tt{text-decoration:line-through;opacity:.8}
@@ -105,10 +105,10 @@ svg{flex:none}
 .pinfo{display:grid;padding:0 calc(14px + var(--sar)) 0 calc(14px + var(--sal))}
 .pi{grid-area:1/1;visibility:hidden;padding:6px 0 2px}
 .pi.on{visibility:visible}
-.age{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:2px 0}
-.age b{font-weight:600}
-.age span{color:var(--mu);font-size:12px}
-.age span svg{vertical-align:-1px;margin-right:4px}
+div.age{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:2px 0}
+div.age b{font-weight:600}
+div.age span{color:var(--mu);font-size:12px}
+div.age span svg{vertical-align:-1px;margin-right:4px}
 .cap{font-size:14px;padding:2px 0;color:var(--tx);overflow-wrap:anywhere}
 
 /* post page */
@@ -397,7 +397,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '7.3';
+const VER = '7.4';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
