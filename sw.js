@@ -1,5 +1,5 @@
 /* Archive Viewer: the app itself always opens without a connection; pictures are only saved when the setting is on */
-const APP = 'rav-app-v69', IMG = 'rav-img-v1', CFG = 'rav-cfg', MAXIMG = 900;
+const APP = 'rav-app-v70', IMG = 'rav-img-v1', CFG = 'rav-cfg', MAXIMG = 900;
 let imgOn = null, puts = 0;
 const cfg = () => caches.open(CFG);
 cfg().then(c => c.match('img')).then(m => m ? m.text() : '0').then(t => { imgOn = t === '1'; }).catch(() => { imgOn = false; });
