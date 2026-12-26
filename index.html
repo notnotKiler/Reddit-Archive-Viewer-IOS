@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 7.4 -->
+<!-- Archive Viewer · version 7.5 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -198,6 +198,7 @@ div.age span svg{vertical-align:-1px;margin-right:4px}
 #sheet h3{margin:10px 18px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:0 18px;min-height:48px;text-align:left;border-top:.5px solid var(--bd)}
 .row .l{flex:1;min-width:0}
+.row.xr{margin-top:6px;border-top:.5px solid var(--bd)}.row.on svg{fill:#fff;stroke:#fff}
 .row .ck2{width:22px;color:var(--ac);font-weight:700}
 .sw{width:46px;height:28px;border-radius:14px;background:var(--raised);position:relative;flex:none;transition:background .15s}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:transform .15s}
@@ -397,7 +398,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '7.4';
+const VER = '7.5';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -542,7 +543,8 @@ let chips = [], applied = [], LIST = [], shown = 0;
 let view = lsGet('view', 'grid'), sortBy = lsGet('sort', 'saved'), showNoImg = lsGet('noimg', '0') === '1', agesOn = lsGet('ages', '1') !== '0', showWeb = lsGet('web', '1') !== '0', seed = (Math.random() * 1e9) | 0;
 const SORTS = [['score', 'Highest Score'], ['comments', 'Most Comments'], ['saved', 'Recently Saved'], ['savedold', 'Earliest Saved'], ['new', 'Newest'], ['old', 'Oldest']];
 if (!SORTS.some(x => x[0] === sortBy)) sortBy = 'saved';
-let favOnly = lsGet('fav', '0') === '1', EXP = lsGet('exp', '0') === '1';
+let EXP = lsGet('exp', '0') === '1';
+const favOn = () => chips.some(c => c.k === 'tag' && isFavT(c.v) && !c.neg && !c.plus);
 
 /* ---------- ages (birthdays) ---------- */
 const bdayOf = n => (PM[String(n).toLowerCase()] || {}).b || '';
@@ -639,7 +641,7 @@ let cands = [];
 function showSug() {
   const q = $('#q').value.trim(), box = $('#sug');
   const tg = (on, ic, t, a) => `<button data-${a} class="${on ? 'on' : ''}" aria-pressed="${on}">${ic}<span>${t}</span></button>`;
-  let h = `<div class="qt">${tg(favOnly, MI.fav, 'Favourites', 'fav')}${view === 'grid' ? tg(EXP, MI.exp, 'Explode Images', 'exp') : ''}</div>`;
+  let h = `<div class="qt">${tg(favOn(), MI.fav, 'Favourites', 'fav')}${view === 'grid' ? tg(EXP, MI.exp, 'Explode Images', 'exp') : ''}</div>`;
   if (q) { cands = suggest(q); h = cands.map((x, i) => `<div class="acr" data-c="${i}">${sugIcon(x.k)}<span class="n">${esc(x.disp)}</span><span class="c">${x.c}</span></div>`).join(''); if (!h) h = `<div class="acr" data-c="-1"><span class="n">Search for “${esc(q)}”</span></div>`; }
   else {
     cands = [];
@@ -656,6 +658,20 @@ function showSug() {
 let sugT = 0;
 const hideSug = () => { const b = $('#sug'); b.classList.remove('show'); clearTimeout(sugT); sugT = setTimeout(() => { if (!b.classList.contains('show')) b.hidden = true; }, 650); };
 let blurT = 0, focusT = 0, scrollBlur = false, sugY = 0, noScrollClose = 0;
+/* Favourites toggle = quick way to add / remove the Favourite tag chip (the chip is the only thing that filters) */
+function toggleFav() {
+  haptic(); window.__popQ = 'fav';
+  if (favOn()) chips = chips.filter(c => !(c.k === 'tag' && isFavT(c.v) && !c.neg && !c.plus)); else chips.push({ k: 'tag', v: 'Favourite', neg: false, plus: false });
+  $('#q').value = ''; renderChips(); showSug();
+  setTimeout(() => { noScrollClose = performance.now() + 900; applyChips(); sugY = window.scrollY; }, 60);
+}
+/* Explode view: the same switch lives in the search overlay and in the filter menu */
+function toggleExp() {
+  haptic(); EXP = !EXP; lsSet('exp', EXP ? '1' : '0'); window.__popQ = 'exp';
+  if (!$('#sug').hidden) showSug();
+  const xr = document.querySelector('#shs .xr'); if (xr) { xr.classList.toggle('on', EXP); xr.setAttribute('aria-pressed', EXP); const ic = xr.querySelector('svg'); if (ic) pop(ic); }
+  relist();
+}
 const relist = () => setTimeout(() => { noScrollClose = performance.now() + 600; recompute(); sugY = window.scrollY; }, 60);   // the toggle answers at once; the list behind rebuilds a moment later
 const setSF = on => { $('#hdr').classList.toggle('solid', on); if (on) hdrShow(); $('#hrow').classList.toggle('sf', on); setTimeout(chkTall, on ? 0 : 340); };
 function chkTall() { const ti = $('#ti'); ti.classList.remove('tall'); if (!$('#hrow').classList.contains('sf') && ti.offsetHeight >= 76) ti.classList.add('tall'); }
@@ -678,8 +694,8 @@ function clearSearch(focus) { const inp = $('#q'); inp.value = ''; chips = []; a
   document.addEventListener('touchend', rearm, { passive: true, capture: true }); document.addEventListener('touchcancel', rearm, { passive: true, capture: true });
   $('#sug').addEventListener('touchmove', e => { const sg = $('#sug'); if (sg.scrollHeight <= sg.clientHeight + 1) e.preventDefault(); if (document.activeElement === inp) { scrollBlur = true; inp.blur(); } }, { passive: false });
   $('#sug').addEventListener('click', e => {
-    if (e.target.closest('[data-fav]')) { haptic(); favOnly = !favOnly; lsSet('fav', favOnly ? '1' : '0'); window.__popQ = 'fav'; showSug(); relist(); return; }
-    if (e.target.closest('[data-exp]')) { haptic(); EXP = !EXP; lsSet('exp', EXP ? '1' : '0'); window.__popQ = 'exp'; showSug(); relist(); return; }
+    if (e.target.closest('[data-fav]')) { toggleFav(); return; }
+    if (e.target.closest('[data-exp]')) { toggleExp(); return; }
     if (e.target === $('#sug')) { closeSearchUI(); return; }
     const r = e.target.closest('[data-r]'); if (r) { chips = getJ('recent', [])[+r.dataset.r].chips.map(c => ({ ...c })); inp.value = ''; applyChips(); closeSearchUI(); return; }
     const d = e.target.closest('[data-c]'); if (!d) return; const i = +d.dataset.c; if (i < 0) { addChip(makeChip(inp.value.trim())); } else addChip(cands[i]); closeSearchUI();
@@ -701,7 +717,7 @@ const SH = { grid: 0, feed: 0 }, SC = { grid: 0, feed: 0 };   // how many are dr
 let JUMP = null, HH = 0, tileH = 0;
 const hostOf = v => v === 'grid' ? $('#grid') : $('#feed');
 function recompute() {
-  const ok = r => tagOk(r) && (!favOnly || r.fv) && (r.im.length ? (showWeb || vis(r).length > 0) : (showNoImg || r.vid));
+  const ok = r => tagOk(r) && (r.im.length ? (showWeb || vis(r).length > 0) : (showNoImg || r.vid));
   const L = POSTS.filter(ok), rk = id => { let h = seed; for (let i = 0; i < id.length; i++) h = (Math.imul(h, 31) + id.charCodeAt(i)) | 0; return h; };
   const f = { saved: (a, b) => b.sv - a.sv, savedold: (a, b) => a.sv - b.sv, new: (a, b) => b.c - a.c, old: (a, b) => a.c - b.c, score: (a, b) => (b.sc ?? 0) - (a.sc ?? 0), comments: (a, b) => (b.nc ?? 0) - (a.nc ?? 0), }[sortBy] || ((a, b) => b.sv - a.sv);
   L.sort(f); LIST = L; SH.grid = SH.feed = 0; SC.grid = SC.feed = 0; JUMP = null;
@@ -1432,7 +1448,8 @@ const MI = (() => { const w = d => `<span class="ri"><svg viewBox="0 0 24 24" fi
   hand: w('<path d="M12 19V6M7 11l5-5 5 5"/><path d="M4 21h4M16 21h4"/>'),
   redo: w('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') }; })();
 function openMenu() {
-  $('#shs').innerHTML = `<h3>Sort by</h3>` + SORTS.map(([k, l]) => `<button class="row" data-sort="${k}"><span class="ck2">${sortBy === k ? '✓' : ''}</span><span class="l">${l}</span></button>`).join('');
+  $('#shs').innerHTML = `<h3>Sort by</h3>` + SORTS.map(([k, l]) => `<button class="row" data-sort="${k}"><span class="ck2">${sortBy === k ? '✓' : ''}</span><span class="l">${l}</span></button>`).join('')
+    + (view === 'grid' ? `<button class="row xr${EXP ? ' on' : ''}" data-xexp aria-pressed="${EXP}">${MI.exp}<span class="l">Explode View</span></button>` : '');
   const sh = $('#sheet'); sh.style.transition = 'none'; sh.style.transform = ''; $('#sheetbg').style.opacity = ''; $('#shs').scrollTop = 0;
   $('#sheetwrap').hidden = false;
 }
@@ -1467,6 +1484,7 @@ $('#sheetbg').onclick = () => { $('#sheetwrap').hidden = true; };
   sh.addEventListener('touchend', () => end(true), { passive: true }); sh.addEventListener('touchcancel', () => end(false), { passive: true });
 }
 const menuClick = e => {
+  if (e.target.closest('[data-xexp]')) { toggleExp(); return; }
   const s = e.target.closest('[data-sort]'); if (s) { sortBy = s.dataset.sort; lsSet('sort', sortBy); $('#sheetwrap').hidden = true; recompute(); return; }
   if (e.target.closest('[data-act="resetbad"]')) { BAD.clear(); lsSet('bad', '[]'); toast('Failed images forgotten'); recompute(); renderSettings(); return; }
   const t = e.target.closest('[data-tog]'); if (t) {
