@@ -1,4 +1,4 @@
-<!-- Archive Viewer · version 7.5 -->
+<!-- Archive Viewer · version 8.0 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -352,7 +352,7 @@ body.swap #up,body.nodock #up{left:calc(50% - 17px);right:auto}
   <h1>Archive Viewer</h1>
   <p>Load your backup file once. It is kept inside this app on your phone and nothing is sent anywhere.</p>
   <label class="big" for="file">Choose backup file</label>
-  <input type="file" id="file" accept=".json,application/json" hidden>
+  <input type="file" id="file" accept=".json,.gz,application/json,application/gzip,application/x-gzip" hidden>
   <div id="prog" hidden><div class="bar"><i></i></div><p class="mu" id="progt"></p></div>
 </div>
 
@@ -374,7 +374,7 @@ body.swap #up,body.nodock #up{left:calc(50% - 17px);right:auto}
 <section id="setp" aria-hidden="true"><div id="setnav"><button class="ib" id="setback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">Settings</div></div><div id="setc"></div></section>
 <nav id="dock" class="off" aria-label="Pages"><button data-go="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z"/></svg></button><button data-go="grid" aria-label="Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button data-go="feed" aria-label="Single"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></button></nav>
 <div id="sheetwrap" hidden><div id="sheetbg"></div><div id="sheet"><div id="shg"><i></i></div><div id="shs"></div></div></div>
-<input type="file" id="file2" accept=".json,application/json" hidden>
+<input type="file" id="file2" accept=".json,.gz,application/json,application/gzip,application/x-gzip" hidden>
 <div id="toast" hidden></div>
 <div id="peek" hidden></div>
 <div id="imenu" hidden></div>
@@ -398,7 +398,7 @@ const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '7.5';
+const VER = '8.0';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -428,6 +428,132 @@ const txp = (stores, mode, fn) => new Promise((ok, no) => { const t = idb.transa
 const idbAll = s => txp([s], 'readonly', st => st.getAll());
 const idbGet = (s, k) => txp([s], 'readonly', st => st.get(k));
 
+/* ---------- save file format 3 (this block is identical in the web and mobile apps) ----------
+   Exact copies are stored once: a "~" number on a post or comment records which fields were left out,
+   so loading puts back exactly those and no others. Files are gzipped JSON. */
+const SF = (() => {
+  const words = s => s.split(' ');
+  const GONE = words('approved_at_utc approved_by banned_at_utc banned_by mod_note mod_reason_by mod_reason_title mod_reports num_reports user_reports report_reasons removal_reason can_mod_post author_is_blocked '
+    + 'all_awardings awarders gildings gilded top_awarded_type total_awards_received treatment_tags '
+    + 'author_flair_background_color author_flair_css_class author_flair_richtext author_flair_template_id author_flair_text author_flair_text_color author_flair_type author_patreon_flair '
+    + 'profile_img profile_over_18 author_fullname author_premium author_created_utc author_cakeday retrieved_on');
+  const GONE_C = new Set([...GONE, ...words('likes saved downs score_hidden collapsed collapsed_because_crowd_control collapsed_reason collapsed_reason_code unrepliable_reason send_replies no_follow can_gild archived locked comment_type editable quarantine quarantined over_18 num_comments subreddit_type depth nest_level associated_award body_sha1')]);
+  const GONE_P = new Set([...GONE, ...words('removed_by likes saved clicked visited hidden downs can_gild send_replies no_follow archived locked hide_score contest_mode media_only quarantine suggested_sort allow_live_comments is_crosspostable is_robot_indexable discussion_type content_categories category view_count pinned stickied websocket_url '
+    + 'pwls wls whitelist_status parent_whitelist_status is_created_from_ads_ui subreddit_subscribers outbound_link call_to_action location_lat location_long location_name retrieved_utc')]);
+  const DP = [['name', p => p.id && 't3_' + p.id], ['ups', p => p.score], ['created', p => p.created_utc], ['subreddit_name_prefixed', p => p.subreddit && 'r/' + p.subreddit]];
+  // order matters: subreddit is rebuilt before the prefixed name that is made from it
+  const DC = [['name', d => d.id && 't1_' + d.id], ['ups', d => d.score], ['created', d => d.created_utc],
+    ['subreddit', (d, p) => p && p.subreddit], ['subreddit_id', (d, p) => p && p.subreddit_id], ['subreddit_name_prefixed', d => d.subreddit && 'r/' + d.subreddit],
+    ['parent_id', (d, p, par) => par ? 't1_' + par : d.link_id], ['permalink', (d, p) => p && p.permalink && d.id && p.permalink + d.id + '/'],
+    ['link_title', (d, p) => p && p.title], ['link_url', (d, p) => p && p.url], ['link_permalink', (d, p) => p && p.permalink && 'https://www.reddit.com' + p.permalink], ['link_author', (d, p) => p && p.author]];
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
+  const isObj = v => !!v && typeof v === 'object';
+  const without = (o, gone) => { const r = {}; for (const k in o) if (has(o, k) && !gone.has(k)) r[k] = o[k]; return r; };
+  const kids = d => d && d.replies && d.replies.data && d.replies.data.children;
+  const withKids = (d, c) => ({ ...d, replies: { ...d.replies, data: { ...d.replies.data, children: c } } });
+  const postOf = (map, d) => map.get(String(d.link_id || '').replace(/^t3_/, ''));
+  const variants = (p, fn) => !(p.preview && Array.isArray(p.preview.images)) ? p : { ...p, preview: { ...p.preview, images: p.preview.images.map(im => im && im.variants ? { ...im, variants: fn(im.variants) } : im) } };
+
+  function packPost(p) {
+    if (!isObj(p)) return p;
+    if (has(p, '~')) throw new Error('unexpected "~" field in a post');
+    let r = without(p, GONE_P), m = 0;
+    DP.forEach(([k, f], i) => { if (has(r, k) && r[k] !== undefined && r[k] === f(r)) m |= 1 << i; });
+    DP.forEach(([k], i) => { if (m & 1 << i) delete r[k]; });
+    if (m) r['~'] = m;
+    if (isObj(r.secure_media) && canon(r.secure_media) === canon(r.media)) r.secure_media = '=media';
+    return variants(r, v => isObj(v.nsfw) && canon(v.nsfw) === canon(v.obfuscated) ? { ...v, nsfw: '=obfuscated' } : v);
+  }
+  function unpackPost(p) {
+    if (!isObj(p)) return p;
+    let r = { ...p }; const m = r['~'] || 0; delete r['~'];
+    DP.forEach(([k, f], i) => { if (m & 1 << i) r[k] = f(r); });
+    if (r.secure_media === '=media') r.secure_media = JSON.parse(JSON.stringify(r.media));
+    return variants(r, v => v.nsfw === '=obfuscated' ? { ...v, nsfw: JSON.parse(JSON.stringify(v.obfuscated)) } : v);
+  }
+  function packNodes(nodes, map, par) {
+    return (nodes || []).map(n => {
+      if (!n || n.kind !== 't1' && n.kind !== undefined || !n.data) return n;
+      const src = n.data; if (has(src, '~')) throw new Error('unexpected "~" field in a comment');
+      const p = postOf(map, src); let d = without(src, GONE_C), m = 0;
+      DC.forEach(([k, f], i) => { if (has(d, k) && d[k] !== undefined && d[k] === f(src, p, par)) m |= 1 << i; });
+      DC.forEach(([k], i) => { if (m & 1 << i) delete d[k]; });
+      if (m) d['~'] = m;
+      if (kids(src)) d = withKids(d, packNodes(kids(src), map, src.id));
+      return { ...n, data: d };
+    });
+  }
+  function unpackNodes(nodes, map, par) {
+    return (nodes || []).map(n => {
+      if (!n || !n.data || n.kind === 'more' || n.kind === 'mpart') return n;
+      let d = { ...n.data }; const m = d['~'] || 0, p = postOf(map, d); delete d['~'];
+      DC.forEach(([k, f], i) => { if (m & 1 << i) d[k] = f(d, p, par); });
+      if (kids(d)) d = withKids(d, unpackNodes(kids(d), map, d.id));
+      return { ...n, data: d };
+    });
+  }
+  const partsOf = r => r && r.post && r.post.merged && r.post.merged.parts;
+  const ownMap = q => new Map(q.post && q.post.id ? [[q.post.id, q.post]] : []);
+  const allPosts = recs => { const m = new Map(); recs.forEach(r => (partsOf(r) ? partsOf(r).map(q => q.post) : [r && r.post]).forEach(p => { if (p && p.id) m.set(p.id, p); })); return m; };
+  function mapRecord(r, postFn, nodeFn) {
+    if (!r || !r.post) return r;
+    const post = postFn(r.post);
+    if (partsOf(r)) post.merged = { ...post.merged, parts: partsOf(r).map(q => { const o = { ...q }; if (q.post) o.post = postFn(q.post); if (Array.isArray(q.comments)) o.comments = nodeFn(q.comments, q); return o; }) };
+    return { ...r, post };
+  }
+  const packRecord = r => mapRecord(r, packPost, (c, q) => packNodes(c, ownMap(q)));
+  const unpackRecord = r => mapRecord(r, unpackPost, (c, q) => unpackNodes(c, ownMap({ post: unpackPost(q.post) })));
+
+  function pack(j) {
+    const recs = j.posts || [], map = allPosts(recs), byId = new Map(recs.map(r => [r.id, r]));
+    const comments = (j.comments || []).map(e => {
+      const parts = partsOf(byId.get(e.id)); let pool = null;   // a merged post's comment list repeats its parts' comments: point at them
+      const data = (e.data || []).map(n => {
+        if (n && n.kind === 'mpart') { const q = parts && parts.find(x => x.id === n.data.id); pool = q && Array.isArray(q.comments) ? { id: q.id, keys: q.comments.map(canon) } : null; return n; }
+        if (pool) { const i = pool.keys.indexOf(canon(n)); if (i >= 0) return { kind: '@', p: pool.id, i }; }
+        return packNodes([n], map)[0];
+      });
+      return { ...e, data };
+    });
+    const out = { format: { name: 'av-save', version: 3 }, exportedAt: j.exportedAt, posts: recs.map(packRecord), comments };
+    if (j.meta) out.meta = j.meta;
+    return out;
+  }
+  function check(f) { if (!f || !f.format || f.format.name !== 'av-save' || f.format.version !== 3) throw new Error(f && f.version <= 2 && f.posts ? 'This save is in the old format. Convert it first.' : 'This is not a save file this version can read.'); }
+  function unpack(f) {
+    check(f);
+    const posts = (f.posts || []).map(unpackRecord), map = allPosts(posts), byId = new Map(posts.map(r => [r.id, r]));
+    const comments = (f.comments || []).map(e => {
+      const parts = partsOf(byId.get(e.id));
+      return { ...e, data: (e.data || []).map(n => {
+        if (!n || n.kind !== '@') return unpackNodes([n], map)[0];
+        const q = parts && parts.find(x => x.id === n.p), c = q && q.comments && q.comments[n.i];
+        if (!c) throw new Error('The save file is damaged (a merged comment is missing).');
+        return JSON.parse(JSON.stringify(c));
+      }) };
+    });
+    const out = { exportedAt: f.exportedAt, posts, comments };
+    if (f.meta) out.meta = f.meta;
+    return out;
+  }
+  const head = /^\uFEFF?\s*\{\s*"format"\s*:\s*\{\s*"name"\s*:\s*"av-save"\s*,\s*"version"\s*:\s*3\s*\}/;
+  async function isGz(file) { const b = new Uint8Array(await file.slice(0, 2).arrayBuffer()); return b[0] === 31 && b[1] === 139; }
+  async function stream(file, seen) {   // the file as plain bytes, unzipping when needed; seen(n) reports bytes read from the file
+    let src = file.stream(), n = 0;
+    if (seen) src = src.pipeThrough(new TransformStream({ transform(c, out) { seen(n += c.byteLength); out.enqueue(c); } }));
+    if (!await isGz(file)) return src;
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser is too old to open compressed saves (iPhone needs iOS 16.4 or newer).');
+    return src.pipeThrough(new DecompressionStream('gzip'));
+  }
+  const text = async file => new Response(await stream(file)).text();
+  async function blob(obj) {   // the packed save as a gzip file, or plain JSON if the browser cannot compress
+    const plain = new Blob([JSON.stringify(obj)], { type: 'application/json' });
+    if (typeof CompressionStream === 'undefined') return { data: plain, ext: '.json' };
+    return { data: new Blob([await new Response(plain.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()], { type: 'application/gzip' }), ext: '.json.gz' };
+  }
+  return { pack, unpack, unpackRecord, check, head, stream, text, blob };
+})();
 /* ---------- data from the backup file ---------- */
 const EXT = { 'image/jpg': 'jpg', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
 const IMGURL = /\.(jpe?g|png|gif|webp)(\?.*)?$|^https?:\/\/(i\.redd\.it|i\.imgur\.com)\//i;
@@ -496,6 +622,16 @@ function mkLite(r) {   // everything the phone needs from one saved post, withou
 
 async function importFile(file, setProg) {
   const S = 4 * 1024 * 1024, dc = new TextDecoder('utf-8');
+  let read = 0, ended = false;
+  const rd = (await SF.stream(file, n => { read = n; })).getReader();
+  const block = async () => {   // about S bytes of the (unzipped) file at a time
+    const got = []; let len = 0;
+    while (!ended && len < S) { const x = await rd.read(); if (x.done) ended = true; else { got.push(x.value); len += x.value.length; } }
+    const all = new Uint8Array(len); let at = 0; got.forEach(c => { all.set(c, at); at += c.length; });
+    return dc.decode(all, { stream: !ended });
+  };
+  let text = await block();
+  if (!SF.head.test(text)) { rd.cancel().catch(() => {}); SF.check(/^\uFEFF?\s*\{\s*"version"\s*:\s*[12]\b/.test(text) ? { version: 2, posts: [] } : null); }   // checked before the stored library is cleared
   if (idb) await txp(['lite', 'com', 'kv'], 'readwrite', (a, b, c) => { a.clear(); b.clear(); c.clear(); });
   memCom.clear();
   const lite = []; let meta = null, pend = { l: [], c: [] }, psize = 0, mergedIds = new Set();
@@ -504,15 +640,14 @@ async function importFile(file, setProg) {
   async function onEl(key, text, kind) {
     const o = JSON.parse(text);
     if (kind === 'val') { if (key === 'meta') meta = o; return; }
-    if (key === 'posts') { const { lite: l, com } = mkLite(o); lite.push(l); if (idb) pend.l.push(l); if (com) { putCom(l.id, com); mergedIds.add(l.id); } psize += text.length / 3; }
+    if (key === 'posts') { const { lite: l, com } = mkLite(SF.unpackRecord(o)); lite.push(l); if (idb) pend.l.push(l); if (com) { putCom(l.id, com); mergedIds.add(l.id); } psize += text.length / 3; }
     else if (key === 'comments') { if (!o || !o.id || mergedIds.has(o.id)) return; putCom(o.id, slimRoots(o.data)); psize += text.length / 2; }
     await flush(false);
   }
   // streaming scan of {"posts":[…],"comments":[…],"meta":{…}}: cut out one array element at a time so the whole file never sits in memory as one object
   let depth = 0, inStr = false, esc2 = false, topKey = '', arrKey = '', lastStr = '', capKind = '', parts = [], cs = -1;
   let strBuf = '';
-  for (let off = 0; off < file.size; off += S) {
-    const text = dc.decode(await file.slice(off, off + S).arrayBuffer(), { stream: off + S < file.size });
+  for (; text || !ended; text = await block()) {
     const jobs = [];
     for (let i = 0; i < text.length; i++) {
       const ch = text.charCodeAt(i);
@@ -526,7 +661,7 @@ async function importFile(file, setProg) {
     }
     if (cs >= 0) { parts.push(text.slice(cs)); cs = 0; }
     for (const j of jobs) await onEl(j[0], j[1], j[2]);
-    setProg(Math.min(1, (off + S) / file.size), lite.length);
+    setProg(Math.min(1, read / file.size), lite.length);
     await new Promise(r => setTimeout(r, 0));
   }
   await flush(true);
