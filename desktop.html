@@ -1,178 +1,178 @@
-<!-- Version 33.0 · 31 Dec 2026 -->
+<!-- Version 34.0 · 31 Dec 2026 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Archive Viewer (Arctic Shift)</title>
-<link rel="stylesheet" href="desktop.css?v=33.0-9.0">
+<link rel="stylesheet" href="desktop.css?v=34.0-9.0">
 </head>
 <body>
 <header>
   <div class="bar">
-    <span id="lgrp"><input id="link" size="17" placeholder="Search post link…" title="Paste a Reddit post link or ID, then press the Search link button"><button id="open" hidden>Open post</button></span><span id="savbar"><div class="acw sacw"><div class="tin" id="sti"><span class="sg" data-run="1" title="Search (Enter)"><b data-i="sg"></b></span><input class="tinp" id="sqin" placeholder="Search bookmarked posts, tags or people…" title="Tag, person, F:folder, r/sub, u/user. Put - in front to exclude, + to include as an alternative (e.g. Rachel +Sophia Portrait)" autocomplete="off"><button type="button" class="tx" title="Clear search">✕</button></div><div class="acs" id="stac" hidden></div></div><div class="tin csw" id="cti"><span class="sg" title="Searches comment text"><b data-i="sg"></b></span><input class="tinp" id="cqin" placeholder="Search comments…" autocomplete="off"><button type="button" class="tx" title="Clear search">✕</button></div><details class="menu l" id="sfmenu2"><summary title="Choose what the post search looks in">Search in <b data-i="chv"></b></summary><div class="pop sfpop" id="sfpop2"></div></details></span>
+    <span id="lgrp"><input id="link" size="17" placeholder="Search post link…" title="Paste a post link or ID"><button id="open" hidden>Open Post</button></span><span id="savbar"><div class="acw sacw"><div class="tin" id="sti"><span class="sg" data-run="1" title="Search (Enter)"><b data-i="sg"></b></span><input class="tinp" id="sqin" placeholder="Search bookmarked posts, tags or people…" title="- exclude · + either · F: folder · r/ subreddit · u/ user" autocomplete="off"><button type="button" class="tx" title="Clear search">✕</button></div><div class="acs" id="stac" hidden></div></div><div class="tin csw" id="cti"><span class="sg" title="Searches comment text"><b data-i="sg"></b></span><input class="tinp" id="cqin" placeholder="Search comments…" autocomplete="off"><button type="button" class="tx" title="Clear search">✕</button></div><details class="menu l" id="sfmenu2"><summary title="Choose what the post search looks in">Search In <b data-i="chv"></b></summary><div class="pop sfpop" id="sfpop2"></div></details></span>
     <span id="arc">
     <span class="pfx">r/</span><input id="sub" placeholder="subreddit" list="subs" size="11"><datalist id="subs"></datalist><datalist id="users"></datalist>
     <span class="pfx">u/</span><input id="usr" size="10" list="users" placeholder="username" title="Works on its own, without a subreddit">
-    <input id="kw" size="10" placeholder="title keyword"><input id="ckw" size="12" placeholder="comment keyword" title="Find posts whose COMMENTS contain this word. Needs a subreddit or a username."><details class="menu l" id="kwmenu" hidden><summary title="Title and comment keywords">Keywords<i class="drdot" id="kwdot" hidden></i> <b data-i="chv"></b></summary><div class="pop" id="kwpop"></div></details>
-    <details class="menu l" id="drmenu"><summary title="Only look at posts from this period"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="2" y="3" width="12" height="11" rx="2.2"/><path d="M2 6.8h12M5.3 1.6v3M10.7 1.6v3"/></svg> Date range<i class="drdot" id="drdot" hidden></i> <b data-i="chv"></b></summary><div class="pop" id="drpop">
+    <input id="kw" size="10" placeholder="title keyword"><input id="ckw" size="12" placeholder="comment keyword" title="Searches comment text. Needs a subreddit or username."><details class="menu l" id="kwmenu" hidden><summary title="Title and comment keywords">Keywords<i class="drdot" id="kwdot" hidden></i> <b data-i="chv"></b></summary><div class="pop" id="kwpop"></div></details>
+    <details class="menu l" id="drmenu"><summary title="Only look at posts from this period"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="2" y="3" width="12" height="11" rx="2.2"/><path d="M2 6.8h12M5.3 1.6v3M10.7 1.6v3"/></svg> Date Range<i class="drdot" id="drdot" hidden></i> <b data-i="chv"></b></summary><div class="pop" id="drpop">
       <span class="meta">From</span><input id="from" type="date" title="From">
       <span class="meta">To</span><input id="to" type="date" title="To">
-      <select id="preset" title="Quick date ranges"><option value="">Date presets…</option><option value="31">Past month</option><option value="365">Past year</option><option value="1825">Past 5 years</option><option value="all">All time</option></select>
-      <a href="#" id="drclr" class="meta">Clear dates</a>
+      <select id="preset" title="Quick date ranges"><option value="">Date Presets…</option><option value="31">Past Month</option><option value="365">Past Year</option><option value="1825">Past 5 Years</option><option value="all">All Time</option></select>
+      <a href="#" id="drclr" class="meta">Clear Dates</a>
     </div></details>
-    <button id="top">Search</button><button id="topc" class="sec" type="button" title="Find the posts this user has commented on (the subreddit is optional)">Search Comments</button><button id="clearall" class="sec" title="Empty the link box and every search field">Clear all</button><button id="stop" class="sec" hidden>Stop</button>
+    <button id="top">Search</button><button id="topc" class="sec" type="button" title="Posts this user commented on">Search Comments</button><button id="clearall" class="sec" title="Empty the link box and every search field">Clear All</button><button id="stop" class="sec" hidden>Stop</button>
     <details class="menu l" id="optmenu"><summary>Options <b data-i="chv"></b></summary><div class="pop">
-      <span class="meta">Requests per scan step</span>
-      <select id="pages"><option value="1" selected>100 posts per step</option><option value="3">300 posts per step</option><option value="5">500 posts per step</option></select>
-      <span class="meta">Sort order</span>
-      <select id="sortby"><option value="score">Highest score</option><option value="comments">Most comments</option><option value="new">Newest posts first</option><option value="old">Oldest posts first</option><option value="cscore" data-c="1">Highest comment score</option><option value="cnew" data-c="1">Newest comments first</option><option value="cold" data-c="1">Oldest comments first</option><option value="saved" data-s="1">Recently bookmarked</option><option value="savedold" data-s="1">Earliest bookmarked</option><option value="images" data-s="1">Most images</option></select>
+      <span class="meta">Requests per Scan Step</span>
+      <select id="pages"><option value="1" selected>100 Posts per Step</option><option value="3">300 Posts per Step</option><option value="5">500 Posts per Step</option></select>
+      <span class="meta">Sort Order</span>
+      <select id="sortby"><option value="score">Highest Score</option><option value="comments">Most Comments</option><option value="new">Newest Posts First</option><option value="old">Oldest Posts First</option><option value="cscore" data-c="1">Highest Comment Score</option><option value="cnew" data-c="1">Newest Comments First</option><option value="cold" data-c="1">Oldest Comments First</option><option value="saved" data-s="1">Recently Bookmarked</option><option value="savedold" data-s="1">Earliest Bookmarked</option><option value="images" data-s="1">Most Images</option></select>
     <div id="recentq"></div></div></details><details class="menu l" id="moremenu" hidden><summary title="More search options">More <b data-i="chv"></b></summary><div class="pop" id="morepop"></div></details></span>
     <span class="spacer"></span>
     <button id="rsb" class="sec" hidden title="Back to the gallery of search results"></button><button id="savedb" class="sec">Bookmarked Posts</button><button id="retb" class="sec rs" hidden></button>
     <details class="menu"><summary id="iesum" title="Save and load your bookmarks" aria-label="Save and load"><b data-i="save"></b></summary><div class="pop">
-      <div id="bkline" class="meta bkline"></div><button id="exbtn" class="sec" title="Writes a dated .json.gz file into your saves folder">Save</button><button id="imbtn" class="sec" title="Restore bookmarks from a save file">Load</button><button id="dirbtn" class="sec" title="Pick the folder saves are written to">Choose save folder</button><button id="relinkb" class="sec" title="Pick your images folder again (the picker opens at your saves folder)"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Relink images</button>
+      <div id="bkline" class="meta bkline"></div><button id="exbtn" class="sec" title="Save to your saves folder">Save</button><button id="imbtn" class="sec" title="Restore bookmarks from a save file">Load</button><button id="dirbtn" class="sec" title="Pick the folder saves are written to">Choose Save Folder</button><button id="relinkb" class="sec" title="Choose your images folder again"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Relink Images</button>
     </div></details>
     <button id="fsbtn" class="sec ibtn" title="Fullscreen" aria-label="Fullscreen"></button><button id="gearb" class="sec ibtn" title="Settings" aria-label="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <input id="impf" type="file" accept=".json,.gz,application/json,application/gzip" hidden>
   </div>
   <div class="bar" id="bar2"><span id="savrow"></span>
     <span class="spacer"></span>
-    <span id="wallctl"><button id="mergeb" class="sec" type="button" hidden title="Combine the selected posts into one bookmarked post">Merge and bookmark</button><span class="seg"><button id="vtidy" class="sec on" title="Uniform tiles, images cropped to fit">Tidy view</button><button id="vfull" class="sec" title="Whole images, scaled to rows that fill the width">Full view</button></span>
+    <span id="wallctl"><button id="mergeb" class="sec" type="button" hidden title="Combine selected posts into one">Merge and Bookmark</button><span class="seg"><button id="vtidy" class="sec on" title="Uniform tiles, images cropped to fit">Tidy View</button><button id="vfull" class="sec" title="Whole images, scaled to rows that fill the width">Full View</button></span>
     <span class="scl">Scale: <b id="wpct">100%</b></span><button id="wll" class="zb sec" title="Jump to a smaller size"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6l-6 6 6 6"/><path d="M19 6l-6 6 6 6"/></svg></button><button id="wminus" class="zb sec" title="Slightly smaller" aria-label="Slightly smaller"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14"/></svg></button><button id="wplus" class="zb sec" title="Slightly larger" aria-label="Slightly larger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M12 5v14"/></svg></button><button id="wrr" class="zb sec" title="Jump to a larger size"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6l6 6-6 6"/><path d="M5 6l6 6-6 6"/></svg></button><input id="wz" type="range" min="0" max="100" hidden></span>
     <button id="wallb" class="ibtn" hidden></button>
   </div>
   <div class="bar" style="margin:0"><div id="status" style="flex:1">Paste a post link to view it, or enter a subreddit and/or username and press Search.</div><span class="meta" title="Keyboard shortcuts">← → switch post · B bookmark · F favourite</span></div>
 <div id="scanbar" hidden></div></header>
 <div id="stbar" class="stbar" hidden role="alert"><span id="sttxt"></span><button id="stx" class="sec" type="button">Dismiss</button></div>
-<div id="bkbar" hidden><span id="bkmsg"></span><button id="bknow">Save now</button><button id="bklater" class="sec">Later</button></div>
+<div id="bkbar" hidden><span id="bkmsg"></span><button id="bknow">Save Now</button><button id="bklater" class="sec">Later</button></div>
 <div id="app">
-  <aside id="list"><div id="pview"><div class="pgrp"><div class="slab">This post</div><button id="save" class="sec pb"></button><button id="fav" class="sec pb"></button><button id="folder" class="sec pb fbtn" title="Put this post in one or more folders"></button><button id="lastf" class="sec pb" hidden></button></div><div class="pgrp"><div class="slab">Organise</div><button id="tags" class="sec pb fbtn" title="Tag this post, or tag the people who appear in its images"></button><button id="note" class="sec pb"></button></div><div class="pgrp"><div class="slab">Images &amp; comments</div><button id="thumb" class="sec pb"></button><button id="rdp" class="sec pb" title="Ask Reddit itself for this post's live images (only works if the post is still up)"></button><button id="cselb" class="sec pb" type="button" hidden title="Tick comments in the comments panel to remove them from your saved copy">Select comments to delete</button><button id="cselall" class="sec pb" type="button" hidden>Select all comments</button><button id="cseldel" class="sec pb" type="button" hidden disabled>Delete selected (0)</button><button id="rstinfo" class="sec pb" hidden title="Comments were deleted from this bookmarked post: ask Arctic Shift for them again and put them back">Restore Information</button><button id="rfc" class="sec pb" title="Re-fetch this post's comments from the archive and update your saved copy"></button><div id="thnote" class="pact"></div></div></div><div id="ltool" class="bar"><button id="selb" class="sec" title="Or just hold Shift (or Ctrl) and click posts">Select multiple</button><input id="lz" type="range" min="0" max="100" style="width:70px" title="Preview size (or hold Ctrl and scroll over the list)"><span id="rtools" class="bar" style="margin:0"><button id="bmall" class="sec" title="Bookmark every scanned post that has images into a folder">Bookmark all with images…</button><details id="subf" class="menu l" hidden><summary>Subreddits <b data-i="chv"></b></summary><div class="pop" id="subpop"></div></details><label class="meta"><input type="checkbox" id="onlyimg"> Only with images</label></span></div><div id="bulk" class="bar" hidden>
+  <aside id="list"><div id="pview"><div class="pgrp"><div class="slab">This Post</div><button id="save" class="sec pb"></button><button id="fav" class="sec pb"></button><button id="folder" class="sec pb fbtn" title="Put this post in one or more folders"></button><button id="lastf" class="sec pb" hidden></button></div><div class="pgrp"><div class="slab">Organise</div><button id="tags" class="sec pb fbtn" title="Tag this post, or tag the people who appear in its images"></button><button id="note" class="sec pb"></button></div><div class="pgrp"><div class="slab">Images &amp; Comments</div><button id="thumb" class="sec pb"></button><button id="rdp" class="sec pb" title="Get live images from Reddit"></button><button id="cselb" class="sec pb" type="button" hidden title="Remove comments from your saved copy">Select Comments to Delete</button><button id="cselall" class="sec pb" type="button" hidden>Select All Comments</button><button id="cseldel" class="sec pb" type="button" hidden disabled>Delete Selected (0)</button><button id="rstinfo" class="sec pb" hidden title="Restore deleted comments">Restore Information</button><button id="rfc" class="sec pb" title="Re-fetch comments"></button><div id="thnote" class="pact"></div></div></div><div id="ltool" class="bar"><button id="selb" class="sec" title="Or just hold Shift (or Ctrl) and click posts">Select Multiple</button><input id="lz" type="range" min="0" max="100" style="width:70px" title="Preview size (or hold Ctrl and scroll over the list)"><span id="rtools" class="bar" style="margin:0"><button id="bmall" class="sec" title="Bookmark every scanned post that has images into a folder">Bookmark All with Images…</button><details id="subf" class="menu l" hidden><summary>Subreddits <b data-i="chv"></b></summary><div class="pop" id="subpop"></div></details><label class="meta"><input type="checkbox" id="onlyimg"> Only with Images</label></span></div><div id="bulk" class="bar" hidden>
     <b id="bcount">0 selected</b>
-    <button id="ball" class="sec">All shown</button><button id="bnone" class="sec">Clear</button>
+    <button id="ball" class="sec">All Shown</button><button id="bnone" class="sec">Clear</button>
     <select id="bfolder"></select>
-    <button id="bbm" class="sec">Bookmark</button><button id="bfav" class="sec">Favourite</button><button id="btag" class="sec" hidden>Tag…</button><button id="bexp" class="sec" hidden>Export selected</button><button id="bunsave" class="sec" hidden>Remove from bookmarks</button>
+    <button id="bbm" class="sec">Bookmark</button><button id="bfav" class="sec">Favourite</button><button id="btag" class="sec" hidden>Tag…</button><button id="bexp" class="sec" hidden>Export Selected</button><button id="bunsave" class="sec" hidden>Remove from Bookmarks</button>
   </div>
   <div id="kwbox" class="kwbox" hidden>
-    <label class="sline"><input type="checkbox" id="kwlocal"> Filter the title keyword here, not on Arctic Shift</label>
-    <div class="meta">Scans the whole subreddit once; the title keyword then becomes an instant on / off switch. Applies to your next search.</div>
+    <label class="sline"><input type="checkbox" id="kwlocal"> Filter Title Keyword Locally</label>
+    <div class="meta">Scans the subreddit once, then toggles instantly. Applies to your next search.</div>
     <button id="kwtog" class="sec" type="button" hidden></button>
   </div>
-  <div id="sbox" class="bar" style="margin:0 0 6px"><input id="sf" placeholder="Search these posts…"><details class="menu l" id="sfmenu"><summary title="Choose what the search looks in">Search in <b data-i="chv"></b></summary><div class="pop sfpop" id="sfpop"></div></details></div>
-  <div id="sctl" hidden><button id="imgdir" hidden></button></div><div id="rows"></div><div id="sent" style="height:20px"></div><button id="lmore" class="sec lmore" hidden>Load more</button></aside>
+  <div id="sbox" class="bar" style="margin:0 0 6px"><input id="sf" placeholder="Search these posts…"><details class="menu l" id="sfmenu"><summary title="Choose what the search looks in">Search In <b data-i="chv"></b></summary><div class="pop sfpop" id="sfpop"></div></details></div>
+  <div id="sctl" hidden><button id="imgdir" hidden></button></div><div id="rows"></div><div id="sent" style="height:20px"></div><button id="lmore" class="sec lmore" hidden>Load More</button></aside>
   <div id="h1" class="hd" title="Drag to resize · double-click to reset"><button id="h1t" class="hdt" title="Show / hide the list"></button></div><section id="gal"><p class="muted">Images will appear here.</p></section>
   <div id="h2" class="hd" title="Drag to resize · double-click to reset"><button id="h2t" class="hdt" title="Show / hide the comments"></button></div><section id="com"><div id="chead"></div><div id="cbody"><p class="muted">Comments will appear here.</p></div></section>
   <section id="wall"><div class="ztool"><span id="ztl"><select id="wsort" title="Sort order"></select>
     <details class="menu l" id="wfilter"><summary title="Filter what the gallery shows"><svg class="tbi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" ><path d="M1.5 2.5h13L9.6 8.6v5l-3.2-1.8V8.6z"/></svg>Filters<b data-i="chv"></b></summary><div class="pop">
-      <label><input type="checkbox" id="hnoimg" checked> Hide posts without images</label>
-      <label title="Reddit shows a small “if you are looking for an image, it was probably deleted” picture for removed images"><input type="checkbox" id="hdel" checked> <span>Hide posts whose image was deleted <span class="meta" id="delcount"></span></span></label>
-      <label><input type="checkbox" id="showt"> Show post titles</label>
+      <label><input type="checkbox" id="hnoimg" checked> Hide Posts Without Images</label>
+      <label title="Reddit shows a small “if you are looking for an image, it was probably deleted” picture for removed images"><input type="checkbox" id="hdel" checked> <span>Hide Posts with Deleted Images <span class="meta" id="delcount"></span></span></label>
+      <label><input type="checkbox" id="showt"> Show Post Titles</label>
       <div id="svfilters"><div class="slab">Show</div>
-      <select id="kfilter"><option value="__all">Everything bookmarked</option><option value="bm">Bookmarked only</option><option value="fav">Favourites only</option></select><select id="ffilter"></select>
-      <div class="bar" id="ftools" hidden><button id="fren" class="sec">Rename folder</button><button id="fdel" class="sec">Delete folder</button></div>
+      <select id="kfilter"><option value="__all">Everything Bookmarked</option><option value="bm">Bookmarked Only</option><option value="fav">Favourites Only</option></select><select id="ffilter"></select>
+      <div class="bar" id="ftools" hidden><button id="fren" class="sec">Rename Folder</button><button id="fdel" class="sec">Delete Folder</button></div>
 <div id="sinfo" class="meta"></div>
-        <div class="slab" style="margin-top:8px">Only show</div>
-        <select id="fspecial"><option value="">Everything</option><option value="untagged">Posts with no tags</option><option value="nofolder">Posts in no folder</option><option value="note">Posts with a note</option><option value="captions">Posts with image captions</option></select>
+        <div class="slab" style="margin-top:8px">Only Show</div>
+        <select id="fspecial"><option value="">Everything</option><option value="untagged">Posts with No Tags</option><option value="nofolder">Posts in No Folder</option><option value="note">Posts with a Note</option><option value="captions">Posts with Image Captions</option></select>
         <div class="slab" style="margin-top:8px">Date</div>
-        <select id="dtype"><option value="posted">Date posted</option><option value="saved">Date bookmarked</option></select>
+        <select id="dtype"><option value="posted">Date Posted</option><option value="saved">Date Bookmarked</option></select>
         <div class="bar" style="margin:0"><input type="date" id="dfrom"><span>–</span><input type="date" id="dto"></div>
-        <a href="#" id="fclr" class="meta">Clear these filters</a></div>
+        <a href="#" id="fclr" class="meta">Clear These Filters</a></div>
       <a href="#" id="badretry" class="meta" hidden></a>
-    </div></details><button id="infb" class="gbtn on" title="On: more posts load as you scroll. Off: a Load more button appears at the bottom.">∞ Infinite scroll: on</button><button id="ownb" class="gbtn" type="button" hidden title="Hide the posts this user wrote themselves (they only show up here if they commented on their own post)">Hide own posts: off</button><button id="ssb" class="gbtn" title="Play these posts as a hands-free slideshow"></button><button id="expb" class="gbtn" title="Explode: every image of every post as its own tile. Unexplode: one tile per post"><svg class="tbi xpi" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="xl"><span class="ex1">Explode View</span><span class="ex2">Unexplode View</span></span></button><span id="scanst" class="scanst" hidden><i class="spin"></i><span id="scantxt"></span><button id="scanstop" class="gbtn" type="button">Stop</button></span><button id="tbbm" class="gbtn" hidden></button><button id="tbclr" class="gbtn" hidden>Clear selection</button><b id="wcount"></b></span>
+    </div></details><button id="infb" class="gbtn on" title="Load more posts as you scroll">∞ Infinite Scroll: On</button><button id="ownb" class="gbtn" type="button" hidden title="Hide posts this user wrote">Hide Own Posts: Off</button><button id="ssb" class="gbtn" title="Play these posts as a hands-free slideshow"></button><button id="expb" class="gbtn" title="One tile per image, or one per post"><svg class="tbi xpi" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="xl"><span class="ex1">Explode</span><span class="ex2">Unexplode</span></span></button><span id="scanst" class="scanst" hidden><i class="spin"></i><span id="scantxt"></span><button id="scanstop" class="gbtn" type="button">Stop</button></span><button id="tbbm" class="gbtn" hidden></button><button id="tbclr" class="gbtn" hidden>Clear Selection</button><b id="wcount"></b></span>
     <span class="spacer"></span>
-</div><div id="cols"></div><div id="wsent" style="height:1px"></div><button id="wmore" class="sec lmore" hidden>Load more</button></section>
+</div><div id="cols"></div><div id="wsent" style="height:1px"></div><button id="wmore" class="sec lmore" hidden>Load More</button></section>
 </div>
-<dialog id="bmdlg"><b>Bookmark all posts with images</b>
+<dialog id="bmdlg"><b>Bookmark All Posts with Images</b>
   <p id="bdinfo" class="meta"></p>
   <select id="bdf" style="width:100%"></select>
   <input id="bdn" style="width:100%;margin-top:6px" placeholder="New folder name" hidden>
-  <label class="meta" style="display:block;margin-top:8px"><input type="checkbox" id="bdscan"> Keep scanning to the end of the range first (can take a while; Stop works)</label>
-  <div class="bar"><button id="bdgo">Bookmark them</button><button id="bdcancel" class="sec">Cancel</button></div></dialog>
-<dialog id="thdlg"><b>Media links</b>
+  <label class="meta" style="display:block;margin-top:8px"><input type="checkbox" id="bdscan"> Scan the Whole Range First</label>
+  <div class="bar"><button id="bdgo">Bookmark Them</button><button id="bdcancel" class="sec">Cancel</button></div></dialog>
+<dialog id="thdlg"><b>Media Links</b>
   <p id="thinfo" class="meta"></p>
-  <p class="meta">Image 1 is the thumbnail. A link or uploaded file replaces the post's own image in that position; leave a row empty to keep the original. A turbo.cr link never replaces an image: it is added to the post as an extra video. Paste links, press the upload arrow, or drag image files onto a row. Drag the ≡ handle to reorder. Direct image links work best (an imgur.com/xxxxx page link is converted for you).</p>
+  <p class="meta">Image 1 is the thumbnail. Empty rows keep the original. turbo.cr links are added as videos. Drag ≡ to reorder.</p>
   <div id="throws"></div>
-  <div class="bar" style="margin:0"><button id="thadd" class="sec" type="button">+ Add link</button><button id="thfile" class="sec" type="button" title="Pick image files from your computer (you can also drag files onto this window)"></button><button id="thorder" class="sec" type="button" title="Uses the original image sizes stored in the archive to put your images back in their original order">Match order</button></div><input id="thfiles" type="file" accept="image/*" multiple hidden><div id="thmsg" class="meta"></div>
-  <label class="meta" style="display:block;margin-top:8px"><input type="checkbox" id="thdl" checked> Also save copies into my images folder</label>
-  <div class="bar"><button id="thgo">Save</button><button id="thclear" class="sec">Remove all links</button><button id="thcancel" class="sec">Cancel</button></div></dialog>
+  <div class="bar" style="margin:0"><button id="thadd" class="sec" type="button">+ Add Link</button><button id="thfile" class="sec" type="button" title="Choose or drag in image files"></button><button id="thorder" class="sec" type="button" title="Restore the original image order">Match Order</button></div><input id="thfiles" type="file" accept="image/*" multiple hidden><div id="thmsg" class="meta"></div>
+  <label class="meta" style="display:block;margin-top:8px"><input type="checkbox" id="thdl" checked> Also Save to Images Folder</label>
+  <div class="bar"><button id="thgo">Save</button><button id="thclear" class="sec">Remove All Links</button><button id="thcancel" class="sec">Cancel</button></div></dialog>
 <dialog id="tgdlg" tabindex="-1" autofocus>
   <b id="tgtitle">Tags</b>
   <div id="tgnamebox" class="bar" hidden><input id="tgname" placeholder="Name for the merged post" autocomplete="off" style="flex:1"></div>
-  <p class="meta" style="margin:4px 0 0">Enter adds what you typed · Enter again leaves the box · Enter again saves.</p>
+  <p class="meta" style="margin:4px 0 0">Enter: add · again: leave box · again: save</p>
   <div class="acw"><div class="tin" id="tgti"><input class="tinp" placeholder="Add a tag…" autocomplete="off"></div><div class="acs" id="tgac" hidden></div></div>
   <div class="bar nw" style="margin:14px 0 6px"><b id="pglbl">People</b><span class="meta" id="pgin">in</span><select id="pgimg"></select></div>
   <div class="acw" style="margin:0"><div class="tin" id="pgti"><input class="tinp" placeholder="Add a name…" autocomplete="off"></div><div class="acs" id="pgac" hidden></div></div>
-  <div class="bar nw" style="margin:14px 0 6px"><b>Date originally published</b><span class="meta" id="dtin">for</span><select id="dtimg"></select></div>
+  <div class="bar nw" style="margin:14px 0 6px"><b>Date Originally Published</b><span class="meta" id="dtin">for</span><select id="dtimg"></select></div>
   <div id="dtf"></div><div class="meta" id="dthint" style="margin-top:4px"></div>
-  <div class="bar"><button id="tgsave">Save</button><button id="tgcancel" class="sec">Cancel</button><button id="tgsug" class="sec" type="button" title="Look for tags and people you already have in this post's title, comments and subreddit">Suggest Tags</button></div></dialog>
+  <div class="bar"><button id="tgsave">Save</button><button id="tgcancel" class="sec">Cancel</button><button id="tgsug" class="sec" type="button" title="Suggest from title, comments and subreddit">Suggest Tags</button></div></dialog>
 <dialog id="ntdlg"><b>Note</b>
   <p id="ntinfo" class="meta"></p>
   <textarea id="ntx" rows="6" style="width:100%" placeholder="Your private note about this post…"></textarea>
-  <div class="bar"><button id="ntsave">Save</button><button id="ntclear" class="sec">Delete note</button><button id="ntcancel" class="sec">Cancel</button></div></dialog>
+  <div class="bar"><button id="ntsave">Save</button><button id="ntclear" class="sec">Delete Note</button><button id="ntcancel" class="sec">Cancel</button></div></dialog>
 <dialog id="cfdlg"><div id="cfmsg"></div><div class="bar"><button id="cfno" class="sec">Cancel</button><button id="cfyes">OK</button></div></dialog>
 <dialog id="setdlg"><b>Settings</b>
   <details class="sset"><summary>Graphics</summary>
-    <label class="sline"><input type="checkbox" id="s_eq"> Always match heights in post view</label>
-    <label class="sline"><input type="checkbox" id="s_hm"> Automatically hide missing images in bookmarked posts</label>
-    <label class="sline">Seconds per image <input type="range" id="s_ss" min="1" max="30" step="0.5"><span id="s_ssv" class="meta"></span></label>
-    <label class="sline"><input type="checkbox" id="s_ssall"> Show every image of a post (off: first image only)</label>
-    <label class="sline"><input type="checkbox" id="s_ssnext"> Move on to the next post by itself</label>
-    <label class="sline"><input type="checkbox" id="s_ssloop"> Start again at the end</label>
-    <label class="sline"><input type="checkbox" id="s_ssshuf"> Shuffle the order of posts</label>
-    <label class="sline"><input type="checkbox" id="s_ssfs"> Go fullscreen when it starts</label>
-    <label class="sline"><input type="checkbox" id="s_ssinfo"> Show title, tags and captions</label>
-    <label class="sline">Tile spacing <select id="s_den"><option value="normal">Comfortable</option><option value="compact">Compact</option></select></label>
+    <label class="sline"><input type="checkbox" id="s_eq"> Match Image Heights</label>
+    <label class="sline"><input type="checkbox" id="s_hm"> Hide Missing Images</label>
+    <label class="sline">Seconds per Image <input type="range" id="s_ss" min="1" max="30" step="0.5"><span id="s_ssv" class="meta"></span></label>
+    <label class="sline"><input type="checkbox" id="s_ssall"> Show Every Image</label>
+    <label class="sline"><input type="checkbox" id="s_ssnext"> Auto-Advance Posts</label>
+    <label class="sline"><input type="checkbox" id="s_ssloop"> Loop at the End</label>
+    <label class="sline"><input type="checkbox" id="s_ssshuf"> Shuffle Posts</label>
+    <label class="sline"><input type="checkbox" id="s_ssfs"> Start in Fullscreen</label>
+    <label class="sline"><input type="checkbox" id="s_ssinfo"> Show Title, Tags & Captions</label>
+    <label class="sline">Tile Spacing <select id="s_den"><option value="normal">Comfortable</option><option value="compact">Compact</option></select></label>
   </details>
   <details class="sset"><summary>Tags</summary>
-    <div class="bar"><button id="s_tm" class="sec" style="width:100%">Manage tags &amp; people…</button></div>
+    <div class="bar"><button id="s_tm" class="sec" style="width:100%">Manage Tags &amp; People…</button></div>
     <div class="tgrow">
-      <details class="menu l"><summary>Word suggestions</summary><div class="pop">
-        <div class="meta">Words that should suggest one of your tags when a post is tagged for the first time (for example “Caps” → Cap).</div>
+      <details class="menu l"><summary>Word Suggestions</summary><div class="pop">
+        <div class="meta">Words that suggest a tag, e.g. “Caps” → Cap.</div>
         <div class="sline"><input id="a_w" placeholder="Word" style="flex:1;min-width:80px"> → <div class="acw" style="flex:1;min-width:110px"><div class="tin" id="ati"><input class="tinp" placeholder="Existing tag" autocomplete="off"></div><div class="acs" id="aac" hidden></div></div><button id="aadd" class="sec" type="button">Add</button></div>
         <div id="alist" class="tgl"></div>
       </div></details>
-      <details class="menu l"><summary>Age tags</summary><div class="pop">
-        <div class="slab">Tag people by age</div>
+      <details class="menu l"><summary>Age Tags</summary><div class="pop">
+        <div class="slab">Tag People by Age</div>
         <div class="sline">Aged <input id="ag_from" size="3" inputmode="numeric" placeholder="from" style="width:56px"> to <input id="ag_to" size="3" inputmode="numeric" placeholder="to" style="width:56px"> years</div>
         <div class="sline"><input id="ag_name" placeholder="Tag name" style="flex:1;min-width:110px"><button id="ag_go" class="sec">Apply</button></div>
-        <div class="slab">Unknown dates</div>
+        <div class="slab">Unknown Dates</div>
         <div class="sline"><input id="ag_unk" style="flex:1;min-width:110px" placeholder="Age Unknown"></div>
-        <div class="meta">Leave a box blank for no limit (50 to blank = over 50). Uses each person's birthday and the date the image was published, so add birthdays in Manage tags &amp; people.</div>
+        <div class="meta">Blank = no limit. Add birthdays in Manage Tags &amp; People.</div>
         <div id="agrules"></div>
       </div></details>
     </div>
-    <label class="sline"><input type="checkbox" id="s_vid"> Automatically tag videos and gifs</label>
-    <label class="sline"><input type="checkbox" id="s_lc" checked> Automatically tag long comments</label>
-    <label class="sline">Longer than <input id="s_lcn" type="number" min="1" style="width:96px"> characters</label>
-    <div class="meta">When a post is tagged for the first time, tags and people you already have are suggested (marked ?) if they appear in its title, comments or subreddit.</div>
+    <label class="sline"><input type="checkbox" id="s_vid"> Auto-Tag Videos and GIFs</label>
+    <label class="sline"><input type="checkbox" id="s_lc" checked> Auto-Tag Long Comments</label>
+    <label class="sline">Longer Than <input id="s_lcn" type="number" min="1" style="width:96px"> characters</label>
+    <div class="meta">Suggests existing tags and people (marked ?) on first tagging.</div>
   </details>
-  <details class="sset"><summary>File management</summary>
+  <details class="sset"><summary>File Management</summary>
     <div class="fmw">
-      <select id="s_bk"><option value="remind">Remind me weekly if I have unsaved changes</option><option value="auto">Save a backup into my saves folder automatically</option><option value="off">Off</option></select>
-      <button id="dlimgs" class="sec" title="Saves every image of every bookmarked post that is not in your images folder yet. Images already there (and repeats of the same picture) are skipped."></button>
+      <select id="s_bk"><option value="remind">Weekly Save Reminder</option><option value="auto">Automatic Backup</option><option value="off">Off</option></select>
+      <button id="dlimgs" class="sec" title="Download bookmarked images you don’t have yet"></button>
       <div id="dlinfo" class="meta"></div>
-      <div class="fmrow"><button id="s_dp" class="sec">Find duplicate posts…</button><button id="s_kb" class="sec">Keyboard shortcuts…</button></div>
-      <div class="fmrow"><button id="s_pg" class="sec">Purge deleted comments…</button></div>
+      <div class="fmrow"><button id="s_dp" class="sec">Find Duplicate Posts…</button><button id="s_kb" class="sec">Keyboard Shortcuts…</button></div>
+      <div class="fmrow"><button id="s_pg" class="sec">Purge Deleted Comments…</button></div>
     </div>
   </details>
-  <div class="meta" id="ver">Version 33.0 · 31 Dec 2026</div>
+  <div class="meta" id="ver">Version 34.0 · 31 Dec 2026</div>
   <div class="bar"><button id="s_done">Done</button></div></dialog>
-<dialog id="tmdlg"><b>Tags &amp; people</b>
+<dialog id="tmdlg"><b>Tags &amp; People</b>
   <div class="bar" style="margin:8px 0"><input id="tmq" placeholder="Find…" style="width:100%"></div>
-  <div id="tmupd" class="tmupd" hidden><span id="tmupdt" class="meta"></span><button id="tmupdgo" type="button" title="Add the newly linked tags to every post these people are tagged in, and remove the unlinked ones">Update post tags?</button></div>
+  <div id="tmupd" class="tmupd" hidden><span id="tmupdt" class="meta"></span><button id="tmupdgo" type="button" title="Apply the tag changes to these people’s posts">Update Post Tags?</button></div>
   <div id="tmlist"></div>
   <div class="bar"><button id="tmdone">Done</button><button id="tmcancel" class="sec" title="Undo everything changed in this window">Cancel</button></div></dialog>
-<dialog id="dpdlg"><b>Possible duplicate posts</b>
+<dialog id="dpdlg"><b>Possible Duplicate Posts</b>
   <p id="dpinfo" class="meta"></p><div id="dplist"></div>
   <div class="bar"><button id="dpdone">Done</button></div></dialog>
-<dialog id="kbdlg"><b>Keyboard shortcuts</b>
+<dialog id="kbdlg"><b>Keyboard Shortcuts</b>
   <table class="kbt"><tr><td>/</td><td>Focus the search bar</td></tr><tr><td>← →</td><td>Previous / next post</td></tr><tr><td>B · F</td><td>Bookmark · favourite</td></tr><tr><td>Alt · G</td><td>Show / hide the 4 px layout grid</td></tr><tr><td>C</td><td>Show / hide the comments panel (the tile under the pointer stays put)</td></tr><tr><td>T · N</td><td>Tags &amp; people · note for the open post</td></tr><tr><td>G</td><td>Switch gallery / single post</td></tr><tr><td>Ctrl-click · right-click</td><td>Post view: tick images · tag the ticked images</td></tr><tr><td>S</td><td>Start the slideshow</td></tr><tr><td>Enter (empty search)</td><td>Run the search</td></tr><tr><td>- · + · F:</td><td>Search prefixes: exclude · also include · folder</td></tr><tr><td>Esc</td><td>Clear the search text · close a window</td></tr>
   <tr><td colspan="2" class="slab" style="padding-top:8px">Slideshow</td></tr><tr><td>Space</td><td>Pause / play</td></tr><tr><td>← →</td><td>Previous / next image</td></tr><tr><td>↑ ↓</td><td>Previous / next post</td></tr><tr><td>+ −</td><td>Faster / slower</td></tr><tr><td>L · P</td><td>Loop this post · loop this person</td></tr><tr><td>I · F · Esc</td><td>Info · fullscreen · exit</td></tr></table>
   <div class="bar"><button id="kbdone">Done</button></div></dialog>
 <div id="ssh" hidden><img id="ssimg" alt="">
   <div id="sstop"><div id="sstitle"></div><div id="sstags"></div></div><div id="sscap"></div>
   <div id="ssbar"><button data-ss="pp" title="Previous post (↑)"></button><button data-ss="pi" title="Previous image (←)"></button><button data-ss="play" id="ssplay" title="Pause / play (Space)"></button><button data-ss="ni" title="Next image (→)"></button><button data-ss="np" title="Next post (↓)"></button>
-    <span id="ssctr"></span><label class="ssl" title="Seconds per image (+ / −)"><input type="range" id="ssspd" min="1" max="30" step="0.5"><span id="ssspdv"></span></label><button data-ss="fs" title="Fullscreen (F)"></button><button data-ss="x" title="Exit (Esc)"></button></div>
+    <span id="ssctr"></span><label class="ssl" title="Seconds per Image (+ / −)"><input type="range" id="ssspd" min="1" max="30" step="0.5"><span id="ssspdv"></span></label><button data-ss="fs" title="Fullscreen (F)"></button><button data-ss="x" title="Exit (Esc)"></button></div>
   <div id="ssloops"><button type="button" data-ss="lpost" id="sslpost"></button><button type="button" data-ss="lperson" id="sslperson"></button></div><span id="sstime"></span><div id="ssprog"></div></div>
 <div id="toast" popover="manual"><span id="toastmsg"></span><button id="toastundo">Undo</button></div>
 <div id="lb"><img alt=""><div id="lbcap"></div><button class="lbn l" id="lbprev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></svg></button><button class="lbn r" id="lbnext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg></button><button class="lbap" id="lbplay" type="button" hidden></button><div id="lbstrip"></div></div>
@@ -181,6 +181,6 @@
 <script src="media.js?v=33.0-9.0"></script>
 <script src="format.js?v=33.0-9.0"></script>
 <script src="format-write.js?v=33.0-9.0"></script>
-<script src="desktop.js?v=33.0-9.0"></script>
+<script src="desktop.js?v=34.0-9.0"></script>
 </body>
 </html>

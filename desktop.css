@@ -724,3 +724,15 @@ header .tin{border-radius:16px}
 .ch.probe .au{max-width:none}
 @media(max-width:1380px){body.sv #wallctl{gap:4px}body.sv #wallctl .seg button{padding:0 10px}body.sv #wallctl .scl{font-size:0;display:inline-flex;align-items:center;align-self:center}body.sv #wallctl .scl>*{font-size:12px}}
 @media(hover:none){.ch.tight .au{display:inline-block;max-width:var(--au,none);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.ch.tight .cdt{display:none}.ch.tight .cpin:not(.on){position:static;width:auto;height:auto;padding:0 4px;overflow:visible}}
+
+/* 34.0: lift the label in rounded buttons by 1px (same button size) */
+button,select{padding-top:3px;padding-bottom:5px}
+.menu summary,.gbtn{padding-top:4px;padding-bottom:6px}
+/* 34.0: icon sits closer to its label on the orange-outlined view switch */
+header #savedb,header #retb,header #rsb{gap:4px}
+/* 34.0: shorter toolbar buttons now that "View" is gone (the search field above follows) */
+#ztl #wfilter>summary,#ztl #ssb,#ztl #expb{width:124px}
+/* comments bar uses the freed room */
+.csw{max-width:none}
+.sddb.sec{padding-top:3px;padding-bottom:5px}
+.bkline .bkn{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:2px}

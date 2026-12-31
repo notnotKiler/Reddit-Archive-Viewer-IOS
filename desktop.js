@@ -149,7 +149,8 @@ function updDirty() {
   const b = $('#exbtn'), m = $('#iesum');
   if (!savedSnap && saved.size) snapNow();   // first run with this feature: what is bookmarked now counts as saved
   const now = bmIdsNow(), prev = savedSnap ? savedSnap.size : 0, added = savedSnap ? now.filter(id => !savedSnap.has(id)).length : 0;
-  if (b) { b.innerHTML = 'Save' + (dirty ? ' •' : '') + ` (${prev}${added ? `<span class="newn">+${added}</span>` : ''})`; b.title = (dirty ? 'You have changes that are not in a saved file yet. ' : '') + `${prev} bookmarked post${prev === 1 ? '' : 's'} in your last save, ${added} new since. Writes a dated .json file into your saves folder`; }
+  const net = now.length - prev;
+  if (b) { b.innerHTML = `Save (<span class="newn">${net < 0 ? '-' + -net : '+' + net}</span>)`; b.title = (dirty ? 'Unsaved changes. ' : '') + `${prev} post${prev === 1 ? '' : 's'} in your last save, ${added} new since.`; }
   if (m) m.innerHTML = SAVE_ICO + (dirty ? '<span class="dd"></span>' : '');
 }
 const markDirty = () => { dirty = true; try { localStorage.setItem('avDirty', '1'); } catch (e) { dbg(e); } updDirty(); if (SET.backup === 'auto') { clearTimeout(abT); abT = setTimeout(autoBackup, 90000); } };
@@ -198,7 +199,7 @@ const rk = id => { let h = (2166136261 ^ shufSeed) >>> 0; for (let i = 0; i < id
 const usage = () => { const t = new Map(), p = new Map(); saved.forEach(r => { [...new Set([...(r.tags || []), ...Object.values(r.itags || {}).flat()])].forEach(x => t.set(x, (t.get(x) || 0) + 1)); Object.values(r.people || {}).flat().forEach(x => p.set(x, (p.get(x) || 0) + 1)); }); return { t, p }; };
 const subsList = () => [...new Set([...saved.values()].map(r => r.post.subreddit).filter(Boolean))].sort(ci);
 const usersList = () => [...new Set([...saved.values()].map(r => r.post.author).filter(a => a && a !== '[deleted]'))].sort(ci);
-const SF_OPTS = [['title', 'Post title'], ['body', 'Post text'], ['comments', 'Comment text'], ['author', 'Post author (username)'], ['cauthor', 'Comment authors (usernames)'], ['tags', 'Tags, people & notes (bookmarked posts)']];
+const SF_OPTS = [['title', 'Post Title'], ['body', 'Post Text'], ['comments', 'Comment Text'], ['author', 'Post Author'], ['cauthor', 'Comment Authors'], ['tags', 'Tags, People & Notes']];
 let sfSel = new Set(SF_OPTS.map(o => o[0])); try { const a = JSON.parse(localStorage.getItem('sfields') || 'null'); if (Array.isArray(a) && a.length) sfSel = new Set(a.filter(x => SF_OPTS.some(o => o[0] === x))); } catch (e) { dbg(e); }
 const mainFields = () => { const f = [...sfields()].filter(k => k !== 'comments' && k !== 'cauthor'); return new Set(f.length ? f : ['title', 'body', 'author', 'tags']); };   // the saved-post bar never searches comments: that is the comment bar's job
 const sfields = () => sfSel.size ? sfSel : new Set(SF_OPTS.map(o => o[0]));
@@ -279,7 +280,7 @@ async function scan(pages) {
       if (d.length < 100) me.done = true;
       if (me === st) renderList();
     }
-  } catch (e) { me.err = true; rstatus('Error: ' + e.message + (me.cmUser && !me.sub ? ' Arctic Shift may want a subreddit for comment searches: try filling the subreddit box.' : '') + ' Press Scan more to retry.'); }
+  } catch (e) { me.err = true; rstatus('Search failed: ' + e.message + (me.cmUser && !me.sub ? '. Try adding a subreddit.' : '') + ' Press Scan More to retry.'); }
   me.scanning = false; me.loading = false;
   if (me === st) { $('#stop').hidden = true; updScan(); if (!me.err) summary(); updMore(); if (!me.err && me.pool.size && curKey && !searchCache.has(curKey)) { searchCache.set(curKey, { st: me, ui: null }); trimSearch(); } }
 }
@@ -288,8 +289,8 @@ async function startTop(opts) {
   const cmUser = !!(opts && opts.cmUser === true);   // true: posts this user has COMMENTED on
   const KEYS = ['sub', 'usr', 'kw', 'ckw', 'from', 'to'], F = KEYS.map(k => $('#' + k).value);   // exactly what the boxes say right now
   const sub = F[0].trim().replace(/^\/?r\//i, ''), fresh = !!(opts && opts.fresh);   // fresh: Shift-click on Search skips the cache
-  if (cmUser && !F[1].trim()) return rstatus('Enter a username to search the comments they made (the subreddit is optional).');
-  if (!sub && !F[1].trim()) return rstatus('Enter a subreddit or a username first.');
+  if (cmUser && !F[1].trim()) return rstatus('Enter a username to search their comments.');
+  if (!sub && !F[1].trim()) return rstatus('Enter a subreddit or username.');
   clearFields(['link']); updTop();   // a field search is not a link search
   snapSearch();   // before anything redraws the gallery: scroll position and filters of the search we are leaving
   if (sub) rememberSearch(sub);
@@ -517,8 +518,8 @@ async function purgeDeleted() {
     if (r.post && r.post.merged) { const parts = r.post.merged.parts.map(q => cleanAll(q.comments)); if (parts.some(o => o.changed)) { plan.push({ r, parts, del: parts.reduce((a, o) => a + o.st.del, 0) }); parts.forEach(o => add(o.st)); } }
     else { const d = rows.get(r.id); if (!d) continue; const o = cleanAll(d); if (o.changed) { plan.push({ r, nodes: o.nodes, del: o.st.del }); add(o.st); } }
   }
-  if (!plan.length) return status('No deleted or removed comments found in your bookmarked posts.');
-  if (!await askDlg(`Found ${T.del} deleted/removed comment${T.del === 1 ? '' : 's'} and ${T.link} comment${T.link === 1 ? '' : 's'} containing links in ${plan.length} bookmarked post${plan.length === 1 ? '' : 's'}.\n${T.hold} of them stay as hidden placeholders because replies sit under them. Moderator comments are kept.\n\nRemove them from your bookmarked copies? This cannot be undone.`)) return status('Purge cancelled.');
+  if (!plan.length) return status('No deleted or removed comments found.');
+  if (!await askDlg(`Remove ${T.del} deleted/removed and ${T.link} link comment${T.del + T.link === 1 ? '' : 's'} from ${plan.length} saved post${plan.length === 1 ? '' : 's'}? This can’t be undone.\n${T.hold} with replies stay as hidden placeholders. Moderator comments are kept.`)) return status('Purge cancelled.');
   const merged = [];
   await tx(['comments'], 'readwrite', c => plan.forEach(x => {
     if (x.parts) { x.parts.forEach((o, j) => { x.r.post.merged.parts[j].comments = o.nodes; }); merged.push(x.r); c.put({ id: x.r.id, data: mBuildComments(x.r.post) }); }
@@ -528,7 +529,7 @@ async function purgeDeleted() {
   for (const x of plan) if (x.del) await setFlags([x.r.id], { cdelN: (x.r.cdelN || 0) + x.del }, null, true);
   idx = null; markDirty();
   if (cur.id && plan.some(x => x.r.id === cur.id)) { const r = await tx(['comments'], 'readonly', s => s.get(cur.id)); if (r) { cur.comments = r.data; renderComments(r.data); } }
-  status(`Purged ${T.del + T.link} comment${T.del + T.link === 1 ? '' : 's'} (${T.del} deleted/removed, ${T.link} with links) from ${plan.length} post${plan.length === 1 ? '' : 's'}.`);
+  status(`Purged ${T.del + T.link} comment${T.del + T.link === 1 ? '' : 's'} from ${plan.length} post${plan.length === 1 ? '' : 's'}.`);
 }
 $('#s_pg').onclick = purgeDeleted;
 const keepScroll = fn => { const y = $('#com').scrollTop; fn(); $('#com').scrollTop = y; };
@@ -570,7 +571,7 @@ let saved = new Map();
 async function loadSaved() {
   nameCnt = null;
   try { saved = new Map((await tx(['posts'], 'readonly', s => s.getAll())).map(r => [r.id, normRec(r)])); }
-  catch (e) { status('Saving is unavailable in this browser: ' + e.message); }
+  catch (e) { status('Can’t save in this browser: ' + e.message); }
   updateSaveUi(); lcAll();
 }
 const isVid = p => { if (!p) return false; const u = String(p.url_overridden_by_dest || p.url || '');
@@ -597,9 +598,9 @@ function updateSaveUi() {
     $('#save').innerHTML = bmSvg(on) + (on ? ' Bookmarked' : ' Bookmark'); $('#save').classList.toggle('on', on); $('#save').disabled = !cur.post;
     $('#fav').innerHTML = svgStar(fv) + ' Favourite'; $('#fav').classList.toggle('on', fv); $('#fav').disabled = !cur.post;
     const nf = fl(rec).length; $('#folder').disabled = !cur.post; $('#folder').classList.toggle('on', nf > 0);
-    $('#folder').innerHTML = svgFolder(nf > 0) + (nf ? ` Folders (${nf})` : ' Add to folder');
+    $('#folder').innerHTML = svgFolder(nf > 0) + (nf ? ` Folders (${nf})` : ' Add to Folder');
     const lf = $('#lastf'), inLf = !!lastFolder && fl(rec).includes(lastFolder); lf.hidden = !lastFolder; lf.disabled = !cur.post; lf.classList.toggle('on', inLf); lf.innerHTML = svgFolder(inLf) + (inLf ? ` In “${esc(lastFolder)}”` : ` Add to “${esc(lastFolder)}”`); lf.title = inLf ? 'Click to take this post out of “' + lastFolder + '”' : 'Add this post to “' + lastFolder + '”, the last folder you added to';
-    $('#thumb').disabled = !cur.post; $('#thumb').classList.toggle('on', hasLinks(rec)); $('#thumb').title = 'Add your own images: paste links, upload files, or drag and drop (image 1 is the thumbnail). Saving also bookmarks the post.';
+    $('#thumb').disabled = !cur.post; $('#thumb').classList.toggle('on', hasLinks(rec)); $('#thumb').title = 'Add your own images (image 1 is the thumbnail). Saving also bookmarks the post.';
     $('#tags').disabled = !cur.post; $('#tags').classList.toggle('on', hasTP(rec));
     $('#note').disabled = !cur.post; $('#note').classList.toggle('on', hasNote(rec)); $('#note').title = hasNote(rec) ? 'Note: ' + rec.note : 'Add a private note to this post';
     renderPtags(); updPm();
@@ -631,7 +632,7 @@ async function setFlags(ids, patch, posts, quiet) {
       put.forEach(r => { if (co && cur.id === r.id) r.cdelN = co.st.del; p.put(r); if (co && cur.id === r.id) c.put({ id: r.id, data: co.nodes }); });
       del.forEach(r => { p.delete(r.id); c.delete(r.id); });
     });
-  } catch (e) { return status('Could not save: ' + e.message); }
+  } catch (e) { return status('Couldn’t save: ' + e.message); }
   put.forEach(r => saved.set(r.id, r)); del.forEach(r => saved.delete(r.id)); markDirty();
   if (del.length) { del.forEach(r => { badImg.delete(r.id); delSlots.delete(r.id); }); saveBad(); saveDel(); }   // nothing is kept for a post you removed
   if (co && co.changed) { cur.comments = co.nodes; keepScroll(() => renderComments(co.nodes)); }
@@ -648,7 +649,7 @@ async function ensureIdx() {
 }
 async function renderSaved() {
   const my = ++rtok, q = '', cq = $('#cqin').value.trim().toLowerCase(), F1 = mainFields(), fo = $('#ffilter').value || '__all';
-  if (cq) { try { await ensureIdx(); } catch (e) { return status('Search error: ' + e.message); } if (my !== rtok) return; }
+  if (cq) { try { await ensureIdx(); } catch (e) { return status('Search failed: ' + e.message); } if (my !== rtok) return; }
   const all = [...saved.values()];
   const kf = $('#kfilter').value;
   let r = all.filter(x => (fo === '__all' || (fo === '__none' ? !fl(x).length : fl(x).includes(fo))) && (kf === '__all' || (kf === 'bm' ? isBm(x) : !!x.fav)));
@@ -680,13 +681,13 @@ function updFolderTools() { $('#ftools').hidden = ['', '__all', '__none'].includ
 function updateBulk() {
   updFolderTools();
   $('#bulk').hidden = !selMode;
-  $('#selb').textContent = selMode ? 'Done selecting' : 'Select multiple';
+  $('#selb').textContent = selMode ? 'Done Selecting' : 'Select Multiple';
   $('#bcount').textContent = `${picks.size} selected`;
   { const mb = $('#mergeb'); if (mb) mb.hidden = !(picks.size >= 2 && [...picks].some(i => { const q = postOf(i); return q && !q.merged; })); }
   { const tb = $('#tbbm'), n = picks.size, all = n > 0 && [...picks].every(id => isBm(saved.get(id))); if (tb) { tb.hidden = $('#tbclr').hidden = !n; tb.textContent = all ? `Remove ${n} bookmark${n === 1 ? '' : 's'}` : `Bookmark ${n}`; } }
   $('#bunsave').hidden = mode !== 'saved'; $('#btag').hidden = $('#bexp').hidden = mode !== 'saved';
-  $('#bfolder').innerHTML = `<option value="">Add to folder…</option><option value="__none">Clear all folders</option>` + (mode === 'saved' && !['', '__all', '__none'].includes($('#ffilter').value) ? `<option value="__rm">Remove from “${esc($('#ffilter').value)}”</option>` : '') +
-    folders().map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('') + '<option value="__new">+ New folder…</option>';
+  $('#bfolder').innerHTML = `<option value="">Add to Folder…</option><option value="__none">Clear All Folders</option>` + (mode === 'saved' && !['', '__all', '__none'].includes($('#ffilter').value) ? `<option value="__rm">Remove from “${esc($('#ffilter').value)}”</option>` : '') +
+    folders().map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('') + '<option value="__new">+ New Folder…</option>';
 }
 function setPick(el, on) {
   const id = el.dataset.id; on ? picks.add(id) : picks.delete(id);
@@ -699,18 +700,18 @@ function togglePick(it, shift) {
   lastPick = i; updateBulk();
 }
 async function bulkApply(patch, msg) {
-  const ids = [...picks]; if (!ids.length) return status('Select some posts first.');
+  const ids = [...picks]; if (!ids.length) return status('Select posts first.');
   try {
     const need = ids.filter(id => !saved.has(id) && !full.has(id));
     for (let i = 0; i < need.length; i += 100) {
-      status(`Fetching full post data… ${Math.min(i + 100, need.length)} of ${need.length}`);
+      status(`Fetching posts… ${Math.min(i + 100, need.length)} of ${need.length}`);
       (await getJSON(`${AS}posts/ids?ids=${need.slice(i, i + 100).join(',')}`)).forEach(p => full.set(p.id, p));
     }
     const snap = new Map(ids.map(id => [id, saved.has(id) ? clone(saved.get(id)) : null]));
     const n = await setFlags(ids, patch, full);
     if (n) toast(`${n} post${n === 1 ? '' : 's'} updated`, () => restoreRecs(snap));
-    status(`${n} posts updated${msg ? ': ' + msg : ''}` + (ids.length > n ? `; ${ids.length - n} not found in the archive` : '') + '.');
-  } catch (e) { return status('Could not update posts: ' + e.message); }
+    status(`${n} posts updated${msg ? ': ' + msg : ''}` + (ids.length > n ? `; ${ids.length - n} not in the archive` : '') + '.');
+  } catch (e) { return status('Couldn’t update posts: ' + e.message); }
   picks.clear(); if (autoSel) { selMode = false; autoSel = false; } updateSaveUi(); redraw();
 }
 const bulkMove = name => (name && setLastFolder(name), bulkApply(name ? r => ({ bm: true, folders: [...new Set([...fl(r), name])] }) : { folders: [] }, name ? `added to folder "${name}"` : 'folders cleared'));
@@ -761,11 +762,17 @@ function explodeTiles(r) {   // one tile per image; a person / tag search (saved
     const tiles = []; r.forEach(x => { const p = x.post, im = getImages(p), keep = slotsOf(x, im); if (!im.length && rgBk(p)) tiles.push(cardHtml(x)); im.forEach((f, j) => { if (keep.includes(f) && !((hmiss() || $('#hdel').checked) && isDelSlot(p.id, f.s))) tiles.push(xCardHtml(p, f, j)); }); });
   return tiles;
 }
+let matchNote = '';
+function noteMatches(n) {   // "12 of 290 posts match." on the status line while a search or filter narrows the list
+  const note = n === saved.size ? '' : `${n} of ${saved.size} posts match.`, shown = $('#status').textContent;
+  if (note !== matchNote) { if (note || shown === matchNote) status(note, 'saved'); matchNote = note; }
+  else if (note && !shown) status(note, 'saved');
+}
 function renderWall(r) {
   setHandleH();
   if ($('#hnoimg').checked) r = r.filter(x => wallOk(x.post));
   wallList = r; $('#expb').classList.toggle('on', expOn);
-  $('#wcount').textContent = `${r.length} Bookmarked Post${r.length === 1 ? '' : 's'}`;
+  $('#wcount').textContent = ''; noteMatches(r.length);
   if (expOn) {
     const tiles = explodeTiles(r);
     $('#cols').innerHTML = tiles.length ? tiles.join('') : '<p class="muted">No bookmarked posts match.</p>'; layoutFull(); return;
@@ -789,7 +796,7 @@ function updScan() {   // thin bar under the header + a status pill in the galle
   if (on) $('#scantxt').textContent = `Scanning… ${st.pool.size} post${st.pool.size === 1 ? '' : 's'}${st.cursor && !isNaN(st.cursor) ? ' · back to ' + fmt(st.cursor) : ''}`;
 }
 $('#scanstop').onclick = () => { st.stop = true; $('#scantxt').textContent = 'Stopping…'; };
-function updOwn() { const o = $('#ownb'); if (!o) return; o.hidden = !(mode === 'ranked' && st.cmUser && st.usr); o.classList.toggle('on', !!st.hideOwn); o.textContent = 'Hide own posts: ' + (st.hideOwn ? 'on' : 'off'); }
+function updOwn() { const o = $('#ownb'); if (!o) return; o.hidden = !(mode === 'ranked' && st.cmUser && st.usr); o.classList.toggle('on', !!st.hideOwn); o.textContent = 'Hide Own Posts: ' + (st.hideOwn ? 'On' : 'Off'); }
 function updWall() {
   updScan(); updKw(); updOwn(); requestAnimationFrame(fitTop);
   updRsb();
@@ -835,7 +842,7 @@ function flashLast() {   // coming back to the gallery: make sure the tile you w
   if (r.top < wr.top + 50 || r.bottom > wr.bottom - 10) c.scrollIntoView({ block: 'center' });
   c.classList.add('lastopen'); setTimeout(() => c.classList.remove('lastopen'), 1800);
 }
-function updRsb() { const b = $('#rsb'); if (!b) return; b.hidden = !(mode === 'ranked' && !wallOn && !!cur.id && st.pool && st.pool.size > 0); if (!b.innerHTML) b.innerHTML = HB_BACK + 'Back to results'; }
+function updRsb() { const b = $('#rsb'); if (!b) return; b.hidden = !(mode === 'ranked' && !wallOn && !!cur.id && st.pool && st.pool.size > 0); if (!b.innerHTML) b.innerHTML = HB_BACK + 'Back to Results'; }
 function updPv() { const a = $('#app'); a.classList.toggle('pv', !!cur.id && !wallOn); a.classList.toggle('rkm', mode === 'ranked'); a.classList.toggle('blankhome', mode === 'ranked' && !wallOn && !cur.id && !st.pool.size); updRsb(); }   // post view: the left column swaps its list controls for this post's buttons
 const modeMem = {}, panelMem = {}, searchCache = new Map(), viewed = new Set(), rkCom = new Map(), comPend = new Map();   // this session only
 let curKey = '', panelKeyCur = '', vq = 0;
@@ -862,17 +869,17 @@ function restoreSearch(key, hit) {   // back to a search from earlier in this se
   syncSort(); Object.entries(f).forEach(([i, v]) => { const x = $('#' + i); if (x) { if (x.type === 'checkbox') x.checked = v; else x.value = v; } }); syncSort();
   $('#subpop').innerHTML = ''; $('#subpop')._sig = ''; qRan = qNow(); rqSave({ ...qObj(), cm: !!st.cmUser });
   cwId = null; wallY = u.wallY || 0; showWall(true); nav('#search'); renderList(); updTop(); summary();
-  rstatus('Restored your earlier search (no new request). ' + statusMem.ranked);
+  rstatus('Previous search restored. ' + statusMem.ranked);
   const t = ++holdTok; [0, 80, 250].forEach(ms => setTimeout(() => { if (t === holdTok && wallOn && st === hit.st) { $('#wall').scrollTop = u.wallY || 0; $('#list').scrollTop = u.listY || 0; } }, ms));
   setTimeout(poke, 300);
 }
 let retView = 'none', retId = null;
 function updSavedBtn() {   // saved mode: from one post, "Return to gallery"; plus an orange way back to wherever the archive search was left
   const b = $('#savedb'); if (!b) return; const rb = $('#retb');
-  if (mode === 'saved') { b.innerHTML = HB_BACK + 'Back to gallery'; b.style.display = wallOn ? 'none' : ''; }
+  if (mode === 'saved') { b.innerHTML = HB_BACK + 'Back to Gallery'; b.style.display = wallOn ? 'none' : ''; }
   else { b.innerHTML = HB_BM + 'Bookmarked Posts'; b.style.display = ''; }
   b.classList.remove('on', 'rs');
-  if (rb) { rb.hidden = !(mode === 'saved' && wallOn); rb.innerHTML = retView === 'post' ? HB_BACK + 'Back to post' : retView === 'gallery' ? HB_BACK + 'Back to results' : HB_FIND + 'Search archive'; }
+  if (rb) { rb.hidden = !(mode === 'saved' && wallOn); rb.innerHTML = retView === 'post' ? HB_BACK + 'Back to Post' : retView === 'gallery' ? HB_BACK + 'Back to Results' : HB_FIND + 'Search Archive'; }
 }
 $('#retb').onclick = () => {
   const v = retView, id = retId; goSearch();
@@ -889,7 +896,7 @@ function showWall(on) {
   const w = $('#wall'); if (!on && wallOn) { wallY = w.scrollTop; const lc = lastOpened && document.querySelector(`#cols .card[data-id="${CSS.escape(lastOpened)}"]`); wallOff = lc ? { id: lastOpened, off: lc.getBoundingClientRect().top - w.getBoundingClientRect().top } : null; }   // remember where the tile you opened sat on screen
   wallOn = on && (mode === 'saved' || mode === 'ranked');
   try { swapComView(); } catch (e) { dbg(e); } qViewed();
-  $('#app').classList.toggle('wallmode', wallOn); wallOn ? galQuiet() : galBack(); updPv(); updSavedBtn(); if (!wallOn) cwId = null; else if ((mode === 'saved' || mode === 'ranked') && !cwId) { $('#chead').innerHTML = ''; $('#cbody').innerHTML = '<p class="muted">Rest the pointer on a post, or flick through its images, to see its comments here.</p>'; }
+  $('#app').classList.toggle('wallmode', wallOn); wallOn ? galQuiet() : galBack(); updPv(); updSavedBtn(); if (!wallOn) cwId = null; else if ((mode === 'saved' || mode === 'ranked') && !cwId) { $('#chead').innerHTML = ''; $('#cbody').innerHTML = '<p class="muted">Hover over a post to see its comments.</p>'; }
   setTimeout(alignSv, 30);
   updWall();
   if (wallOn) { w.scrollTop = wallY; layoutFull(); holdTile(); setTimeout(flashLast, 120); }
@@ -927,20 +934,20 @@ function metaFor(posts) {   // ages for an export of some posts: only the people
 }
 async function exportSaved() {
   const [posts, comments] = await Promise.all([tx(['posts'], 'readonly', s => s.getAll()), tx(['comments'], 'readonly', s => s.getAll())]);
-  let out; try { out = await saveBlob(posts, comments); } catch (e) { dbg(e); return status('Save failed: ' + e.message); }
+  let out; try { out = await saveBlob(posts, comments); } catch (e) { dbg(e); return status('Couldn’t save: ' + e.message); }
   const data = out.data;
   const name = `saved-reddit-posts_${stamp(new Date(), true)}${out.ext}`;
   if (window.showDirectoryPicker) {
     try {
       let dir = await hget();
       if (dir && (await dir.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') dir = null;
-      if (!dir) { status('Choose your “saves” folder. You only need to do this once.'); dir = await pickSaves(); }
+      if (!dir) { status('Choose your “saves” folder (one time only).'); dir = await pickSaves(); }
       const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(data); await w.close(); clearDirty();
       return status(`Saved ${posts.length} posts to “${dir.name} › ${name}”.`);
-    } catch (e) { if (e.name === 'AbortError') return status('Save cancelled.'); if (e.name === 'NotFoundError') { status('The saves folder can’t be found (moved, renamed or deleted). Choose it again and press Save once more.'); checkSavesFolder(); return; } }
+    } catch (e) { if (e.name === 'AbortError') return status('Save cancelled.'); if (e.name === 'NotFoundError') { status('Saves folder not found. Choose it again, then press Save.'); checkSavesFolder(); return; } }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; a.click(); clearDirty();
-  status(`Downloaded ${name} (your browser’s Downloads folder). This browser can’t write into a chosen folder, so move it into your saves folder yourself.`);
+  status(`Saved ${name} to Downloads. Move it into your saves folder.`);
 }
 async function importSaved(e) {
   const f = e.target.files[0]; if (!f) return; e.target.name = f.name;
@@ -950,7 +957,7 @@ async function importSaved(e) {
     if (j.meta) { Object.entries(j.meta.people || {}).forEach(([k, v]) => { if (!pmeta[k]) pmeta[k] = v; }); savePmeta(); (j.meta.ageRules || []).forEach(r => { if (!ageRules.some(x => x.name === r.name)) ageRules.push(r); }); saveRules(); }
     idx = null;
     await tx(['posts', 'comments'], 'readwrite', (p, c) => { (j.posts || []).forEach(x => p.put(x)); (j.comments || []).forEach(x => c.put(x)); });
-    await loadSaved(); if (mode === 'saved') renderSaved(); status(`Loaded ${(j.posts || []).length} saved posts from “${e.target.name || 'file'}”.`);
+    await loadSaved(); if (mode === 'saved') renderSaved(); status(`Loaded ${(j.posts || []).length} posts from “${e.target.name || 'file'}”.`);
   } catch (err) { status('Load failed: ' + (err instanceof SyntaxError ? 'That save is damaged or cut off.' : err.message)); }
   e.target.value = '';
 }
@@ -995,7 +1002,7 @@ async function openPost(id, push = true) {
       if (c && saved.has(id)) { const o = cleanAll(c); c = o.nodes; idx = null; tx(['comments'], 'readwrite', s => s.put({ id, data: c })); setFlags([id], { cdelN: o.st.del }, null, true); }
     }
     cur.cfail = ce;
-    if (c) { cur.comments = c; renderComments(c); if (offline) status('Showing your bookmarked copy (no request sent).'); } else $('#cbody').innerHTML = '';
+    if (c) { cur.comments = c; renderComments(c); if (offline) status('Showing your saved copy.'); } else $('#cbody').innerHTML = '';
     if (pe || ce) showFail(pe, ce);
   } catch (e) { if (my === tok) $('#gal').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
@@ -1082,7 +1089,7 @@ async function doMerge(ids, name, d) {
   const rec = { id: mid, post: SP, savedAt: Date.now(), bm: true, fav: false, folders, tags: [...(d.tags || [])], people: mergePeople({}, d.people || {}), itags: {}, pdate: d.pdate || '', idates: {}, note: '', pins: [...new Set(parts.flatMap(q => (q.rec && q.rec.pins) || []))] }; normRec(rec);
   const snap = new Map([[mid, null], ...oldIds.map(i => [i, clone(saved.get(i))])]), cms = new Map();
   for (const i of oldIds) { try { const x = await tx(['comments'], 'readonly', s0 => s0.get(i)); if (x) cms.set(i, x.data); } catch (e) { dbg(e); } }
-  try { await tx(['posts', 'comments'], 'readwrite', (pp, cc) => { pp.put(rec); cc.put({ id: mid, data: mBuildComments(SP) }); oldIds.forEach(i => { pp.delete(i); cc.delete(i); }); }); } catch (e) { return status('Could not save the merged post: ' + e.message); }
+  try { await tx(['posts', 'comments'], 'readwrite', (pp, cc) => { pp.put(rec); cc.put({ id: mid, data: mBuildComments(SP) }); oldIds.forEach(i => { pp.delete(i); cc.delete(i); }); }); } catch (e) { return status('Couldn’t merge: ' + e.message); }
   saved.set(mid, rec); oldIds.forEach(i => saved.delete(i)); markDirty(); idx = null; nameCnt = null; updateSaveUi();
   $('#bnone').click(); redraw();
   status(`Merged ${parts.length} posts into “${SP.title}”.`); toast(`Merged ${parts.length} posts into one`, () => restoreRecs(snap, cms));
@@ -1108,11 +1115,11 @@ function mSplitRecs(rec) {   // the individual records, as if each post had been
 }
 async function splitMerged(id) {
   const rec = saved.get(id); if (!rec || !rec.post.merged) return; const recs = mSplitRecs(rec), parts = rec.post.merged.parts, cdata = mBuildComments(rec.post);
-  try { await tx(['posts', 'comments'], 'readwrite', (pp, cc) => { pp.delete(id); cc.delete(id); recs.forEach((r, i) => { pp.put(r); if (parts[i].comments) cc.put({ id: r.id, data: parts[i].comments }); }); }); } catch (e) { return status('Could not split: ' + e.message); }
+  try { await tx(['posts', 'comments'], 'readwrite', (pp, cc) => { pp.delete(id); cc.delete(id); recs.forEach((r, i) => { pp.put(r); if (parts[i].comments) cc.put({ id: r.id, data: parts[i].comments }); }); }); } catch (e) { return status('Couldn’t split: ' + e.message); }
   saved.delete(id); recs.forEach(r => saved.set(r.id, r)); markDirty(); idx = null; nameCnt = null;
   showWall(true); updateSaveUi(); redraw();
   toast(`Split into ${recs.length} posts, each bookmarked`, async () => {
-    try { await tx(['posts', 'comments'], 'readwrite', (pp, cc) => { recs.forEach(r => { pp.delete(r.id); cc.delete(r.id); }); pp.put(rec); cc.put({ id, data: cdata }); }); } catch (e) { return status('Could not undo: ' + e.message); }
+    try { await tx(['posts', 'comments'], 'readwrite', (pp, cc) => { recs.forEach(r => { pp.delete(r.id); cc.delete(r.id); }); pp.put(rec); cc.put({ id, data: cdata }); }); } catch (e) { return status('Couldn’t undo: ' + e.message); }
     recs.forEach(r => saved.delete(r.id)); saved.set(id, rec); markDirty(); idx = null; updateSaveUi(); redraw(); status('Undone.');
   });
 }
@@ -1129,7 +1136,7 @@ async function applyMergedImages(vals, files) {   // Upload images window of a m
   await setFlags([id], { links: L, post: p }, null, true); const cd = mBuildComments(p);
   try { await tx(['comments'], 'readwrite', c => c.put({ id, data: cd })); } catch (e) { dbg(e); }
   if (cur.id === id) { cur.comments = cd; renderPost(p); renderComments(cd); updateSaveUi(); }
-  status('Image order saved: the usernames and comments follow it.');
+  status('Image order saved.');
 }
 $('#mergeb').onclick = () => {
   const ids = [...picks].filter(i => postOf(i)); if (ids.length < 2) return;
@@ -1168,7 +1175,7 @@ function renderPost(p) {
   };
   $('#gal').innerHTML = `<div class="ptop"><div class="pleft"><h2 class="ptitle">${esc(p.title)}</h2>`
     + `<div class="ghead"><div class="gmeta"><div class="gm1"><b class="score">${TRI12} ${p.score ?? '?'}</b><span class="wi ccn" title="Comments">${SV_CMT} ${p.num_comments ?? '?'}</span> · ${M ? `<span>${mSubs(p).map(sl).join(', ')}</span>` : sl(p.subreddit)} · ${M ? `<span>${mAuthors(p)}</span>` : ul(p.author, p.subreddit)} · ${when}${M ? '' : ` · <a href="${esc(link)}" id="rlink" target="_blank" rel="noopener" title="Ctrl-click to copy link">reddit</a>${ext}${rgInfo(p)}`}</div></div>`
-    + `<div class="gctl">${showGrid ? `<span class="meta">${items.length} ${anyV ? 'item' : 'image'}${items.length > 1 ? 's' : ''}</span><span class="meta scl">Scale: <b id="zpct">${scalePct(zoomV)}%</b></span><button id="zminus" class="zb sec" title="Smaller">−</button><button id="zplus" class="zb sec" title="Larger">+</button><button id="zauto" class="sec zpill" title="Fit the images to the screen automatically">Auto size</button>` : ''}${ageBtnHtml()}${tagBtnHtml()}<details class="menu pmore" id="pmore"><summary title="Actions for this post" aria-label="Actions for this post">${SV_DOTS}</summary><div class="pop" id="pmpop">${pmHtml()}</div></details></div></div><div id="gtags" class="gtags"></div></div></div>`
+    + `<div class="gctl">${showGrid ? `<span class="meta">${items.length} ${anyV ? 'item' : 'image'}${items.length > 1 ? 's' : ''}</span><span class="meta scl">Scale: <b id="zpct">${scalePct(zoomV)}%</b></span><button id="zminus" class="zb sec" title="Smaller">−</button><button id="zplus" class="zb sec" title="Larger">+</button><button id="zauto" class="sec zpill" title="Fit the images to the screen automatically">Auto Size</button>` : ''}${ageBtnHtml()}${tagBtnHtml()}<details class="menu pmore" id="pmore"><summary title="Actions for this post" aria-label="Actions for this post">${SV_DOTS}</summary><div class="pop" id="pmpop">${pmHtml()}</div></details></div></div><div id="gtags" class="gtags"></div></div></div>`
     + `${tileMode ? '' : rgs.html}${showGrid ? `<div class="gal-grid${eqOn ? ' eq' : ''}">`
       + items.map(it => { if (it.kind !== 'img') return vtile(it); const x = it.x, i = it.i; const t = imgTag(x, p).replace('<img ', `<img data-o="${esc(x.o || '')}" style="${x.w && x.h ? `aspect-ratio:auto ${x.w}/${x.h}` : ''}" `);
           if (!wrap && !anyV) return t;
@@ -1192,7 +1199,7 @@ const kids = n => (n.data.replies?.data?.children || []).filter(k => k.kind !== 
 /* ---------- delete comments from a saved post (and put them back later) ---------- */
 const cRec = () => cur.id ? saved.get(cur.id) : null;
 function cMeta(total) { const n = (cRec() || {}).cdelN || 0; return `<div class="meta">${total} archived comments${n ? ` · ${n} deleted/removed hidden` : ''} · <a href="#" id="exp">Expand all</a> · <a href="#" id="colp">Collapse all</a></div>`; }
-const cEmpty = what => { const rec = cRec(); return `<p class="muted">${rec && rec.cdel ? `The comments of ${what} were deleted from your saved copy. Open the left panel and press Restore Information to get them back.` : `No comments archived for ${what}.`}</p>`; };
+const cEmpty = what => { const rec = cRec(); return `<p class="muted">${rec && rec.cdel ? `The comments of ${what} were deleted. Use Restore Information in the left panel.` : `No comments archived for ${what}.`}</p>`; };
 const cRoots = () => (cur.comments || []).filter(n => n.kind !== 'mpart' && n.kind !== 'more' && n.data && n.data.body != null);
 function cEff() {   // every comment that would be deleted: the ticked ones and everything under them. A ticked child alone leaves its parent in place.
   const eff = new Set(), walk = (nodes, inh) => nodes.forEach(n => { const on = inh || cSel.has(n.data.id); if (on) eff.add(n.data.id); walk(kids(n), on); }); walk(cRoots(), false); return eff;
@@ -1207,14 +1214,14 @@ function cPrune(nodes, gone) {   // a copy of the tree without the removed comme
 const ICO_SEL = SV('<path d="M4 6.5l2 2 3.5-4M4 15.5l2 2 3.5-4M13 7h7M13 16h7"/>'), ICO_ALL = SV('<path d="M3.5 12.5l4 4 6-8.5M11.5 16.5l1.5 1.5 7.5-9.5"/>'), ICO_DEL = SV('<path d="M5 7h14M10 7V4.8h4V7M7 7l.9 12.2h8.2L17 7M10.5 11v5M13.5 11v5"/>'), ICO_RST = SV('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4.5v4h4"/>');
 function updCSel() {   // the left-panel buttons: shown for a saved post that still has comments
   const rec = cRec(), has = !!rec && !wallOn && cRoots().length > 0, b = $('#cselb'); if (!b) return; if (!has && cSelMode) cSelMode = false;
-  b.hidden = !has; b.innerHTML = ICO_SEL + (cSelMode ? ' Cancel selecting' : ' Select comments to delete'); b.classList.toggle('on', cSelMode); $('#cselall').hidden = $('#cseldel').hidden = !(has && cSelMode);
+  b.hidden = !has; b.innerHTML = ICO_SEL + (cSelMode ? ' Cancel Selecting' : ' Select Comments to Delete'); b.classList.toggle('on', cSelMode); $('#cselall').hidden = $('#cseldel').hidden = !(has && cSelMode);
 }
 function toggleSel() { cSelMode = !cSelMode; cSel.clear(); const y = $('#com').scrollTop; renderComments(cur.comments || []); $('#com').scrollTop = y; cRefresh(); }
 function cRefresh() {   // update the ticks / strike-through in place (no re-render, nothing jumps)
   cGone = cEff(); const n = cGone.size;
   document.querySelectorAll('#cbody .c[data-cid]').forEach(el => { const id = el.dataset.cid, g = cGone.has(id), ck = el.querySelector(':scope > .ch > .cck'); el.classList.toggle('cgone', g); if (ck) { ck.checked = g; ck.disabled = g && !cSel.has(id); } });
   const d = $('#cseldel'); if (d) { d.disabled = !n; d.innerHTML = `${ICO_DEL} Delete selected (${n})`; d.classList.toggle('danger', !!n); }
-  const a = $('#cselall'); if (a) a.innerHTML = ICO_ALL + (cSel.size && cSel.size >= cAllIds().length ? ' Deselect all' : ' Select all comments');
+  const a = $('#cselall'); if (a) a.innerHTML = ICO_ALL + (cSel.size && cSel.size >= cAllIds().length ? ' Deselect All' : ' Select All Comments');
 }
 async function deleteSelectedComments() {
   const id = cur.id, rec = saved.get(id); if (!rec || !cSelMode) return; const eff = cEff(); if (!eff.size) return;
@@ -1224,7 +1231,7 @@ async function deleteSelectedComments() {
     else { oldC = cur.comments; nc = cPrune(cur.comments, eff); }
     await tx(['comments'], 'readwrite', t => t.put({ id, data: nc }));
     await setFlags([id], p.merged ? { cdel: true, post: p } : { cdel: true }, null, true);
-  } catch (e) { return status('Could not delete the comments: ' + e.message); }
+  } catch (e) { return status('Couldn’t delete comments: ' + e.message); }
   idx = null; cSelMode = false; cSel.clear(); if (cur.id === id) { cur.comments = nc; renderComments(nc); updateSaveUi(); }
   toast(`Deleted ${eff.size} comment${eff.size === 1 ? '' : 's'} from this saved post`, async () => {
     if (p.merged) { p.merged.parts.forEach((q, i) => { q.comments = oldParts[i]; }); nc = mBuildComments(p); } else nc = oldC;
@@ -1233,12 +1240,12 @@ async function deleteSelectedComments() {
   });
 }
 async function restoreInfo() {   // ask Arctic Shift for the comments again (every post of a merged one) and put them back
-  const id = cur.id, rec = saved.get(id); if (!rec || !rec.cdel) return; const p = rec.post; let nc; status('Restoring comments from Arctic Shift…');
+  const id = cur.id, rec = saved.get(id); if (!rec || !rec.cdel) return; const p = rec.post; let nc; status('Restoring comments…');
   try {
     if (p.merged) { let i = 0; for (const q of p.merged.parts) { status(`Restoring comments… (${++i}/${p.merged.parts.length})`); q.comments = await comGet(q.id, 3, true); } nc = mBuildComments(p); }
     else nc = await comGet(id, 3, true);
     await tx(['comments'], 'readwrite', t => t.put({ id, data: nc })); await setFlags([id], p.merged ? { cdel: false, post: p } : { cdel: false }, null, true);
-  } catch (e) { return status('Could not restore the comments: ' + e.message); }
+  } catch (e) { return status('Couldn’t restore comments: ' + e.message); }
   idx = null; if (cur.id === id) { cur.comments = nc; renderComments(nc); updateSaveUi(); } status(`Comments restored (${countC(nc)}).`);
 }
 $('#cbody').addEventListener('click', e => {
@@ -1249,7 +1256,7 @@ $('#cbody').addEventListener('click', e => {
   if (t.closest('.cck')) { e.stopPropagation(); const id = t.closest('.c').dataset.cid; if (t.checked) cSel.add(id); else cSel.delete(id); cRefresh(); return; }
   if (t.id === 'cinfo') { e.preventDefault(); e.stopPropagation(); restoreInfo(); }
 });
-$('#rstinfo').innerHTML = ICO_RST + ' Restore Information'; $('#cselall').innerHTML = ICO_ALL + ' Select all comments'; $('#cseldel').innerHTML = ICO_DEL + ' Delete selected (0)'; $('#rstinfo').onclick = restoreInfo; $('#cselb').onclick = toggleSel; $('#cseldel').onclick = deleteSelectedComments;
+$('#rstinfo').innerHTML = ICO_RST + ' Restore Information'; $('#cselall').innerHTML = ICO_ALL + ' Select All Comments'; $('#cseldel').innerHTML = ICO_DEL + ' Delete Selected (0)'; $('#rstinfo').onclick = restoreInfo; $('#cselb').onclick = toggleSel; $('#cseldel').onclick = deleteSelectedComments;
 $('#cselall').onclick = () => { const all = cAllIds(); if (cSel.size >= all.length) cSel.clear(); else all.forEach(i => cSel.add(i)); cRefresh(); };
 
 const live = n => n.data && n.data.ph ? 0 : 1;   // hidden placeholders are not comments
@@ -1306,7 +1313,7 @@ function parseId(v) {
 const clearFields = ids => ids.forEach(i => { const e = $('#' + i); if (e && e.value) { e.value = ''; e.dispatchEvent(new Event('input')); } });
 function openFromLink() {
   const v = $('#link').value, id = parseId(v);
-  if (!id) return status('Could not find a post ID in that. Paste a link containing /comments/xxxxxx/ or the bare ID.');
+  if (!id) return status('No post ID found. Paste a post link or ID.');
   clearFields(['sub', 'usr', 'kw', 'ckw']); updTop();   // a link search starts from the link alone
   status(`Opening post ${id}…`); openPost(id).then(() => status(`Post ${id} loaded.`));
 }
@@ -1355,14 +1362,14 @@ let qRan = null;   // the fields as they were when the current search started
 const linkIn = () => /reddit\.com|redd\.it|\/comments\/[a-z0-9]+/i.test($('#link').value);
 function topKind() { return linkIn() ? 'link' : (mode === 'ranked' && !st.cmUser && qRan !== null && qRan === qNow() && (st.sub || st.usr)) ? 'more' : 'search'; }
 function updTop() {
-  const b = $('#top'), k = topKind(); b.textContent = k === 'link' ? 'Search link' : k === 'more' ? 'Scan more' : 'Search';
+  const b = $('#top'), k = topKind(); b.textContent = k === 'link' ? 'Search Link' : k === 'more' ? 'Scan More' : 'Search';
   b.title = k === 'link' ? 'Open the post this link points to' : k === 'more' ? 'Look further back in the date range' : 'Search the archive (Shift-click: search again, ignoring what is remembered from this session)';
   b.disabled = k === 'more' && !!st.done && !st.scanning && st.shown >= st.pool.size;
   if (k === 'more' && b.disabled) b.title = 'The whole date range has been scanned';
   const dr = $('#drdot'); if (dr) dr.hidden = !($('#from').value || $('#to').value);
   const kd = $('#kwdot'); if (kd) kd.hidden = !($('#kw').value || $('#ckw').value);
   const c = $('#topc'), more = mode === 'ranked' && !!st.cmUser && qRan !== null && qRan === qNow() && !linkIn();   // same fields as the running comment search: continue it
-  c.textContent = more ? 'More comments' : 'Search Comments'; c.title = more ? 'Look further back for this user’s comments' : 'Find the posts this user has commented on (the subreddit is optional)'; c.disabled = more && !!st.done && !st.scanning && st.shown >= st.pool.size;
+  c.textContent = more ? 'More Comments' : 'Search Comments'; c.title = more ? 'Look further back for this user’s comments' : 'Find the posts this user has commented on (the subreddit is optional)'; c.disabled = more && !!st.done && !st.scanning && st.shown >= st.pool.size;
 }
 $('#topc').onclick = () => { if (mode === 'ranked' && st.cmUser && qRan !== null && qRan === qNow()) { st.err = false; scan(+$('#pages').value); } else startTop({ cmUser: true }); };
 function topGo() { const k = topKind(); if (k === 'link') openFromLink(); else if (k === 'more') { st.err = false; scan(+$('#pages').value); } else startTop(); }
@@ -1383,17 +1390,17 @@ function goSearch() {
   if (fresh) {
     tok++; cur = { id: null, post: null, comments: null }; st.sel = null;
     $('#gal').innerHTML = '<p class="muted">Images will appear here.</p>'; $('#chead').innerHTML = ''; $('#cbody').innerHTML = '<p class="muted">Comments will appear here.</p>';
-    updateSaveUi(); updPv(); status('Paste a post link to view it, or enter a subreddit and/or username and press Search.');
+    updateSaveUi(); updPv(); status('Paste a post link, or enter a subreddit or username.');
   }
 }
 
 $('#ffilter').onchange = $('#kfilter').onchange = () => { renderSaved(); updateBulk(); };
 $('#fren').onclick = async () => {
-  const f = $('#ffilter').value; if (!f || f === '__all' || f === '__none') return status('Pick a folder in the dropdown first.');
+  const f = $('#ffilter').value; if (!f || f === '__all' || f === '__none') return status('Pick a folder first.');
   const n = (prompt(`New name for folder "${f}":`, f) || '').trim(); if (n && n !== f) await changeFolder(f, n);
 };
 $('#fdel').onclick = async () => {
-  const f = $('#ffilter').value; if (!f || f === '__all' || f === '__none') return status('Pick a folder in the dropdown first.');
+  const f = $('#ffilter').value; if (!f || f === '__all' || f === '__none') return status('Pick a folder first.');
   if (await askDlg(`Delete the folder "${f}"? The posts stay bookmarked, they just become unfiled.`)) await changeFolder(f, '');
 };
 $('#exbtn').onclick = exportSaved;
@@ -1408,7 +1415,7 @@ $('#imbtn').onclick = async () => {   // the file picker opens where the last on
 };
 $('#relinkb').onclick = async () => {
   $('#iesum').parentElement.open = false;
-  try { const sd = await hget(); const d = await window.showDirectoryPicker({ mode: 'readwrite', id: 'rav-images', startIn: sd || 'documents' }); await hset(d, 'images'); imgDir = null; imgPending = d; if (await ensureImgDir(true)) { status(`Images linked to “${imgDir.name}”.`); if (cur.post && !wallOn) renderPost(cur.post); updateSaveUi(); } } catch (e) { dbg(e); }
+  try { const sd = await hget(); const d = await window.showDirectoryPicker({ mode: 'readwrite', id: 'rav-images', startIn: sd || 'documents' }); await hset(d, 'images'); imgDir = null; imgPending = d; if (await ensureImgDir(true)) { status(`Images folder: “${imgDir.name}”.`); if (cur.post && !wallOn) renderPost(cur.post); updateSaveUi(); } } catch (e) { dbg(e); }
 };
 if (!window.showDirectoryPicker) $('#relinkb').hidden = true;
 $('#impf').onchange = importSaved;
@@ -1470,7 +1477,7 @@ $('#gal').addEventListener('click', e => {
     const g = document.querySelector('#gal .gal-grid'), imgs = g ? [...g.querySelectorAll(':scope > img, :scope > .gi img')] : [], cur0 = galManual ? 0 : galMode;
     const av = k => { const t = g ? rowsH(g, imgs, k) : 0; return t > 0 && Math.abs(t - galH1) > 3; };   // only offered when it really changes the layout
     const nx = cur0 === 0 ? (av(3) ? 3 : av(2) ? 2 : 1) : cur0 === 3 ? (av(2) ? 2 : 1) : cur0 === 2 ? 1 : 0; galBest = false;
-    if (nx === 0) { goManual(); } else { galManual = false; galMode = nx; if (!eqOn) { eqOn = true; try { localStorage.setItem('eqH2', '1'); } catch (e) { dbg(e); } } }   // Auto size always means equal heights
+    if (nx === 0) { goManual(); } else { galManual = false; galMode = nx; if (!eqOn) { eqOn = true; try { localStorage.setItem('eqH2', '1'); } catch (e) { dbg(e); } } }   // Auto Size always means equal heights
     return layoutGal();
   }
   goManual(); setZoom(zoomV + (t.id === 'zplus' ? 5 : -5));
@@ -1650,9 +1657,9 @@ const imgPosts = () => [...st.pool.values()].filter(p => getImages(p).length);
 function bdFolderUi() { $('#bdn').hidden = $('#bdf').value !== '__new'; }
 $('#bdf').onchange = bdFolderUi;
 $('#bmall').onclick = () => {
-  if (mode !== 'ranked' || !st.pool.size) return status('Run a search first, then use this to bookmark the posts with images.');
+  if (mode !== 'ranked' || !st.pool.size) return status('Run a search first.');
   $('#bdinfo').textContent = `${imgPosts().length} of ${st.pool.size} scanned posts have images${st.sub ? ' in r/' + st.sub : ''}.`;
-  $('#bdf').innerHTML = folders().map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('') + '<option value="__new">+ New folder…</option>';
+  $('#bdf').innerHTML = folders().map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('') + '<option value="__new">+ New Folder…</option>';
   $('#bdf').value = folders().length ? folders()[0] : '__new'; $('#bdn').value = ''; $('#bdscan').checked = false; bdFolderUi(); $('#bmdlg').showModal();
 };
 $('#bdcancel').onclick = () => $('#bmdlg').close();
@@ -1664,7 +1671,7 @@ $('#bdgo').onclick = async () => {
   const ps = imgPosts(); if (!ps.length) return status('No posts with images found.');
   setLastFolder(name);
   const n = await setFlags(ps.map(p => p.id), r => ({ bm: true, folders: [...new Set([...fl(r), name])] }), st.pool);
-  status(`Bookmarked ${n} posts with images into “${name}”.`);
+  status(`Bookmarked ${n} posts into “${name}”.`);
 };
 // Keyboard: ←/→ previous/next post (or image, in the lightbox), B bookmark, F favourite, Esc closes the lightbox
 document.addEventListener('keydown', e => { if (e.altKey && (e.key === 'g' || e.key === 'G')) { e.preventDefault(); document.body.classList.toggle('gridov'); } });   // layout grid overlay: 4 px lines, bold every 8 px
@@ -1771,9 +1778,9 @@ async function refreshComments() {
     cur.comments = c; renderComments(c);
     if (saved.has(id)) { idx = null; await tx(['comments'], 'readwrite', t => t.put({ id, data: c })); markDirty(); if (saved.get(id).cdel) { await setFlags([id], { cdel: false }, null, true); updateSaveUi(); } }
     const after = countC(c);
-    status(after > before ? `${after - before} new comment${after - before === 1 ? '' : 's'} found (${after} in total).` + (saved.has(id) ? ' Your saved copy was updated.' : '')
+    status(after > before ? `${after - before} new comment${after - before === 1 ? '' : 's'} (${after} total).` + (saved.has(id) ? ' Saved copy updated.' : '')
       : `No new comments in the archive (${after} in total). Arctic Shift may not have newer ones yet.`);
-  } catch (e) { status('Could not refresh comments: ' + e.message); if (my === tok) { cur.cfail = e; $('#cbody').innerHTML = ''; showFail(null, e); } }
+  } catch (e) { status('Couldn’t refresh comments: ' + e.message); if (my === tok) { cur.cfail = e; $('#cbody').innerHTML = ''; showFail(null, e); } }
 }
 
 // Gallery card quick actions: bookmark / favourite / folder
@@ -1804,7 +1811,7 @@ const toggleFolderMany = (ids, name, on) => { if (on) setLastFolder(name); retur
 const pickTargets = id => selMode && picks.has(id) && picks.size > 1 ? [...picks] : [id];   // with several posts ticked, a button on one of them acts on all
 function openFolderMenu(btn, id, ids) {
   ids = ids || [id]; closeFpop(); const recs = ids.map(i => fl(saved.get(i))), cf = folders().filter(f => recs.every(a => a.includes(f))), m = document.createElement('div'); m.className = 'fpop'; m.id = 'fpop';
-  m.innerHTML = (folders().map(f => `<label><input type="checkbox" data-f="${esc(f)}" ${cf.includes(f) ? 'checked' : ''}> ${svgFolder(false)} ${esc(f)}</label>`).join('') || '<span class="meta">No folders yet</span>') + '<button class="sec" data-new="1">+ New folder…</button>';
+  m.innerHTML = (folders().map(f => `<label><input type="checkbox" data-f="${esc(f)}" ${cf.includes(f) ? 'checked' : ''}> ${svgFolder(false)} ${esc(f)}</label>`).join('') || '<span class="meta">No folders yet</span>') + '<button class="sec" data-new="1">+ New Folder…</button>';
   document.body.append(m); const b = btn.getBoundingClientRect(); m._btn = btn;
   m.style.left = Math.max(4, Math.min(b.left, innerWidth - 220)) + 'px'; m.style.top = Math.max(4, Math.min(b.bottom + 4, innerHeight - m.offsetHeight - 8)) + 'px';
   m.onchange = e => { const c = e.target; if (c.dataset.f) ids.length > 1 ? toggleFolderMany(ids, c.dataset.f, c.checked) : toggleFolder(id, c.dataset.f, c.checked); };
@@ -1842,11 +1849,11 @@ $('#hnoimg').onchange = () => { try { localStorage.setItem('hnoimg', $('#hnoimg'
 try { if (localStorage.getItem('histV') !== '2') { localStorage.removeItem('recentSubs'); localStorage.setItem('histV', '2'); } } catch (e) { dbg(e); }
 fillSubs();
 if (!window.showDirectoryPicker) $('#dirbtn').hidden = true;
-$('#dirbtn').onclick = async () => { try { const d = await pickSaves(); status(`Saves will now go into “${d.name}”.`); } catch (e) { dbg(e); } };
+$('#dirbtn').onclick = async () => { try { const d = await pickSaves(); status(`Saves folder: “${d.name}”.`); } catch (e) { dbg(e); } };
 
 // Pull the live post from Reddit (only works if the post is still up and Reddit allows the request)
 async function pullReddit(auto) {
-  if (!cur.post) return; const id = cur.id, my = tok; status(auto ? 'That image would not load. Checking whether Reddit still has it…' : 'Asking Reddit for the live post…');
+  if (!cur.post) return; const id = cur.id, my = tok; status(auto ? 'Image didn’t load. Checking Reddit…' : 'Checking Reddit…');
   const urls = [`https://www.reddit.com/comments/${id}.json?raw_json=1&limit=1`, `https://api.reddit.com/api/info/?id=t3_${id}&raw_json=1`];
   let live = null, why = '';
   for (const u of urls) {
@@ -1857,12 +1864,12 @@ async function pullReddit(auto) {
     } catch (e) { why = 'the browser could not reach Reddit (blocked or offline)'; }
   }
   if (my !== tok) return;
-  if (!live) return status(`Could not pull from Reddit: ${why}. Use the “reddit” link to check the post directly.`);
+  if (!live) return status(`Reddit request failed: ${why}. Try the “reddit” link.`);
   const P = cur.post;
   ['preview', 'media_metadata', 'gallery_data', 'is_gallery', 'thumbnail', 'url', 'url_overridden_by_dest', 'post_hint', 'media', 'secure_media', 'crosspost_parent_list', 'score', 'num_comments'].forEach(k => { if (live[k] !== undefined) P[k] = live[k]; });
   if (saved.has(id)) { await tx(['posts'], 'readwrite', t => t.put(saved.get(id))); markDirty(); }
   renderPost(P); updateSaveUi(); redraw();
-  status(`Updated from Reddit: ${getImages(P).length} image${getImages(P).length === 1 ? '' : 's'} found.` + (live.removed_by_category ? ' Reddit says the post itself was removed.' : '') + (saved.has(id) ? ' Your saved copy was updated.' : ''));
+  status(`Updated from Reddit: ${getImages(P).length} image${getImages(P).length === 1 ? '' : 's'}.` + (live.removed_by_category ? ' The post was removed.' : '') + (saved.has(id) ? ' Saved copy updated.' : ''));
 }
 
 // Click a subreddit name to search that subreddit
@@ -1973,7 +1980,7 @@ $('#lmore').onclick = $('#wmore').onclick = () => more(true);
 function updMore() {
   const ranked = mode === 'ranked' && (st.sub || st.usr), left = ranked ? rankedShown().length > st.shown : false;
   const show = ranked && !infOn && (left || !st.done);
-  for (const [id, on] of [['#lmore', !wallOn], ['#wmore', wallOn]]) { const b = $(id); b.hidden = !(show && on); b.disabled = !!st.scanning; b.textContent = st.scanning ? 'Scanning…' : left ? 'Load more posts' : 'Scan further back'; }
+  for (const [id, on] of [['#lmore', !wallOn], ['#wmore', wallOn]]) { const b = $(id); b.hidden = !(show && on); b.disabled = !!st.scanning; b.textContent = st.scanning ? 'Scanning…' : left ? 'Load More Posts' : 'Scan Further Back'; }
 }
 setInf(infOn);
 
@@ -2033,7 +2040,7 @@ function goManual() {   // first manual change starts from the size you are look
     galManual = true;
   }
 }
-function syncZpct() {   // the Scale % always matches what is on screen, also after Auto size (x1 / x2 / x3)
+function syncZpct() {   // the Scale % always matches what is on screen, also after Auto Size (x1 / x2 / x3)
   const z = $('#zpct'), g = document.querySelector('#gal .gal-grid'); if (!z || !g) return;
   if (galManual) { z.textContent = scalePct(zoomV) + '%'; return; }
   const i = g.querySelector('img'), W = g.clientWidth, w = i ? i.getBoundingClientRect().width : 0; if (!w || !W) return;
@@ -2073,7 +2080,7 @@ function layoutGal() {
   const W = g.clientWidth; if (!W) return; const gap = 8, gal = $('#gal');
   const imgs = [...g.querySelectorAll(':scope > img, :scope > .gi img')], n = imgs.length;   // (a post with captions wraps each image in a .gi box)
   const auto = !galManual && n > 0 && n <= AUTO_MAX && (n === 1 || eqOn);
-  const ab = $('#zauto'); if (ab) { ab.classList.toggle('on', auto); ab.textContent = auto && galMode >= 2 ? 'Auto size ×' + galMode : 'Auto size'; ab.title = 'Fit the images to the screen'; }
+  const ab = $('#zauto'); if (ab) { ab.classList.toggle('on', auto); ab.textContent = auto && galMode >= 2 ? 'Auto Size ×' + galMode : 'Auto Size'; ab.title = 'Fit the images to the screen'; }
   g.classList.toggle('auto', auto);
   if (auto) {   // biggest size where the first row is fully on screen and, if there is a second row, a strip of it peeks out below
     g.classList.remove('eq');
@@ -2092,7 +2099,7 @@ function layoutGal() {
     galH1 = h;
     if (galBest) { galMode = 1; for (const k of [3, 2]) { const t = rowsH(g, imgs, k); if (t && Math.abs(t - h) > 3) { galMode = k; break; } } }
     if (galMode >= 2) { const tk = rowsH(g, imgs, galMode); if (tk) h = tk; else galMode = 1; }
-    if (ab) { ab.textContent = galMode >= 2 ? 'Auto size ×' + galMode : 'Auto size'; ab.title = galMode >= 2 ? `Fitting ${galMode} rows on the screen (click for the next size)` : 'Fit the images to the screen (click again for more rows, when possible)'; }
+    if (ab) { ab.textContent = galMode >= 2 ? 'Auto Size ×' + galMode : 'Auto Size'; ab.title = galMode >= 2 ? `Fitting ${galMode} rows on the screen (click for the next size)` : 'Fit the images to the screen (click again for more rows, when possible)'; }
     imgs.forEach((im, i) => { const w = wOf(h, i), f = im.closest('.gi'); if (f) { f.style.width = Math.floor(w) + 'px'; f.querySelector('.gimg').style.height = Math.round(w / ar[i]) + 'px'; } else { im.style.width = Math.floor(w) + 'px'; im.style.height = Math.round(w / ar[i]) + 'px'; } });
     return;
   }
@@ -2125,14 +2132,14 @@ const baseCounts = () => { if (!nameCnt) { nameCnt = new Map(); saved.forEach(r 
 const fileBase = (p, id) => baseCounts().get(baseOf(p).toLowerCase()) > 1 ? `${baseOf(p)}-${id}` : baseOf(p);
 const fileNameFor = (p, id, slot, ext) => `${fileBase(p, id)}_${slot + 1}.${ext}`;
 async function ensureImgDir(ask) {
-  if (!canDir) { if (ask) status('This browser cannot write into a folder. Use Chrome or Edge to save images.'); return null; }
+  if (!canDir) { if (ask) status('Saving images needs Chrome or Edge.'); return null; }
   try {
     let d = imgDir || imgPending || await hget('images');
     if (d && (await d.queryPermission({ mode: 'readwrite' })) !== 'granted') {
       if (!ask) { imgPending = d; return null; }
       if ((await d.requestPermission({ mode: 'readwrite' })) !== 'granted') d = null;
     }
-    if (!d && ask) { status('Choose your “downloaded images” folder. You only need to do this once.'); d = await window.showDirectoryPicker({ mode: 'readwrite', id: 'rav-images' }); await hset(d, 'images'); }
+    if (!d && ask) { status('Choose your “downloaded images” folder (one time only).'); d = await window.showDirectoryPicker({ mode: 'readwrite', id: 'rav-images' }); await hset(d, 'images'); }
     if (!d) return null;
     const fresh = d !== imgDir; imgDir = d; imgPending = null; if (fresh) await scanLocal();
     return d;
@@ -2166,13 +2173,13 @@ function updDlInfo() {
   let all = 0, have = 0; const seenU = new Set();
   saved.forEach(r => { const a = slotsToGet(r, false).filter(sl => { const u = srcOf(r.post, r, sl)[0]; if (seenU.has(u)) return false; seenU.add(u); return true; }); all += a.length; const m = localImgs.get(r.id); if (m) have += m.size; });
   const uniqAll = all;
-  $('#dlimgs').innerHTML = dlRun && dlKind === 'all' ? 'Stop downloading' : `${SV('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>')} Download all ${uniqAll} remaining image${uniqAll === 1 ? '' : 's'}`;
+  $('#dlimgs').innerHTML = dlRun && dlKind === 'all' ? 'Stop Downloading' : `${SV('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>')} Download All ${uniqAll} remaining image${uniqAll === 1 ? '' : 's'}`;
   $('#dlimgs').disabled = !canDir;
   el.textContent = !canDir ? 'Saving images to a folder needs Chrome or Edge.' : imgDir ? `${have} image${have === 1 ? '' : 's'} from your saved posts are in your images folder; ${all} still to download.` : 'Not connected to your images folder yet.';
 }
 $('#imgdir').onclick = async () => {
   if (imgDir || !(imgPending || await hget('images'))) { try { const d = await window.showDirectoryPicker({ mode: 'readwrite', id: 'rav-images' }); await hset(d, 'images'); imgDir = null; imgPending = d; } catch (e) { return; } }
-  if (await ensureImgDir(true)) status(`Images will be saved in “${imgDir.name}”.`);
+  if (await ensureImgDir(true)) status(`Images folder: “${imgDir.name}”.`);
 };
 
 async function sniffType(b) {   // some hosts label a gif "application/octet-stream" or similar: look at the file itself
@@ -2214,10 +2221,10 @@ function tallyText(t, total) {
     (bad ? `; ${bad} could not be fetched (${t.blocked} blocked by the image host, ${t.gone} removed or expired). Run it again later to retry those.` : '.');
 }
 async function downloadSlots(id, only, force) {   // every image of one post (or just the given image numbers)
-  const r = saved.get(id), p = r && r.post; if (!p) return status('Bookmark or favourite the post first.');
+  const r = saved.get(id), p = r && r.post; if (!p) return status('Bookmark or favourite this post first.');
   if (!(await ensureImgDir(true))) return;
   const slots = (only || [...Array(slotCount(r)).keys()]).filter(s => srcOf(p, r, s).length && (force || (!locOf(id, s) && !isDelSlot(id, s)))), t = tally();
-  if (!slots.length) return status('Nothing to download: this post\'s images are already in your images folder.');
+  if (!slots.length) return status('This post’s images are already saved.');
   for (let i = 0; i < slots.length; i++) {
     status(`Saving image ${i + 1} of ${slots.length}…`);
     const res = await fetchSlot(p, r, slots[i]);
@@ -2232,7 +2239,7 @@ async function downloadAll() {
   await scanLocal();   // re-read the folder first, so existing images are skipped
   const todo = []; let have = 0;
   const seenU = new Set(); saved.forEach(r => { slotsToGet(r, false).forEach(s => { const u = srcOf(r.post, r, s)[0]; if (seenU.has(u)) return; seenU.add(u); todo.push([r, s]); }); const n = slotCount(r); for (let i = 0; i < n; i++) if (locOf(r.id, i)) have++; });
-  if (!todo.length) return status(`Nothing to download: everything is already in your images folder (${have} image${have === 1 ? '' : 's'}).`);
+  if (!todo.length) return status(`All images are already saved (${have}).`);
   dlRun = true; dlStop = false; dlKind = 'all'; updDlInfo(); const t = tally();
   for (let i = 0; i < todo.length && !dlStop; i++) {
     const [r, s] = todo[i]; status(`Downloading images… ${i + 1} of ${todo.length} (${t.ok} saved)`);
@@ -2255,7 +2262,7 @@ function updThumbNote() {
   if (!r || !canDir) { n.innerHTML = ''; return; }
   const im = getImages(cur.post), tot = im.length, done = im.filter(x => locOf(cur.id, x.s)).length, left = slotsToGet(r, false).length;
   n.innerHTML = !tot ? '' : !left && done ? `<button id="dlthumb" class="done" data-force="1" title="Click to download again">✓ ${done === 1 ? 'Image saved' : 'Images saved'}</button>`
-    : left ? `<span class="muted">${left === tot ? (tot === 1 ? 'This image is' : 'These ' + tot + ' images are') : left + ' of ' + tot + ' images are'} loaded from the web only and could disappear.</span><button id="dlthumb">⤓ Save ${left > 1 ? 'all ' + left + ' images' : 'image'} to images folder</button>` : '';
+    : left ? `<span class="muted">${left === tot ? (tot === 1 ? 'This image is' : 'These ' + tot + ' images are') : left + ' of ' + tot + ' images are'} not saved on your computer.</span><button id="dlthumb">⤓ Save ${left > 1 ? 'all ' + left + ' images' : 'image'} to images folder</button>` : '';
   n.innerHTML = rcHtml + n.innerHTML;
 }
 $('#pview').addEventListener('click', e => {
@@ -2319,7 +2326,7 @@ function thAddFiles(files, target) {
   });
 }
 function openThumbDlg(id) {
-  const p = postOf(id), r = saved.get(id); if (!p) return status('Open the post first, then you can give it your own images.');
+  const p = postOf(id), r = saved.get(id); if (!p) return status('Open a post first.');
   thId = id; $('#thinfo').textContent = p.title; thMsg(''); $('#throws').innerHTML = '';
   const L = (r && r.links) || [];
   if (p.merged) { $('#thinfo').textContent = p.title + ' · drag ≡ to reorder: the usernames and comments follow the images'; getImages(p).forEach(x => { addThRow(L[x.s] || '')._mi = x.s; }); thRenumber(); }
@@ -2429,7 +2436,7 @@ $('#thclear').onclick = () => applyLinks([], []);
 const copyText = async t => { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); try { document.execCommand('copy'); } catch (x) { dbg(x); } a.remove(); } };
 $('#gal').addEventListener('click', e => {
   const a = e.target.closest('#rlink'); if (!a || !(e.ctrlKey || e.metaKey)) return;
-  e.preventDefault(); copyText(a.href).then(() => status('Copied the Reddit link: ' + a.href));
+  e.preventDefault(); copyText(a.href).then(() => status('Reddit link copied: ' + a.href));
 }, true);
 $('#chead').addEventListener('click', e => {
   const a = e.target.closest('#dtog'); if (!a) return; e.preventDefault();
@@ -2443,7 +2450,7 @@ $('#tags').innerHTML = SV_TAG + ' Tags & people';
 $('#note').innerHTML = SV_NOTE + ' Note';
 $('#rdp').innerHTML = SV('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>') + ' Pull from Reddit';
 const SV_RFR = SV('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>');
-$('#rfc').innerHTML = SV_RFR + ' Refresh comments';
+$('#rfc').innerHTML = SV_RFR + ' Refresh Comments';
 function clearFail() { document.querySelectorAll('.rfpane').forEach(e => e.remove()); }
 function showFail(pe, ce) {   // the post / its comments could not be loaded: one centred button in the panel that failed (both: one button in the post panel)
   clearFail(); if (!pe && !ce) return;
@@ -2473,14 +2480,14 @@ $('#gal').addEventListener('click', e => {
   if (a === 'save') setFlags([cur.id], bmPatch); else if (a === 'fav') setFlags([cur.id], r => ({ fav: !r.fav }));
   else if (a === 'tags') openTagDlg(cur.id, null, null, gSel.size ? [...gSel] : undefined); else if (a === 'thumb') openThumbDlg(cur.id); else if (a === 'note') openNoteDlg(cur.id); else if (a === 'split') splitMerged(cur.id);
 });
-$('#thfile').innerHTML = SV_UP + ' Upload files…';
+$('#thfile').innerHTML = SV_UP + ' Upload Files…';
 
 /* ===== search-in menus (left tab for archive results, top bar for saved posts) ===== */
 function buildSf() {
   document.querySelectorAll('.sfpop').forEach(pop => {
     pop.innerHTML = SF_OPTS.filter(o => pop.id !== 'sfpop2' || (o[0] !== 'comments' && o[0] !== 'cauthor')).map(([k, l]) => `<label><input type="checkbox" data-sf="${k}" ${sfSel.has(k) ? 'checked' : ''}> ${l}</label>`).join('')
-      + (pop.id === 'sfpop2' ? `<span class="meta">Prefix a chip with - to exclude it, + to include it as an alternative (Rachel +Sophia Portrait), F: for a folder.</span><span class="meta">Several tags / words: show posts that match</span><label><input type="radio" name="tfm" value="all" ${tfAny ? '' : 'checked'}> all of them</label><label><input type="radio" name="tfm" value="any" ${tfAny ? 'checked' : ''}> any of them</label>` : '<span class="meta">Comments of posts you have not saved are not searchable here.</span>');
-    pop.parentElement.querySelector('summary').innerHTML = `Search in (${(pop.id === 'sfpop2' ? mainFields() : sfields()).size}) ${CHV}`;
+      + (pop.id === 'sfpop2' ? `<span class="meta">Match</span><label><input type="radio" name="tfm" value="all" ${tfAny ? '' : 'checked'}> All Terms</label><label><input type="radio" name="tfm" value="any" ${tfAny ? 'checked' : ''}> Any Term</label>` : '<span class="meta">Comments: bookmarked posts only.</span>');
+    pop.parentElement.querySelector('summary').innerHTML = `Search In (${(pop.id === 'sfpop2' ? mainFields() : sfields()).size}) ${CHV}`;
   });
 }
 function onSf() {
@@ -2668,7 +2675,7 @@ $('#dtimg').addEventListener('change', dtSync);
 let tgImgs = null;   // slots of the ticked images when the dialog was opened by right-clicking images in post view
 function openTagDlg(id, slot, bulk, imgs) {
   tgBulk = bulk || null; tgImgs = !bulk && imgs && imgs.length ? imgs.map(String).sort((a, b) => a - b) : null; let r = null, p = null;
-  if (!bulk) { p = postOf(id); if (!p) return status('Open the post first.'); r = saved.get(id); tgId = id; }
+  if (!bulk) { p = postOf(id); if (!p) return status('Open a post first.'); r = saved.get(id); tgId = id; }
   if (tgImgs && p && getImages(p).length < 2) tgImgs = null;   // a post with one image is always tagged as a whole
   tgDraft = bulk || tgImgs ? { tags: [], people: {}, itags: {}, pdate: '', idates: {}, dI: '' } : { tags: [...((r && r.tags) || [])], people: clone((r && r.people) || {}), itags: clone((r && r.itags) || {}), pdate: (r && r.pdate) || '', idates: clone((r && r.idates) || {}), dI: '' };
   if (tgImgs && r) { const ds = [...new Set(tgImgs.map(s => (r.idates || {})[s] || r.pdate || ''))]; tgDraft.dI = ds.length === 1 ? ds[0] : ''; }
@@ -2685,12 +2692,12 @@ function openTagDlg(id, slot, bulk, imgs) {
   tgDraft.dI0 = tgDraft.dI;   // what the box showed when it opened, so a cleared date can be told from an untouched one
   const n = p ? Math.max(getImages(p).length, 1) : 1, single = !!bulk || !!tgImgs || n < 2;   // one image (or several posts at once): people always go on the whole post, so no picker
   $('#dtimg').innerHTML = '<option value="*">the whole post</option>' + (single ? '' : Array.from({ length: n }, (_, i) => `<option value="${i}">image ${i + 1}</option>`).join('')); $('#dtimg').value = '*'; $('#dtimg').hidden = $('#dtin').hidden = single; dtSync();
-  $('#dthint').textContent = p ? `Leave empty to use the date it was posted on Reddit (${fmt(p.created_utc)}).` : 'Leave empty to keep each post\'s own date.';
+  $('#dthint').textContent = p ? `Empty = posted date (${fmt(p.created_utc)}).` : 'Empty = each post’s own date.';
   $('#pgimg').innerHTML = (tgImgs ? '<option value="I">' + (tgImgs.length > 1 ? 'these images' : 'this image') + '</option>' : '<option value="*">the whole post</option>') + (single ? '' : Array.from({ length: n }, (_, i) => `<option value="${i}">image ${i + 1}</option>`).join(''));
   $('#pgimg').value = tgImgs ? 'I' : '*'; $('#pgimg').hidden = $('#pgin').hidden = single; $('#pglbl').textContent = tgImgs ? 'People in ' + (tgImgs.length > 1 ? 'these images' : 'this image') : single ? 'People in whole post' : 'People';
   $('#tgtitle').textContent = tgImgs ? 'Tags for image' + (tgImgs.length > 1 ? 's ' : ' ') + tgImgs.map(s => +s + 1).join(', ') : 'Tags';
   tgTI.inp.value = pgTI.inp.value = ''; $('#tgac').hidden = $('#pgac').hidden = true; tgTI.render(); pgTI.render();
-  $('#tgnamebox').hidden = !tgMergeIds; $('#tgsave').textContent = tgMergeIds ? 'Merge and save' : 'Save'; if (tgMergeIds) { $('#tgtitle').textContent = 'Merge and save'; $('#dthint').textContent = 'Leave empty to use the oldest post date.'; }
+  $('#tgnamebox').hidden = !tgMergeIds; $('#tgsave').textContent = tgMergeIds ? 'Merge and Save' : 'Save'; if (tgMergeIds) { $('#tgtitle').textContent = 'Merge and save'; $('#dthint').textContent = 'Empty = oldest post date.'; }
   $('#tgdlg').showModal(); tgTI.inp.focus();   // ready to type straight away; suggestions only appear once you type or click the box
 }
 const tgSaveGo = async () => {
@@ -2872,11 +2879,11 @@ $('#ag_go').onclick = async () => {
   const from = f === '' ? null : +f, to = t === '' ? null : +t;
   if ((f !== '' && isNaN(from)) || (t !== '' && isNaN(to))) return status('Ages must be numbers.');
   if (from == null && to == null) return status('Enter at least one age.');
-  if (from != null && to != null && from > to) return status('The first age must not be bigger than the second.');
+  if (from != null && to != null && from > to) return status('Minimum age can’t exceed maximum.');
   if (!name) return status('Give the tag a name.');
   ageRules = ageRules.filter(r => r.name.toLowerCase() !== name.toLowerCase()); ageRules.push({ name, from, to }); saveRules(); markDirty();
   $('#ag_from').value = $('#ag_to').value = $('#ag_name').value = ''; renderAgRules(); await ageSync();
-  status(Object.keys(pmeta).length ? `Age tag “${name}” applied.` : `Age tag “${name}” saved. No birthdays are saved yet: add them in Manage tags & people.`);
+  status(Object.keys(pmeta).length ? `Age tag “${name}” applied.` : `Age tag “${name}” saved. Add birthdays in Manage Tags & People.`);
 };
 $('#s_kb').onclick = () => { $('#setdlg').close(); $('#kbdlg').showModal(); };
 $('#kbdone').onclick = () => $('#kbdlg').close();
@@ -2900,14 +2907,14 @@ function filterBy(k, v) {   // show every saved post with this tag / person
 $('#gal').addEventListener('click', e => { const c = e.target.closest('.cl'); if (c) filterBy(c.dataset.fk, c.dataset.fv); });
 
 /* ===== bulk: tag many, export the selection ===== */
-$('#btag').onclick = () => { const ids = [...picks].filter(id => saved.has(id)); if (!ids.length) return status('Select some saved posts first.'); openTagDlg(null, null, ids); };
+$('#btag').onclick = () => { const ids = [...picks].filter(id => saved.has(id)); if (!ids.length) return status('Select bookmarked posts first.'); openTagDlg(null, null, ids); };
 $('#bexp').onclick = async () => {
-  const ids = new Set(picks); if (!ids.size) return status('Select some posts first.');
+  const ids = new Set(picks); if (!ids.size) return status('Select posts first.');
   const [posts, comments] = await Promise.all([tx(['posts'], 'readonly', s => s.getAll()), tx(['comments'], 'readonly', s => s.getAll())]);
   const name = `selected-posts_${stamp(new Date())}`;
   const chosen = posts.filter(p => ids.has(p.id));
   let out; try { out = await saveBlob(chosen, comments.filter(c => ids.has(c.id)), metaFor(chosen)); } catch (e) { dbg(e); return status('Export failed: ' + e.message); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(out.data); a.download = name + out.ext; a.click(); status(`Downloaded ${ids.size} posts as ${name + out.ext}.`);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(out.data); a.download = name + out.ext; a.click(); status(`Exported ${ids.size} posts to ${name + out.ext}.`);
 };
 
 /* ===== tag & people manager ===== */
@@ -2974,7 +2981,7 @@ async function tmCancel() {   // throw away everything done in this window
   saved.forEach((r, id) => { if (!tmSnap.recs.has(id)) sn.set(id, null); });
   pmeta = JSON.parse(tmSnap.pmeta); savePmeta(); ageRules = JSON.parse(tmSnap.rules); saveRules();
   if (sn.size) await restoreRecs(sn); else { updateSaveUi(); if (mode === 'saved') renderSaved(); }
-  status('Changes to tags and people were cancelled.');
+  status('Tag and people changes cancelled.');
 }
 async function renameMeta(k, old, nw) {
   const ids = [...saved.values()].filter(r => k === 'tag' ? (r.tags || []).includes(old) || Object.values(r.itags || {}).flat().includes(old) : Object.values(r.people || {}).flat().includes(old)).map(r => r.id);
@@ -3106,8 +3113,8 @@ const SSI = { pp: ico('<path d="M11 5l-7 7 7 7M20 5l-7 7 7 7"/>'), pi: ico('<pat
 document.querySelectorAll('#ssbar [data-ss]').forEach(b => { if (SSI[b.dataset.ss]) b.innerHTML = SSI[b.dataset.ss]; });
 const SS_LOOP = ico('<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>');
 function ssLoopUi() {
-  $('#sslpost').innerHTML = SS_LOOP + ' Loop all images in this post'; $('#sslpost').classList.toggle('on', SS.lpost);
-  $('#sslperson').innerHTML = SS_LOOP + (SS.lperson ? ' Looping all images of ' + esc(SS.lperson) : ' Loop all images of this person'); $('#sslperson').classList.toggle('on', !!SS.lperson);
+  $('#sslpost').innerHTML = SS_LOOP + ' Loop This Post'; $('#sslpost').classList.toggle('on', SS.lpost);
+  $('#sslperson').innerHTML = SS_LOOP + (SS.lperson ? ' Looping ' + esc(SS.lperson) : ' Loop This Person'); $('#sslperson').classList.toggle('on', !!SS.lperson);
 }
 function ssTick() {
   const el = $('#sstime'); if (!el) return;
@@ -3116,7 +3123,7 @@ function ssTick() {
 function ssMsg(t) { SS.msg = t; SS.msgT = Date.now() + 2500; ssTick(); }
 function ssStart(fromId) {   // plays whatever the saved gallery is showing right now, so the current search / tags decide what plays
   let list = (mode === 'saved' ? wallList : []).map(x => x.post).filter(p => getImages(p).length);
-  if (!list.length) return status('Nothing to play: change the search or filters so some posts with images are showing.');
+  if (!list.length) return status('Nothing to play. Change your search or filters.');
   if (SET.ssShuf) list = shuffled(list);
   SS.list = list; SS.pi = Math.max(0, list.findIndex(p => p.id === fromId)); SS.ii = 0; SS.playing = true; SS.lpost = false; SS.lperson = ''; SS.msgT = 0;
   $('#ssh').hidden = false; $('#ssh').classList.remove('idle'); $('#ssspd').value = SET.ssSpeed;
@@ -3220,25 +3227,25 @@ document.addEventListener('keydown', e => {
 /* ===== backups: weekly reminder, or a quiet automatic copy into the saves folder ===== */
 let bkMode = 'backup';
 function showBk(mode, msg) {   // every banner says what its button will do
-  bkMode = mode; $('#bkmsg').textContent = msg; $('#bknow').textContent = mode === 'load' ? 'Load backup…' : mode === 'folder' ? 'Choose folder' : 'Save now'; $('#bkbar').hidden = false;
+  bkMode = mode; $('#bkmsg').textContent = msg; $('#bknow').textContent = mode === 'load' ? 'Load Backup…' : mode === 'folder' ? 'Choose Folder' : 'Save Now'; $('#bkbar').hidden = false;
 }
 function checkBackup() {
   if (SET.backup !== 'remind' || !dirty) return; const lb = +(localStorage.getItem('avLastBackup') || 0);
   if (lb && Date.now() - lb < 7 * 864e5) return; const days = lb ? Math.floor((Date.now() - lb) / 864e5) : null;
-  showBk('backup', days == null ? 'You have saved changes that were never saved to a file.' : `You have saved changes. Your last backup was ${days} day${days === 1 ? '' : 's'} ago.`);
+  showBk('backup', days == null ? 'Changes not yet saved to a file.' : `Unsaved changes. Last backup ${days} day${days === 1 ? '' : 's'} ago.`);
 }
 $('#bklater').onclick = () => { $('#bkbar').hidden = true; };
 async function autoBackup() {
   if (SET.backup !== 'auto' || !dirty || !window.showDirectoryPicker) return;
   try {
     const dir = await hget();
-    if (!dir || (await dir.queryPermission({ mode: 'readwrite' })) !== 'granted') { showBk('backup', 'Automatic backup needs the saves folder again: press Save now once and it will work from then on.'); return; }
+    if (!dir || (await dir.queryPermission({ mode: 'readwrite' })) !== 'granted') { showBk('backup', 'Auto-backup needs folder access. Press Save Now once.'); return; }
     const [posts, comments] = await Promise.all([tx(['posts'], 'readonly', s => s.getAll()), tx(['comments'], 'readonly', s => s.getAll())]);
     const out = await saveBlob(posts, comments), name = `autosave_${stamp(new Date())}${out.ext}`;
     const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(out.data); await w.close();
     clearDirty(); const names = []; for await (const [n] of dir.entries()) if (/^autosave_.*\.json\.gz$/.test(n)) names.push(n);
     names.sort(); while (names.length > 10) await dir.removeEntry(names.shift());   // keeps the 10 newest automatic copies; your own exports are never touched
-    status(`Backed up automatically to “${dir.name}/${name}”.`);
+    status(`Auto-backup saved: “${dir.name}/${name}”.`);
   } catch (e) { dbg(e); }
 }
 const ago = ms => { const d = Math.floor((Date.now() - ms) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
@@ -3247,20 +3254,19 @@ async function checkSavesFolder() {   // is the saves folder still where we left
   if (window.showDirectoryPicker) {
     try {
       const dir = await hget();
-      if (!dir) parts.push('No saves folder chosen yet.');
+      if (!dir) { /* nothing to report yet */ }
       else if ((await dir.queryPermission({ mode: 'readwrite' })) === 'granted') { await dir.entries().next(); const was = localStorage.getItem('avDirName'); parts.push(was && was !== dir.name ? `Saves folder is now “${dir.name}” (it was “${was}”).` : `Saves folder: “${dir.name}”.`); localStorage.setItem('avDirName', dir.name); }
-      else parts.push(`Saves folder “${dir.name}”: press Save and allow access.`);
-    } catch (e) { bad = true; parts.push('The saves folder can’t be reached: it may have been moved, renamed or deleted. Choose it again.'); }
+      else parts.push(`Saves folder “${dir.name}”: press Save to allow access.`);
+    } catch (e) { bad = true; parts.push('Saves folder not found. Choose it again.'); }
   }
-  parts.push(lb ? `Last backup: ${ago(lb)}.` : 'No backup file saved yet.');
-  try { if (navigator.storage && navigator.storage.persisted && !(await navigator.storage.persisted())) parts.push('The browser may clear this page’s data if disk space runs low.'); } catch (e) { dbg(e); }
-  line.innerHTML = parts.map(p => `<div>${esc(p)}</div>`).join(''); line.classList.toggle('bad', bad);
-  if (bad && window.showDirectoryPicker) showBk('folder', 'Your saves folder can’t be found any more (moved, renamed or deleted). Choose it again so backups keep working.');
+  if (lb) parts.push(`Last backup: ${ago(lb)}.`);
+  line.innerHTML = `<div class="bkn">${saved.size} Bookmarked Post${saved.size === 1 ? '' : 's'}</div>` + parts.map(p => `<div>${esc(p)}</div>`).join(''); line.classList.toggle('bad', bad);
+  if (bad && window.showDirectoryPicker) showBk('folder', 'Saves folder not found. Choose it again.');
 }
-$('#bknow').onclick = async () => { $('#bkbar').hidden = true; if (bkMode === 'load') $('#imbtn').click(); else if (bkMode === 'folder') { try { const d = await pickSaves(); status(`Saves will now go into “${d.name}”.`); localStorage.setItem('avDirName', d.name); } catch (e) { dbg(e); } bkMode = 'backup'; $('#bknow').textContent = 'Save now'; checkSavesFolder(); } else await exportSaved(); };
+$('#bknow').onclick = async () => { $('#bkbar').hidden = true; if (bkMode === 'load') $('#imbtn').click(); else if (bkMode === 'folder') { try { const d = await pickSaves(); status(`Saves folder: “${d.name}”.`); localStorage.setItem('avDirName', d.name); } catch (e) { dbg(e); } bkMode = 'backup'; $('#bknow').textContent = 'Save Now'; checkSavesFolder(); } else await exportSaved(); };
 function checkMoved() {   // the page was opened from a different place than last time, and the library looks empty
   try { const last = localStorage.getItem('avHref'); localStorage.setItem('avHref', location.href); const lb = +(localStorage.getItem('avLastBackup') || 0);
-    if (last && last !== location.href && !saved.size && lb) showBk('load', `This page was opened from a different location than last time and your library is empty. Your last backup was ${ago(lb)}: load it to get your bookmarks back.`); } catch (e) { dbg(e); }
+    if (last && last !== location.href && !saved.size && lb) showBk('load', `Your library is empty at this new address. Load your last backup (${ago(lb)}).`); } catch (e) { dbg(e); }
 }
 document.querySelector('#iesum').parentElement.addEventListener('toggle', e => { if (e.target.open) checkSavesFolder(); });
 setTimeout(() => { checkBackup(); checkMoved(); checkSavesFolder(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { dbg(e); } }, 2500);
@@ -3275,7 +3281,7 @@ $('#gal').addEventListener('change', e => {   // cake menu: show / hide ages for
   savePmeta(); markDirty(); const y = $('#gal').scrollTop; renderPost(cur.post); $('#gal').scrollTop = y; const d = $('#pmage'); if (d) d.open = true;
 });
 
-$('#bmall').innerHTML = bmSvg(false) + ' Bookmark all with images…';
+$('#bmall').innerHTML = bmSvg(false) + ' Bookmark All with Images…';
 $('#gal').addEventListener('click', e => {   // cake button: show / hide ages and birthdays under the images
   const b = e.target.closest('#pmage'); if (!b || !cur.post) return; const r = saved.get(cur.id); if (!r) return;
   const ns = [...new Set(Object.values(r.people || {}).flat())].filter(n => bdayOf(n)), on = ns.some(n => !(pmeta[n.toLowerCase()] || {}).h);
