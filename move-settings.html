@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Archive Viewer: move settings</title>
+<style>:root{color-scheme:dark}body{max-width:640px;margin:0 auto;padding:16px;background:#000;color:#e6e8ea;font:15px/1.5 system-ui,sans-serif}button{font:inherit;padding:8px 16px;border-radius:20px;border:1px solid #555;background:#222528;color:inherit;cursor:pointer}</style>
+</head>
+<body>
+<h1 style="font-size:20px">Move your settings</h1>
+<div id="exp" hidden><p>Downloads your webapp settings as <b>av-settings.json</b>. It holds your recent searches, so keep it private.</p><button id="go">Export my settings</button></div>
+<div id="imp" hidden><p>Choose your <b>av-settings.json</b>. It replaces the settings on this site. Do this <b>before</b> loading your save, and close other tabs of this site first.</p><input type="file" id="file" accept=".json,application/json"></div>
+<p id="msg"></p>
+<script>
+'use strict';
+const KEYS = 'ageRules avSettings avTurboAr badImg colW commentScale delSlots descOpen eqH2 expOn fullRatio2 hdel histV hnoimg infOn2 kwlocal lastFolder lastQ lastSearch listV peopleMeta pinnedSearches recentQ recentSearches recentSubs recentUsers sfields showTitles tagRecent wallV wallView2 zoomV'.split(' '), $ = s => document.querySelector(s), say = t => { $('#msg').textContent = t; };
+$(location.protocol === 'file:' ? '#exp' : '#imp').hidden = false;
+$('#go').onclick = () => {
+  const o = {}; KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) o[k] = v; });
+  const n = Object.keys(o).length; if (!n) return say('No settings found. Open this file from the folder holding your webapp, in the same browser.');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'av-settings', v: 1, settings: o })], { type: 'application/json' })); a.download = 'av-settings.json'; a.click();
+  say(`Exported ${n} settings.`);
+};
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (j.app !== 'av-settings' || !j.settings) throw new Error('That is not a settings file.');
+    const names = KEYS.filter(k => typeof j.settings[k] === 'string'); names.forEach(k => localStorage.setItem(k, j.settings[k]));
+    say(`Installed ${names.length} settings. You can now open the app and load your save.`);
+  } catch (err) { say('Could not install: ' + err.message); }
+  e.target.value = '';
+};
+</script>
+</body>
+</html>

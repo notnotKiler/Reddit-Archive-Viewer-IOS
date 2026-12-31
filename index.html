@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Archive Viewer</title>
+<style>html{background:#000}</style>
+<script>
+// phones (and iPads) get the viewer, computers get the full webapp; ?view=mobile or ?view=desktop overrides
+(function () {
+  var view = new URLSearchParams(location.search).get('view'), ua = navigator.userAgent;
+  var phone = (navigator.userAgentData && navigator.userAgentData.mobile) || /iPhone|iPod|iPad|Android.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var mobile = view === 'mobile' || (view !== 'desktop' && phone);
+  location.replace((mobile ? 'mobile.html' : 'desktop.html') + location.search + location.hash);
+})();
+</script>
+</head>
+<body></body>
+</html>

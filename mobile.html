@@ -1,0 +1,67 @@
+<!-- Archive Viewer · version 9.0 · 31 Dec 2026 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Archive">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB+klEQVR4Xu3dMYrCUBRA0XGwVmQqZx3ufwWuQysLdzCdGDCEC99J4Tl1FH4I96Xxudkdfr7glW+3hTkeDjwcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdNv+kWX30235onH258nPfY/H33Hfvex6vTxftO7ZxzJWMFbolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+Wg2+wOk21r8GCsYKzQKQfKQfeWDcafvEN43bOPZaxgrNApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykFngzHKQeedA+WgUw5mvWWD8f10+89bvj9P/hVk3R3C6559LOXAOwedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51yoBx0NhijHHTeOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUg1l/LpMdM5SslNEAAAAASUVORK5CYII=">
+<title>Archive Viewer</title>
+<link rel="stylesheet" href="mobile.css?v=33.0-9.0">
+</head>
+<body>
+<div id="app" hidden>
+  <header id="hdr">
+    <div id="hrow">
+      <div class="tin" id="ti"><button type="button" class="qb" id="qback" aria-label="Back"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 6L3.5 12l7 6M4 12h13.5"/></svg></button><span class="sg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7L21 21"/></svg></span><span class="ph" id="ph"></span><input class="tinp" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="tx" id="qx" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <button class="ib" id="vb" aria-label="Switch grid and single column"></button>
+      <button class="ib" id="mb" aria-label="Filters and sorting"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 3.75h19.5L14.4 12.9v7.5l-4.8-2.7v-4.8z"/></svg></button>
+    </div>
+        <div id="sug" hidden></div>
+  </header>
+  <main><div id="grid"></div><div id="feed" hidden></div><div id="sent"></div><div class="none" id="none" hidden>No posts match.</div></main>
+</div>
+
+<div id="empty" hidden>
+  <h1>Archive Viewer</h1>
+  <p>Load your backup file once. It is kept inside this app on your phone and nothing is sent anywhere.</p>
+  <label class="big" for="file">Choose backup file</label>
+  <input type="file" id="file" accept=".json,.gz,application/json,application/gzip,application/x-gzip" hidden>
+  <div id="prog" hidden><div class="bar"><i></i></div><p class="mu" id="progt"></p></div>
+</div>
+
+<section id="post" aria-hidden="true">
+  <div id="pnav"><button class="ib" id="pback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t"></div></div>
+  <div id="pscroll"></div>
+</section>
+<section id="vw" aria-hidden="true">
+  <div class="vslides" id="vslides"></div>
+    <div class="vg"></div>
+  <button class="vx" id="vx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="vpill" id="vpill" hidden><span class="vcnt" id="vcnt"></span><div class="dots vdots" id="vdots"></div></div>
+  <div class="vscr" id="vscr" hidden><i></i></div>
+  <button class="vsnd" id="vsnd" aria-label="Sound" hidden></button>
+  <div class="vcap" id="vcap"></div>
+  <button class="vcb" id="vcb" aria-label="Comments"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></button>
+  <div id="vsheet"><div class="grab"></div><div class="vsh"><div id="vshc"></div><h2 id="vsht"></h2></div><div class="vsc cwrap" id="vsc"></div></div>
+</section>
+<section id="setp" aria-hidden="true"><div id="setnav"><button class="ib" id="setback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">Settings</div></div><div id="setc"></div></section>
+<nav id="dock" class="off" aria-label="Pages"><button data-go="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z"/></svg></button><button data-go="grid" aria-label="Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button data-go="feed" aria-label="Single"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></button></nav>
+<div id="sheetwrap" hidden><div id="sheetbg"></div><div id="sheet"><div id="shg"><i></i></div><div id="shs"></div></div></div>
+<input type="file" id="file2" accept=".json,.gz,application/json,application/gzip,application/x-gzip" hidden>
+<div id="toast" hidden></div>
+<div id="peek" hidden></div>
+<div id="imenu" hidden></div>
+<button class="ib" id="up" aria-label="Back to top"></button>
+
+<script src="common.js?v=33.0-9.0"></script>
+<script src="media.js?v=33.0-9.0"></script>
+<script src="format.js?v=33.0-9.0"></script>
+<script src="mobile.js?v=33.0-9.0"></script>
+</body>
+</html>
