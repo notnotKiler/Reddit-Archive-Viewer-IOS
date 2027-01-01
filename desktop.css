@@ -793,3 +793,23 @@ svg.by-text{position:relative;top:1px}   /* icons beside words sit 1 px lower; i
 :is(#top,#open,#bknow,#tmupdgo):not(:disabled):hover,dialog .dact>button:not(.sec):not(:disabled):hover{border-color:var(--ac)!important;box-shadow:var(--ring-a)!important}
 header #savedb:hover,header #retb:hover,header #rsb:hover,header #wallb:hover{border-color:var(--ac)!important;box-shadow:0 0 6px rgba(255,69,0,.55)!important}
 .ib,.modw button{border-radius:50%}
+
+/* version 36.0: autotags */
+#setdlg .spane[data-pane=t]{contain:size;overflow-y:auto;padding-right:4px}
+.atcard{border:1px solid var(--bd);border-radius:var(--r);padding:8px 12px;display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.atcard.built{border-color:var(--ag);background:rgba(234,179,8,.08)}
+.atcard.off .tagchip,.atcard.off>.meta{opacity:.45}
+.atcard .tagchip{margin:0}
+.atbtns{display:flex;flex-wrap:wrap;gap:8px}
+#ag_unk{height:var(--ctl);width:150px}
+#atdlg{width:min(520px,94vw);max-width:none;max-height:92vh;overflow:auto}
+#atdlg .shead .meta{font-weight:400;margin-left:8px}
+#atdlg .sline input{height:var(--ctl)}#at_from,#at_to{width:72px}
+.atrow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.atw{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atrow .seg button{padding:0 10px;font-size:12px}
+.atrow .atx{width:var(--ctl);padding:0;flex:0 0 var(--ctl);border-radius:50%}
+.atpv{margin-top:12px;font-size:14px}
+.atfound{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.atfound span{border:1px solid var(--bd);border-radius:999px;padding:2px 8px;font-size:12px}
+.atfound i,.atcard .meta i{color:var(--mu);font-style:normal;opacity:.8}

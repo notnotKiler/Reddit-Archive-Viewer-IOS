@@ -1,6 +1,6 @@
 /* Archive Viewer: the phone view always opens without a connection; pictures are only saved when the setting is on */
-const APP = 'av2-app-33.0-9.0', IMG = 'av2-img', CFG = 'av2-cfg', MAXIMG = 900;
-const FILES = ['./', 'index.html', 'mobile.html', 'mobile.css?v=33.0-9.0', 'common.js?v=33.0-9.0', 'media.js?v=33.0-9.0', 'format.js?v=33.0-9.0', 'mobile.js?v=33.0-9.0'];
+const APP = 'av2-app-36.0-10.0', IMG = 'av2-img', CFG = 'av2-cfg', MAXIMG = 900;
+const FILES = ['./', 'index.html', 'mobile.html', 'mobile.css?v=33.0-9.0', 'common.js?v=33.0-9.0', 'media.js?v=33.0-9.0', 'format.js?v=33.0-9.0', 'mobile.js?v=36.0-10.0'];
 let imgOn = null, puts = 0;
 const cfg = () => caches.open(CFG);
 cfg().then(c => c.match('img')).then(m => m ? m.text() : '0').then(t => { imgOn = t === '1'; }).catch(() => { imgOn = false; });

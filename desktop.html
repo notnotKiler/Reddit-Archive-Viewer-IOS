@@ -1,11 +1,11 @@
-<!-- Version 35.2 · 1 Jan 2027 -->
+<!-- Version 36.0 · 1 Jan 2027 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Archive Viewer (Arctic Shift)</title>
-<link rel="stylesheet" href="desktop.css?v=35.2-9.0">
+<link rel="stylesheet" href="desktop.css?v=36.0-10.0">
 </head>
 <body>
 <header>
@@ -129,27 +129,20 @@
   <div class="spane" data-pane="t">
     <div class="shead">Library</div>
     <button id="s_tm" class="sec wide">Manage Tags &amp; People…</button>
-    <div class="tgrow">
-      <details class="menu l"><summary>Word Suggestions</summary><div class="pop">
-        <div class="meta">Words that suggest a tag, e.g. “Caps” → Cap.</div>
-        <div class="sline"><input id="a_w" placeholder="Word" style="flex:1;min-width:80px"> → <div class="acw" style="flex:1;min-width:110px"><div class="tin" id="ati"><input class="tinp" placeholder="Existing tag" autocomplete="off"></div><div class="acs" id="aac" hidden></div></div><button id="aadd" class="sec" type="button">Add</button></div>
+    <div class="shead">Autotags</div>
+    <div class="atcard built"><label class="srow"><b class="tagchip age"><span class="tt">Long Comment</span></b><input type="checkbox" class="sw" id="s_lc" checked></label>
+      <label class="srow"><span>A Comment Longer Than</span><span class="sval"><input id="s_lcn" type="number" min="1"><span class="meta">characters</span></span></label><div id="at_rlc"></div></div>
+    <div class="atcard built"><label class="srow"><b class="tagchip age"><span class="tt">Video</span></b><input type="checkbox" class="sw" id="s_vid"></label>
+      <div class="meta">Posts with a video or GIF.</div><div id="at_rvid"></div></div>
+    <div class="atcard"><label class="srow"><span>Tag for Unknown Dates</span><input id="ag_unk" placeholder="Age Unknown"></label></div>
+    <div class="slab">Your Autotags</div>
+    <div id="atlist"></div>
+    <button id="at_new" type="button" class="sec wide">+ New Autotag</button>
+    <div class="shead">Suggestions (You Confirm)</div>
+    <div class="meta">Words that propose a tag when you open the tag box, e.g. “Caps” → Cap.</div>
+    <div class="sline"><input id="a_w" placeholder="Word" style="flex:1;min-width:80px"> → <div class="acw" style="flex:1;min-width:110px"><div class="tin" id="ati"><input class="tinp" placeholder="Existing tag" autocomplete="off"></div><div class="acs" id="aac" hidden></div></div><button id="aadd" class="sec" type="button">Add</button></div>
         <div id="alist" class="tgl"></div>
-      </div></details>
-      <details class="menu l"><summary>Age Tags</summary><div class="pop">
-        <div class="slab">Tag People by Age</div>
-        <div class="sline">Aged <input id="ag_from" size="3" inputmode="numeric" placeholder="from" style="width:56px"> to <input id="ag_to" size="3" inputmode="numeric" placeholder="to" style="width:56px"> years</div>
-        <div class="sline"><input id="ag_name" placeholder="Tag name" style="flex:1;min-width:110px"><button id="ag_go" class="sec">Apply</button></div>
-        <div class="slab">Unknown Dates</div>
-        <div class="sline"><input id="ag_unk" style="flex:1;min-width:110px" placeholder="Age Unknown"></div>
-        <div class="meta">Blank = no limit. Add birthdays in Manage Tags &amp; People.</div>
-        <div id="agrules"></div>
-      </div></details>
-    </div>
-    <div class="shead">Auto-Tagging</div>
-    <label class="srow"><span>Videos and GIFs</span><input type="checkbox" class="sw" id="s_vid"></label>
-    <label class="srow"><span>Long Comments</span><input type="checkbox" class="sw" id="s_lc" checked></label>
-    <label class="srow"><span>Long Means Over</span><span class="sval"><input id="s_lcn" type="number" min="1"><span class="meta">characters</span></span></label>
-    <div class="meta">Suggests existing tags and people (marked ?) on first tagging.</div>
+      
   </div>
   <div class="spane fmw" data-pane="f">
     <div class="shead">Backup</div>
@@ -165,7 +158,18 @@
     <button id="s_kb" class="sec wide">Keyboard Shortcuts…</button>
   </div>
   </div>
-  <div class="bar dact"><span class="meta" id="ver">Version 35.2 · 1 Jan 2027</span><button id="s_done">Done</button></div></dialog>
+  <div class="bar dact"><span class="meta" id="ver">Version 36.0 · 1 Jan 2027</span><button id="s_done">Done</button></div></dialog>
+<dialog id="atdlg"><b>Autotag</b><div id="at_name"></div>
+  <div class="shead">Words <span class="meta">any one of them</span></div>
+  <div class="sline"><input id="at_kw" placeholder="Word or phrase" autocomplete="off" style="flex:1"><button type="button" class="sec" id="at_kwadd">Add</button></div>
+  <div id="at_kwl"></div>
+  <div class="shead">Except <span class="meta">these are ignored</span></div>
+  <div class="sline"><input id="at_ex" placeholder="e.g. White House" autocomplete="off" style="flex:1"><button type="button" class="sec" id="at_exadd">Add</button></div>
+  <div id="at_exl"></div>
+  <div class="shead">Age <span class="meta">when the picture was posted; blank = no limit</span></div>
+  <div class="sline">Aged <input id="at_from" inputmode="numeric" placeholder="from"> to <input id="at_to" inputmode="numeric" placeholder="to"> years</div>
+  <div id="at_pv" class="atpv"></div><div id="at_err" class="meta"></div>
+  <div class="bar dact"><button type="button" id="at_cancel" class="sec">Cancel</button><button type="button" id="at_save">Save Autotag</button></div></dialog>
 <dialog id="tmdlg"><b>Tags &amp; People</b>
   <div class="bar" style="margin:8px 0"><input id="tmq" placeholder="Find…" style="width:100%"></div>
   <div id="tmupd" class="tmupd" hidden><span id="tmupdt" class="meta"></span><button id="tmupdgo" type="button" title="Apply the tag changes to these people’s posts">Update Post Tags?</button></div>
@@ -190,6 +194,6 @@
 <script src="media.js?v=33.0-9.0"></script>
 <script src="format.js?v=33.0-9.0"></script>
 <script src="format-write.js?v=33.0-9.0"></script>
-<script src="desktop.js?v=35.2-9.0"></script>
+<script src="desktop.js?v=36.0-10.0"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ function ago(u) { if (!u) return ''; const s = Math.max(0, Date.now() / 1000 - u
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, ms); }
 
 /* ---------- icons ---------- */
-const VER = '9.0', PUB = '31 Dec 2026';
+const VER = '10.0', PUB = '1 Jan 2027';
 const IC = {
   upv: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   cmv: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
@@ -142,7 +142,7 @@ function ageHtml(r, slot) {
 
 /* ---------- tags, chips, search ---------- */
 const unkName = 'Age Unknown';
-const isAgeTag = t => RULES.some(r => String(r.name).toLowerCase() === String(t).toLowerCase()) || String(t).toLowerCase() === unkName.toLowerCase() || String(t).toLowerCase() === 'long comment';
+const isAgeTag = t => RULES.some(r => String(r.name).toLowerCase() === String(t).toLowerCase()) || String(t).toLowerCase() === unkName.toLowerCase() || ['long comment', 'video'].includes(String(t).toLowerCase());
 const isFavT = t => String(t).toLowerCase() === 'favourite';
 const chip = (t, kind, extra, neg, plus, part) => (kind = kind || (isFavT(t) ? 'favt' : ''), `<span class="tagchip${kind ? ' ' + kind : ''}${neg ? ' neg' : ''}${plus ? ' plus' : ''}${part ? ' part' : ''}${!kind && isAgeTag(t) ? ' age' : ''}">${kind === 'person' ? IC.user : kind === 'favt' ? IC.favs : ''}<span class="tt">${esc(t)}</span>${extra || ''}</span>`);
 const chipText = it => (it.neg ? '− ' : it.plus ? '+ ' : '') + (it.k === 'sub' ? 'r/' : it.k === 'user' ? 'u/' : it.k === 'folder' ? 'F:' : '') + it.v;
