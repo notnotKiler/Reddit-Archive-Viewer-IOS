@@ -580,7 +580,7 @@ header{position:relative}
 /* ---- round 13: one look for icons, hover / focus, dark-mode contrast, spacing grid ----
    Naming rule for new classes: scope them (".bar.nw", "#app.rkm") or give them a distinctive name;
    never reuse a short generic word that an older rule might already style (that caused the grey-text bug). */
-:root{--u:4px;--ctl:32px;--ring-a:0 0 0 2px rgba(255,69,0,.35);--ring-n:0 0 0 2px rgba(230,232,234,.22)}
+:root{--u:4px;--ctl:32px;--ring-a:0 0 6px rgba(255,69,0,.5);--ring-n:0 0 6px rgba(230,232,234,.25)}
 ::placeholder{color:var(--mu);opacity:1}
 .err,p.err{color:var(--err)}
 /* icons: same stroke weight (1.6 px on screen, any size), round ends, three sizes */
@@ -741,8 +741,8 @@ header #savedb,header #retb,header #rsb{gap:4px}
 :root{--err:#ff6b70;--warn:#e0a030}
 input[type=checkbox],input[type=radio]{accent-color:var(--hv)}
 /* orange outline buttons: one weight, one glow */
-header #savedb,header #retb,header #rsb,#wallb,#wallb.on{background:var(--card);color:var(--tx);border:1px solid var(--ac);box-shadow:0 0 0 2px rgba(255,69,0,.25)}
-header #savedb:hover,header #retb:hover,header #rsb:hover,header #wallb:hover{background:var(--card);border-color:var(--ac);box-shadow:0 0 0 2px rgba(255,69,0,.45)}
+header #savedb,header #retb,header #rsb,#wallb,#wallb.on{background:var(--card);color:var(--tx);border:1px solid var(--ac);box-shadow:0 0 6px rgba(255,69,0,.38)}
+header #savedb:hover,header #retb:hover,header #rsb:hover,header #wallb:hover{background:var(--card);border-color:var(--ac);box-shadow:0 0 6px rgba(255,69,0,.55)}
 /* every text button is as tall as the header's second row */
 dialog button:not(.ib):not(.tx):not(.sddo):not(.tpk),.menu .pop button:not(.sddo),.seg button,.zpill,.gctl button,#pview button{min-height:var(--ctl)}
 .seg button,.zpill{height:var(--ctl);border-radius:999px}.seg button{border-radius:0}.seg button:first-child{border-radius:999px 0 0 999px}.seg button:last-child{border-radius:0 999px 999px 0}
@@ -784,3 +784,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible,tex
 button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible,.sddb:focus-visible{outline:1.5px solid var(--hv);outline-offset:0}
 .throw.drop{outline:2px dashed var(--hv)}
 #thdlg.drag{outline:3px dashed var(--hv)}
+
+/* ---- version 35.2 ---- */
+svg.by-text{position:relative;top:1px}   /* icons beside words sit 1 px lower; icons alone in a round button stay put */
+/* one hover look for every button: grey edge + soft grey glow */
+:is(button,summary,.gbtn,.sddb):not(:disabled):not(.tx):not(.x):not(.cpin):not(.sddo):not(.acr button):not(.tagchip button):hover{border-color:var(--mu)!important;box-shadow:var(--ring-n)!important}
+/* orange buttons keep an orange edge and glow */
+:is(#top,#open,#bknow,#tmupdgo):not(:disabled):hover,dialog .dact>button:not(.sec):not(:disabled):hover{border-color:var(--ac)!important;box-shadow:var(--ring-a)!important}
+header #savedb:hover,header #retb:hover,header #rsb:hover,header #wallb:hover{border-color:var(--ac)!important;box-shadow:0 0 6px rgba(255,69,0,.55)!important}
+.ib,.modw button{border-radius:50%}
