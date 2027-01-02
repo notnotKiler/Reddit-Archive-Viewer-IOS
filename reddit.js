@@ -58,6 +58,7 @@ async function resolveThread(id, res) {
 }
 
 const avThread = async id => resolveThread(id, await avCall('thread', id));
+const avBm = r => r.bm ?? true;
 const avHave = id => saved.has(id) || [...saved.values()].some(r => r.post?.merged?.parts.some(p => p.id === id));
 
 // Bookmark whatever the extension has queued. One tab at a time; an item leaves the queue only once written.
@@ -74,8 +75,13 @@ async function avDrain() {
         avAgain = false;
         for (const it of (await avCall('queue')).items || []) {
           try {
-            const id = it.id; let fail = false;
-            if (!avHave(id)) {
+            const id = it.id, rec = saved.get(id); let fail = false;
+            if (it.remove) {   // same as the Bookmark button: tags, folders and notes are kept
+              if (rec) { if (await setFlags([id], { bm: false }, null, true) === undefined) continue; }
+              else fail = avHave(id);   // part of a merged post
+            } else if (rec && !avBm(rec) && !it.sync) {
+              if (!await setFlags([id], { bm: true }, null, true)) continue;
+            } else if (!avHave(id)) {
               const t = await resolveThread(id, it.res);
               if (!t) { if (!it.sync) continue; fail = true; }
               else {
@@ -96,15 +102,52 @@ async function avDrain() {
 }
 function avLater() {   // one redraw and one toast per burst
   clearTimeout(avTimer);
-  avTimer = setTimeout(() => { if (mode === 'saved') renderSaved(); toast(`Archived ${avNew} post${avNew === 1 ? '' : 's'}`); avNew = 0; }, 4000);
+  avTimer = setTimeout(() => { if (mode === 'saved') renderSaved(); toast(`Archived ${avNew} Post${avNew === 1 ? '' : 's'}`); avNew = 0; }, 4000);
 }
 // tell the extension what is already archived, so its icon can show it
 let avSent = null;
 async function avReport() {
   if (!avOn()) return;
   await savedReady;
-  const ids = [...saved.values()].flatMap(r => [r.id, ...(r.post?.merged?.parts || []).map(p => p.id)]), key = ids.join();
+  const ids = [...saved.values()].filter(avBm).flatMap(r => [r.id, ...(r.post?.merged?.parts || []).map(p => p.id)]), key = ids.join();
   if (key !== avSent && (await avCall('have', ids)).ok) avSent = key;
 }
 window.addEventListener('load', () => { avDrain(); setInterval(avReport, 5000); });
 window.addEventListener('focus', avDrain);
+
+// Settings > Extensions, added only when the extension is installed. Changes apply at once (Cancel does not undo them).
+function avSettings() {
+  const tabs = $('#setdlg .stabs'); if (!avOn() || !tabs) return;
+  tabs.insertAdjacentHTML('beforeend', '<button type="button" class="sec" data-tab="x">Extensions</button>');
+  $('#setdlg .spanes').insertAdjacentHTML('beforeend', `<div class="spane fmw" data-pane="x">
+    <div class="shead">Saving</div>
+    <button type="button" class="sec wide" data-av="sync" title="Bulk fetching can get a Reddit account rate limited or flagged"></button>
+    <button type="button" class="sec wide" data-av="autoOpen"></button>
+    <div class="shead">Tools</div>
+    <button type="button" class="sec wide" data-av="now">Sync Now</button>
+    <button type="button" class="sec wide" data-av="test">Test Reddit Connection</button>
+    <button type="button" class="sec wide" data-av="reset">Reset Sync History</button>
+    <div class="shead">Status</div>
+    <div class="meta" id="avmsg"></div><div class="meta" id="avstat" style="white-space:pre-line"></div></div>`);
+  const pane = $('#setdlg [data-pane="x"]'), btn = k => pane.querySelector(`[data-av="${k}"]`), labels = { sync: 'Auto-Sync Saved Posts on Reddit', autoOpen: 'Open Webapp in Background' };
+  let state = {}, armed = false;
+  const refresh = async () => {
+    const r = await avCall('status'); state = r;
+    for (const k in labels) { btn(k).textContent = `${labels[k]}: ${r[k] ? 'On' : 'Off'}`; btn(k).classList.toggle('on', !!r[k]); }
+    $('#avstat').textContent = r.note || 'Reload the Extension, Then Refresh This Page';
+  };
+  pane.addEventListener('click', async e => {
+    const k = e.target.closest('[data-av]')?.dataset.av; if (!k) return;
+    const say = t => { $('#avmsg').textContent = t; };
+    if (k === 'reset' && !armed) { armed = true; return say('Press Again to Reset. Posts You Removed Could Be Added Again.'); }
+    armed = false; say(k === 'test' ? 'Testing…' : '');
+    const r = await avCall(k, k in labels ? !state[k] : undefined);
+    if (k === 'test') say(r.ok ? r.note : 'Not Working: ' + r.why);
+    else if (k === 'now') say(state.sync ? 'Syncing…' : 'Turn On Auto-Sync First');
+    else if (k === 'reset') say('Sync History Cleared');
+    refresh();
+  });
+  refresh(); setInterval(() => { if ($('#setdlg').open && pane.classList.contains('on')) refresh(); }, 2000);
+  tabs.lastElementChild.addEventListener('click', refresh);
+}
+window.addEventListener('load', avSettings);
