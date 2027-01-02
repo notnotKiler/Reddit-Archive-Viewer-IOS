@@ -1,11 +1,11 @@
-<!-- Version 36.0 · 1 Jan 2027 -->
+<!-- Version 38.0 · 2 Jan 2027 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Archive Viewer (Arctic Shift)</title>
-<link rel="stylesheet" href="desktop.css?v=36.0-10.0">
+<link rel="stylesheet" href="desktop.css?v=38.0-10.0">
 </head>
 <body>
 <header>
@@ -44,7 +44,7 @@
   <div class="bar" style="margin:0"><div id="status" style="flex:1">Paste a post link, or enter a subreddit or username.</div><span class="meta" title="Keyboard shortcuts">← → switch post · B bookmark · F favourite</span></div>
 <div id="scanbar" hidden></div></header>
 <div id="stbar" class="stbar" hidden role="alert"><span id="sttxt"></span><button id="stx" class="sec" type="button">Dismiss</button></div>
-<div id="bkbar" hidden><span id="bkmsg"></span><button id="bknow">Save Now</button><button id="bklater" class="sec">Later</button></div>
+<div id="bkbar" hidden><span id="bkmsg"></span><button id="bknow">Load Save…</button><button id="bklater" class="sec">Later</button></div>
 <div id="app">
   <aside id="list"><div id="pview"><div class="pgrp"><div class="slab">This Post</div><button id="save" class="sec pb"></button><button id="fav" class="sec pb"></button><button id="folder" class="sec pb fbtn" title="Put this post in one or more folders"></button><button id="lastf" class="sec pb" hidden></button></div><div class="pgrp"><div class="slab">Organise</div><button id="tags" class="sec pb fbtn" title="Tag this post, or tag the people who appear in its images"></button><button id="note" class="sec pb"></button></div><div class="pgrp"><div class="slab">Images &amp; Comments</div><button id="thumb" class="sec pb"></button><button id="rdp" class="sec pb" title="Get live images from Reddit"></button><button id="cselb" class="sec pb" type="button" hidden title="Remove comments from your bookmarked copy">Select Comments to Delete</button><button id="cselall" class="sec pb" type="button" hidden>Select All Comments</button><button id="cseldel" class="sec pb" type="button" hidden disabled>Delete Selected (0)</button><button id="rstinfo" class="sec pb" hidden title="Restore deleted comments">Restore Information</button><button id="rfc" class="sec pb" title="Re-fetch comments"></button><div id="thnote" class="pact"></div></div></div><div id="ltool" class="bar"><button id="selb" class="sec" title="Or just hold Shift (or Ctrl) and click posts">Select Multiple</button><input id="lz" type="range" min="0" max="100" style="width:70px" title="Preview size (or hold Ctrl and scroll over the list)"><span id="rtools" class="bar" style="margin:0"><button id="bmall" class="sec" title="Bookmark every scanned post that has images into a folder">Bookmark All with Images…</button><details id="subf" class="menu l" hidden><summary>Subreddits <b data-i="chv"></b></summary><div class="pop" id="subpop"></div></details><label class="meta"><input type="checkbox" id="onlyimg"> Only with Images</label></span></div><div id="bulk" class="bar" hidden>
     <b id="bcount">0 selected</b>
@@ -110,7 +110,7 @@
   <div class="bar dact"><button id="ntsave">Save</button><button id="ntclear" class="sec">Delete Note</button><button id="ntcancel" class="sec">Cancel</button></div></dialog>
 <dialog id="cfdlg"><div id="cfmsg"></div><input id="cfin" autocomplete="off" hidden><div class="bar dact"><button id="cfno" class="sec">Cancel</button><button id="cfyes">OK</button></div></dialog>
 <dialog id="setdlg"><b>Settings</b>
-  <span class="seg stabs"><button type="button" class="sec on" data-tab="g">Graphics</button><button type="button" class="sec" data-tab="t">Tags</button><button type="button" class="sec" data-tab="f">Files</button></span>
+  <div class="stabs"><button type="button" class="sec on" data-tab="g">Graphics</button><button type="button" class="sec" data-tab="t">Tags</button><button type="button" class="sec" data-tab="f">Files</button></div>
   <div class="spanes">
   <div class="spane on" data-pane="g">
     <div class="shead">Gallery</div>
@@ -118,7 +118,7 @@
     <label class="srow"><span>Hide Missing Images</span><input type="checkbox" class="sw" id="s_hm"></label>
     <div class="srow"><span>Tile Spacing</span><span class="seg" data-for="s_den"><button type="button" class="sec" data-v="normal">Comfortable</button><button type="button" class="sec" data-v="compact">Compact</button></span><select id="s_den" data-seg hidden><option value="normal">Comfortable</option><option value="compact">Compact</option></select></div>
     <div class="shead">Slideshow</div>
-    <label class="srow"><span>Seconds per Image</span><span class="sval"><input type="range" id="s_ss" min="1" max="30" step="0.5"><span id="s_ssv" class="meta"></span></span></label>
+    <label class="srow"><span>Seconds per Image</span><span class="sval"><input class="num" id="s_ss" inputmode="decimal" autocomplete="off" title="1 to 30"></span></label>
     <label class="srow"><span>Show Every Image</span><input type="checkbox" class="sw" id="s_ssall"></label>
     <label class="srow"><span>Auto-Advance Posts</span><input type="checkbox" class="sw" id="s_ssnext"></label>
     <label class="srow"><span>Loop at the End</span><input type="checkbox" class="sw" id="s_ssloop"></label>
@@ -130,23 +130,17 @@
     <div class="shead">Library</div>
     <button id="s_tm" class="sec wide">Manage Tags &amp; People…</button>
     <div class="shead">Autotags</div>
-    <div class="atcard built"><label class="srow"><b class="tagchip age"><span class="tt">Long Comment</span></b><input type="checkbox" class="sw" id="s_lc" checked></label>
-      <label class="srow"><span>A Comment Longer Than</span><span class="sval"><input id="s_lcn" type="number" min="1"><span class="meta">characters</span></span></label><div id="at_rlc"></div></div>
-    <div class="atcard built"><label class="srow"><b class="tagchip age"><span class="tt">Video</span></b><input type="checkbox" class="sw" id="s_vid"></label>
+    <div class="atcard built" data-built="s_lc"><label class="srow"><b class="tagchip age"><span class="tt">Long Comment</span></b><input type="checkbox" class="sw" id="s_lc" checked></label>
+      <label class="srow"><span>A Comment Longer Than</span><span class="sval"><input class="num" id="s_lcn" inputmode="numeric" autocomplete="off"><span class="meta">characters</span></span></label><div id="at_rlc"></div></div>
+    <div class="atcard built" data-built="s_vid"><label class="srow"><b class="tagchip age"><span class="tt">Video</span></b><input type="checkbox" class="sw" id="s_vid"></label>
       <div class="meta">Posts with a video or GIF.</div><div id="at_rvid"></div></div>
     <div class="atcard"><label class="srow"><span>Tag for Unknown Dates</span><input id="ag_unk" placeholder="Age Unknown"></label></div>
     <div class="slab">Your Autotags</div>
     <div id="atlist"></div>
     <button id="at_new" type="button" class="sec wide">+ New Autotag</button>
-    <div class="shead">Suggestions (You Confirm)</div>
-    <div class="meta">Words that propose a tag when you open the tag box, e.g. “Caps” → Cap.</div>
-    <div class="sline"><input id="a_w" placeholder="Word" style="flex:1;min-width:80px"> → <div class="acw" style="flex:1;min-width:110px"><div class="tin" id="ati"><input class="tinp" placeholder="Existing tag" autocomplete="off"></div><div class="acs" id="aac" hidden></div></div><button id="aadd" class="sec" type="button">Add</button></div>
-        <div id="alist" class="tgl"></div>
-      
-  </div>
+</div>
   <div class="spane fmw" data-pane="f">
-    <div class="shead">Backup</div>
-    <div class="srow"><span>Reminder</span><span class="seg" data-for="s_bk"><button type="button" class="sec" data-v="remind">Weekly</button><button type="button" class="sec" data-v="auto">Automatic</button><button type="button" class="sec" data-v="off">Off</button></span><select id="s_bk" data-seg hidden><option value="remind">Weekly</option><option value="auto">Automatic</option><option value="off">Off</option></select></div>
+    <div class="shead">Saving</div>
     <button id="dirbtn" class="sec wide" title="Pick the folder saves are written to">Choose Save Folder</button>
     <div class="shead">Images</div>
     <button id="relinkb" class="sec wide" title="Choose your images folder again">Relink Images Folder</button>
@@ -158,23 +152,12 @@
     <button id="s_kb" class="sec wide">Keyboard Shortcuts…</button>
   </div>
   </div>
-  <div class="bar dact"><span class="meta" id="ver">Version 36.0 · 1 Jan 2027</span><button id="s_done">Done</button></div></dialog>
-<dialog id="atdlg"><b>Autotag</b><div id="at_name"></div>
-  <div class="shead">Words <span class="meta">any one of them</span></div>
-  <div class="sline"><input id="at_kw" placeholder="Word or phrase" autocomplete="off" style="flex:1"><button type="button" class="sec" id="at_kwadd">Add</button></div>
-  <div id="at_kwl"></div>
-  <div class="shead">Except <span class="meta">these are ignored</span></div>
-  <div class="sline"><input id="at_ex" placeholder="e.g. White House" autocomplete="off" style="flex:1"><button type="button" class="sec" id="at_exadd">Add</button></div>
-  <div id="at_exl"></div>
-  <div class="shead">Age <span class="meta">when the picture was posted; blank = no limit</span></div>
-  <div class="sline">Aged <input id="at_from" inputmode="numeric" placeholder="from"> to <input id="at_to" inputmode="numeric" placeholder="to"> years</div>
-  <div id="at_pv" class="atpv"></div><div id="at_err" class="meta"></div>
-  <div class="bar dact"><button type="button" id="at_cancel" class="sec">Cancel</button><button type="button" id="at_save">Save Autotag</button></div></dialog>
+  <div class="bar dact"><span class="meta" id="ver">Version 38.0 · 2 Jan 2027</span><button type="button" id="s_cancel" class="sec">Cancel</button><button type="button" id="s_done" class="sec save" aria-label="Done"><span class="a">Done</span><span class="b" aria-hidden="true">Save Changes</span></button></div></dialog>
 <dialog id="tmdlg"><b>Tags &amp; People</b>
   <div class="bar" style="margin:8px 0"><input id="tmq" placeholder="Find…" style="width:100%"></div>
   <div id="tmupd" class="tmupd" hidden><span id="tmupdt" class="meta"></span><button id="tmupdgo" type="button" title="Apply the tag changes to these people’s posts">Update Post Tags?</button></div>
   <div id="tmlist"></div>
-  <div class="bar dact"><button id="tmdone">Done</button><button id="tmcancel" class="sec" title="Undo everything changed in this window">Cancel</button></div></dialog>
+  <div class="bar dact"><button type="button" id="tmcancel" class="sec" title="Undo everything changed in this window">Cancel</button><button type="button" id="tmdone" class="sec save" aria-label="Done"><span class="a">Done</span><span class="b" aria-hidden="true">Save Changes</span></button></div></dialog>
 <dialog id="dpdlg"><b>Possible Duplicate Posts</b>
   <p id="dpinfo" class="meta"></p><div id="dplist"></div>
   <div class="bar dact"><button id="dpdone">Done</button></div></dialog>
@@ -185,7 +168,7 @@
 <div id="ssh" hidden><img id="ssimg" alt="">
   <div id="sstop"><div id="sstitle"></div><div id="sstags"></div></div><div id="sscap"></div>
   <div id="ssbar"><button data-ss="pp" title="Previous post (↑)"></button><button data-ss="pi" title="Previous image (←)"></button><button data-ss="play" id="ssplay" title="Pause / play (Space)"></button><button data-ss="ni" title="Next image (→)"></button><button data-ss="np" title="Next post (↓)"></button>
-    <span id="ssctr"></span><label class="ssl" title="Seconds per Image (+ / −)"><input type="range" id="ssspd" min="1" max="30" step="0.5"><span id="ssspdv"></span></label><button data-ss="fs" title="Fullscreen (F)"></button><button data-ss="x" title="Exit (Esc)"></button></div>
+    <span id="ssctr"></span><label class="ssl" title="Seconds per Image (+ / −)"><input class="num" id="ssspd" inputmode="decimal" autocomplete="off" aria-label="Seconds per image, 1 to 30"><span>s</span></label><button data-ss="fs" title="Fullscreen (F)"></button><button data-ss="x" title="Exit (Esc)"></button></div>
   <div id="ssloops"><button type="button" data-ss="lpost" id="sslpost"></button><button type="button" data-ss="lperson" id="sslperson"></button></div><span id="sstime"></span><div id="ssprog"></div></div>
 <div id="toast" popover="manual"><span id="toastmsg"></span><button id="toastundo">Undo</button></div>
 <div id="lb"><img alt=""><div id="lbcap"></div><button class="lbn l" id="lbprev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></svg></button><button class="lbn r" id="lbnext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg></button><button class="lbap" id="lbplay" type="button" hidden></button><div id="lbstrip"></div></div>
@@ -194,6 +177,6 @@
 <script src="media.js?v=33.0-9.0"></script>
 <script src="format.js?v=33.0-9.0"></script>
 <script src="format-write.js?v=33.0-9.0"></script>
-<script src="desktop.js?v=36.0-10.0"></script>
+<script src="desktop.js?v=38.0-10.0"></script>
 </body>
 </html>

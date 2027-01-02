@@ -108,7 +108,7 @@ const redraw = () => mode === 'saved' ? renderSaved() : renderList();
 let cur = { id: null, post: null, comments: null };
 let st = { skip: new Set(), pool: new Map(), shown: 30, done: true, scanning: false, stop: false, err: false, sub: '', sel: null };
 const full = new Map();
-let wallOff = null, holdTok = 0, lastOpened = '', wallList = [], shufSeed = (Math.random() * 1e9) | 0, abT = 0;
+let wallOff = null, holdTok = 0, lastOpened = '', wallList = [], shufSeed = (Math.random() * 1e9) | 0;
 const clone = o => JSON.parse(JSON.stringify(o));
 const getJ = (k, d = []) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
 const setJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { dbg(e); } };
@@ -119,6 +119,9 @@ const saveSet = () => { setJ('avSettings', SET); applySet(); };
 const applySet = () => { document.body.classList.toggle('compact', SET.density === 'compact'); if (typeof layoutFull === 'function') layoutFull(); };
 let ageRules = getJ('ageRules', []);   // your autotags: [{ name, kw: [{ w, m }], ex: [{ w, m }], from, to, off }]. m = inst | exact | conj. Every condition that is filled in must match
 const saveRules = () => setJ('ageRules', ageRules);
+let kwords = getJ('kwords', {});   // Autodetect keywords the user has changed: 'tag|beach' / 'person|alex doe' -> [{ w, m }]. No entry = the defaults
+const saveKw = () => setJ('kwords', kwords);
+let setSnap = null;   // what Settings held when it was opened; autotags are only applied to posts once it is saved
 const unkName = () => String(SET.unkTag || 'Age Unknown').trim() || 'Age Unknown';
 const hasUnk = r => !!r && (r.pdate === '?' || Object.values(r.idates || {}).includes('?'));
 const isAgeTag = t => { const n = String(t).toLowerCase(); return n === 'video' || n === 'long comment' || n === unkName().toLowerCase() || ageRules.some(r => r.name.toLowerCase() === n); };   // yellow: any automatic tag
@@ -231,6 +234,7 @@ let atBusy = false, atAgain = null;
 const atGone = new Set();
 async function ageSync(extra, force) {   // bring every bookmarked post in line with the autotags, the birthdays and the dates
   (extra || []).forEach(n => atGone.add(n));
+  if (setSnap) return;
   if (atBusy) { atAgain = atAgain || !!force; return; }
   atBusy = true;
   try {
@@ -267,7 +271,7 @@ function updDirty() {
   if (b) { b.innerHTML = ico('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 20h16"/>', changed) + `<span>${net ? `Save (<span class="newn">${net < 0 ? '-' + -net : '+' + net}</span>)` : dirty ? 'Save Edits' : 'Save'}</span>`; b.title = (dirty ? 'Unsaved changes. ' : '') + `${prev} post${prev === 1 ? '' : 's'} in your last save, ${added} new since.`; }
   if (m) m.innerHTML = SAVE_ICO + (changed ? '<span class="dd"></span>' : '');
 }
-const markDirty = () => { dirty = true; try { localStorage.setItem('avDirty', '1'); } catch (e) { dbg(e); } updDirty(); if (SET.backup === 'auto') { clearTimeout(abT); abT = setTimeout(autoBackup, 90000); } };
+const markDirty = () => { dirty = true; try { localStorage.setItem('avDirty', '1'); } catch (e) { dbg(e); } updDirty(); };
 const clearDirty = () => { dirty = false; snapNow(); try { localStorage.removeItem('avDirty'); localStorage.setItem('avLastBackup', String(Date.now())); } catch (e) { dbg(e); } updDirty(); };
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; return ''; } });
 let lastFolder = ''; try { lastFolder = localStorage.getItem('lastFolder') || ''; } catch (e) { dbg(e); }
@@ -495,6 +499,7 @@ const HB_BACK = HBI('<path d="M20 12H4M11 5l-7 7 7 7"/>'), HB_BM = HBI('<path d=
 const TRI = '<svg class="tri" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="vertical-align:-1px"><path d="M12 2.6 2.6 12.8h5.7V21h7.4v-8.2h5.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';   // the upvote arrow of the post header
 const SV_UP = SV('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>');
 const SV_TAGB = SV('<g transform="translate(1 1)"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/></g>');   // the tag icon for round buttons: its weight sits up and to the left, so it is moved down and right to look centred
+const SV_BULB = SV('<path d="M9 18h6M10 21.5h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>');
 const SV_TAG = SV('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/>');
 const SV_NOTE = SV('<path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h6"/>');
 const SV_USER = SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
@@ -1024,11 +1029,13 @@ const hget = async (k = 'saves') => { try { const db = await hdb(); return await
 const hset = async (v, k = 'saves') => { const db = await hdb(); return new Promise((res, rej) => { const t = db.transaction('h', 'readwrite'); t.objectStore('h').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); };
 async function pickSaves() { const d = await window.showDirectoryPicker({ mode: 'readwrite', id: 'rav-saves', startIn: 'documents' }); await hset(d); return d; }
 const stamp = (d, sec) => { const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}${sec ? '-' + z(d.getSeconds()) : ''}`; };
-const saveBlob = (posts, comments, meta = { people: pmeta, ageRules }) => SF.blob(SF.pack({ exportedAt: new Date().toISOString(), posts, comments, meta }));
+const saveBlob = (posts, comments, meta = { people: pmeta, ageRules, keywords: kwords }) => SF.blob(SF.pack({ exportedAt: new Date().toISOString(), posts, comments, meta }));
 function metaFor(posts) {   // ages for an export of some posts: only the people tagged in them, plus the age rules
   const names = new Set(), add = r => r && Object.values(r.people || {}).flat().forEach(n => names.add(String(n).toLowerCase()));
   posts.forEach(r => { add(r); ((r.post && r.post.merged && r.post.merged.parts) || []).forEach(q => add(q.rec)); });
-  return { people: Object.fromEntries(Object.entries(pmeta).filter(([k]) => names.has(k))), ageRules };
+  const keys = new Set([...names].map(n => 'person|' + n)), tags = r => r && [...(r.tags || []), ...Object.values(r.itags || {}).flat()].forEach(t => keys.add(kwKey('tag', t)));
+  posts.forEach(r => { tags(r); ((r.post && r.post.merged && r.post.merged.parts) || []).forEach(q => tags(q.rec)); });
+  return { people: Object.fromEntries(Object.entries(pmeta).filter(([k]) => names.has(k))), ageRules, keywords: Object.fromEntries(Object.entries(kwords).filter(([k]) => keys.has(k))) };
 }
 async function exportSaved() {
   const [posts, comments] = await Promise.all([tx(['posts'], 'readonly', s => s.getAll()), tx(['comments'], 'readonly', s => s.getAll())]);
@@ -1052,7 +1059,7 @@ async function importSaved(e) {
   try {
     const j = SF.unpack(JSON.parse(await SF.text(f)));
     (j.posts || []).forEach(x => { normRec(x); if (!x.folders.length) x.folders = [...fl(saved.get(x.id))]; });
-    if (j.meta) { Object.entries(j.meta.people || {}).forEach(([k, v]) => { if (!pmeta[k]) pmeta[k] = v; }); savePmeta(); (j.meta.ageRules || []).forEach(r => { if (!ageRules.some(x => x.name === r.name)) ageRules.push(r); }); saveRules(); }
+    if (j.meta) { Object.entries(j.meta.people || {}).forEach(([k, v]) => { if (!pmeta[k]) pmeta[k] = v; }); savePmeta(); (j.meta.ageRules || []).forEach(r => { if (!ageRules.some(x => x.name === r.name)) ageRules.push(r); }); saveRules(); Object.entries(j.meta.keywords || {}).forEach(([k, v]) => { if (!kwords[k] && Array.isArray(v)) kwords[k] = v; }); saveKw(); }
     idx = null;
     await tx(['posts', 'comments'], 'readwrite', (p, c) => { (j.posts || []).forEach(x => p.put(x)); (j.comments || []).forEach(x => c.put(x)); });
     await loadSaved(); if (mode === 'saved') renderSaved(); status(`Loaded ${pl((j.posts || []).length, 'post')} from “${e.target.name || 'file'}”.`);
@@ -2623,11 +2630,12 @@ function fitComHeads() {
 }
 /* ===== tag field: little tag boxes + a text cursor, with suggestions. Enter completes a suggestion; with none left it adds what you typed ===== */
 let mouseIsDown = false; document.addEventListener('mousedown', () => { mouseIsDown = true; }, true); document.addEventListener('mouseup', () => { mouseIsDown = false; }, true);
+const SUG_LINE = '<svg class="sugo" aria-hidden="true"><line x1="10" y1="0" x2="100%" y2="0"/><line x1="100%" y1="0" x2="100%" y2="100%"/><line x1="100%" y1="100%" x2="10" y2="100%"/><line x1="10" y1="100%" x2="0" y2="50%"/><line x1="0" y1="50%" x2="10" y2="0"/></svg>';
 function makeTI(root, box, cfg) {
   const inp = root.querySelector('.tinp'), clr = root.querySelector('.tx'); let typed = '', cands = [], hi = 0;
   function render() {
     root.querySelectorAll('.tagchip').forEach(x => x.remove());
-    cfg.items().forEach((it, i) => inp.insertAdjacentHTML('beforebegin', chip(chipText(it), chipKind(it.k), `${it.sub ? `<span class="meta">${esc(it.sub)}</span>` : ''}<button type="button" data-i="${i}" title="Remove">✕</button>`, it.neg, it.plus, it.part)));
+    cfg.items().forEach((it, i) => inp.insertAdjacentHTML('beforebegin', chip(chipText(it), chipKind(it.k), `${it.sub ? `<span class="meta">${esc(it.sub)}</span>` : ''}<button type="button" data-i="${i}" title="Remove">✕</button>${it.sug ? SUG_LINE : ''}`, it.neg, it.plus, it.part).replace('class="tagchip', it.sug ? 'class="tagchip sugg' + (it.k === 'tag' && tagCat(it.v) ? ' ' + tagCat(it.v) : '') : 'class="tagchip')));
     root.classList.toggle('has', cfg.items().length > 0 || !!inp.value);
     if (cfg.placeholder) inp.placeholder = cfg.placeholder();
     if (cfg.pending) root.classList.toggle('pend', cfg.pending());
@@ -2716,52 +2724,37 @@ const pgTI = makeTI($('#pgti'), $('#pgac'), {
   exit: true, run: () => $('#tgsave').click()
 });
 
-// ----- smart tag suggestions: only tags and people you already have, found in the title, the comments and the subreddit name
-const aliasMap = () => SET.tagAlias || {};
-function suggestFor(p) {
-  const lc = x => String(x).toLowerCase(), esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const c = (idx && idx.get(p.id)) || { t: '' }, words = lc((p.title || '') + ' \n ' + (c.t || '')), sub = lc(p.subreddit || '');
-  const inWords = w => w.length >= 3 && new RegExp('(^|[^a-z0-9])' + esc2(w) + '(?=$|[^a-z0-9])', 'i').test(words), inSub = w => w.length >= 4 && sub.includes(w);
-  const al = Object.entries(aliasMap()), t = [], pe = [];
-  allTags().forEach(tag => {
-    if (isAgeTag(tag)) return; const terms = [lc(tag), ...al.filter(([, v]) => lc(v) === lc(tag)).map(([k]) => lc(k))];
-    if (terms.some(w => inWords(w) || inSub(w))) t.push(tag);
-  });
-  const names = allPeople(), first = n => lc(n).split(/\s+/)[0];
-  names.forEach(n => {
-    const full = lc(n), f = first(n), uniq = names.filter(x => first(x) === f).length === 1;
-    if (inWords(full) || inSub(full.replace(/\s+/g, '')) || (uniq && f.length >= 3 && (inWords(f) || inSub(f)))) pe.push(n);
-  });
+// ----- tag suggestions: only tags and people you already have, found by their Autodetect keywords
+const kwKey = (k, n) => k + '|' + String(n).toLowerCase();
+function kwDefaults(k, n) {   // a tag: its own name. A person: the full name, plus the first name when nobody else has it
+  const out = [{ w: tidyWord(n), m: 'exact' }];
+  if (k === 'person') { const first = x => String(x).toLowerCase().trim().split(/\s+/)[0], f = first(n); if (f !== n.toLowerCase().trim() && !allPeople().some(x => x.toLowerCase() !== n.toLowerCase() && first(x) === f)) out.push({ w: tidyWord(n.trim().split(/\s+/)[0]), m: 'exact' }); }
+  return out;
+}
+function kwMigrate() {   // the old "word -> tag" suggestions become keywords of that tag
+  const al = Object.entries(SET.tagAlias || {}); if (!al.length) return;
+  al.forEach(([word, tag]) => { const key = kwKey('tag', tag), l = kwords[key] || kwDefaults('tag', tag); if (!l.some(x => x.w.toLowerCase() === word.toLowerCase())) l.push({ w: tidyWord(word), m: 'exact' }); kwords[key] = l; });
+  SET.tagAlias = {}; saveKw(); saveSet();
+}
+const kwOf = (k, n) => { kwMigrate(); return kwords[kwKey(k, n)] || kwDefaults(k, n); };
+function kwSet(k, n, list) {
+  const key = kwKey(k, n); if (JSON.stringify(list) === JSON.stringify(kwDefaults(k, n))) delete kwords[key]; else kwords[key] = list; saveKw();
+}
+async function suggestFor(p) {
+  if (saved.has(p.id)) await atComments([p.id]);
+  const parts = [p.title || '', p.selftext || '', saved.has(p.id) ? (atCom.get(p.id) || {}).t || '' : ((idx && idx.get(p.id)) || {}).t || '', p.subreddit || ''];
+  const hit = (k, n) => kwOf(k, n).some(x => { const re = wordRe(x); return !!re && parts.some(s => { re.lastIndex = 0; return re.test(s); }); });
+  const t = allTags().filter(x => !isAgeTag(x) && hit('tag', x)), pe = allPeople().filter(x => hit('person', x));
   if (SET.autoVideo === false && isVid(p) && !t.some(x => x.toLowerCase() === 'video')) t.push(allTags().find(x => x.toLowerCase() === 'video') || 'Video');   // video / gif / RedGifs posts
   return { t, p: pe };
 }
-function applySuggest(p) {   // adds suggestions to the open tag box, marked with ?
-  const sg = suggestFor(p), ppl = tgImgs ? 'I' : '*', have = new Set(tgDraft.tags.map(x => x.toLowerCase())); let n = 0;
-  sg.t.forEach(x => { if (!have.has(x.toLowerCase())) { tgDraft.tags.push(x); tgSug.t.add(x.toLowerCase()); n++; } });
-  const cp = tgDraft.people[ppl] || [], hp = new Set(cp.map(x => x.toLowerCase())); sg.p.forEach(x => { if (!hp.has(x.toLowerCase())) { cp.push(x); tgSug.p.add(x.toLowerCase()); n++; } }); if (cp.length) tgDraft.people[ppl] = cp;
+async function applySuggest(p) {   // adds suggestions to the open tag box, marked with ?
+  const draft = tgDraft, sg = await suggestFor(p); if (tgDraft !== draft || !draft) return 0;
+  const ppl = tgImgs ? 'I' : '*', have = new Set(draft.tags.map(x => x.toLowerCase())); let n = 0;
+  sg.t.forEach(x => { if (!have.has(x.toLowerCase())) { draft.tags.push(x); tgSug.t.add(x.toLowerCase()); n++; } });
+  const cp = draft.people[ppl] || [], hp = new Set(cp.map(x => x.toLowerCase())); sg.p.forEach(x => { if (!hp.has(x.toLowerCase())) { cp.push(x); tgSug.p.add(x.toLowerCase()); n++; } }); if (cp.length) draft.people[ppl] = cp;
   return n;
 }
-function renderAlias() {
-  const o = aliasMap(), h = $('#alist'); if (!h) return;
-  h.innerHTML = Object.entries(o).map(([k, v]) => `<span class="tagchip"><span class="tt">${esc(k)} → ${esc(v)}</span><button type="button" data-a="${esc(k)}" title="Remove">✕</button></span>`).join('') || '<span class="meta">No aliases yet.</span>';
-}
-$('#alist').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; delete SET.tagAlias[b.dataset.a]; saveSet(); renderAlias(); });
-let aliasT = '';
-const aTI = makeTI($('#ati'), $('#aac'), {
-  items: () => aliasT ? [{ k: 'tag', v: aliasT }] : [],
-  add: it => { aliasT = it.v; }, remove: () => { aliasT = ''; },
-  run: () => $('#aadd').click(),
-  suggest: v => pfx(allTags(), v, () => false).slice(0, 6).map(x => ({ k: 'tag', v: x })),
-  make: v => ({ k: 'tag', v: allTags().find(x => x.toLowerCase() === v.toLowerCase()) || v }),
-  placeholder: () => aliasT ? '' : 'Existing tag'
-});
-$('#a_w').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aTI.inp.focus(); } });
-$('#aadd').onclick = () => {
-  const k = $('#a_w').value.trim(), v = (aliasT || aTI.inp.value).trim(), tag = allTags().find(x => x.toLowerCase() === v.toLowerCase());
-  if (!k || !v) return; if (!tag) { $('#ati').style.outline = '2px solid #c33'; setTimeout(() => { $('#ati').style.outline = ''; }, 1500); return; }
-  SET.tagAlias = { ...aliasMap(), [k]: tag }; saveSet(); $('#a_w').value = ''; aliasT = ''; aTI.inp.value = ''; aTI.render(); renderAlias(); $('#a_w').focus();
-};
-renderAlias();
 function cardSlot(card) { const p = postOf(card.dataset.id), im = p ? getImages(p) : [], x = im[+card.dataset.i || 0]; return x ? String(x.s) : '*'; }
 let tgBulk = null;
 const mergePeople = (a, b) => { const o = clone(a || {}); Object.entries(b).forEach(([k, ns]) => { o[k] = [...new Set([...(o[k] || []), ...ns])]; }); return o; };
@@ -2783,7 +2776,7 @@ function openTagDlg(id, slot, bulk, imgs) {
   }
   tgSug = { t: new Set(), p: new Set() }; $('#tgsug').hidden = !p || !!bulk;
   if (p && !bulk && !tgImgs && !(r && ((r.tags || []).length || Object.values(r.people || {}).flat().length))) {   // first tagging: pre-fill what the post seems to be about, marked with ?
-    applySuggest(p);
+    applySuggest(p).then(n => { if (n) { tgTI.render(); pgTI.render(); } });
   }
   tgDraft.dI0 = tgDraft.dI;   // what the box showed when it opened, so a cleared date can be told from an untouched one
   const n = p ? Math.max(getImages(p).length, 1) : 1, single = !!bulk || !!tgImgs || n < 2;   // one image (or several posts at once): people always go on the whole post, so no picker
@@ -2951,20 +2944,19 @@ async function restoreRecs(snaps, comments) {   // put saved records back exactl
 
 /* ===== settings ===== */
 $('#gearb').onclick = () => {
-  $('#s_eq').checked = SET.alwaysEq; $('#s_ss').value = SET.ssSpeed; $('#s_ssv').textContent = SET.ssSpeed + ' s'; $('#s_ssall').checked = SET.ssAll; $('#s_ssnext').checked = SET.ssNext;
-  $('#s_ssloop').checked = SET.ssLoop; $('#s_ssshuf').checked = SET.ssShuf; $('#s_ssfs').checked = SET.ssFs; $('#s_ssinfo').checked = SET.ssInfo; $('#s_vid').checked = SET.autoVideo !== false; $('#s_hm').checked = SET.hideMissing !== false; $('#s_den').value = SET.density; $('#s_bk').value = SET.backup;
-  renderAuto(); syncSegs(); $('#setdlg').showModal();
+  $('#s_eq').checked = SET.alwaysEq; $('#s_ss').value = SET.ssSpeed; $('#s_ssall').checked = SET.ssAll; $('#s_ssnext').checked = SET.ssNext;
+  $('#s_ssloop').checked = SET.ssLoop; $('#s_ssshuf').checked = SET.ssShuf; $('#s_ssfs').checked = SET.ssFs; $('#s_ssinfo').checked = SET.ssInfo; $('#s_vid').checked = SET.autoVideo !== false; $('#s_hm').checked = SET.hideMissing !== false; $('#s_den').value = SET.density;
+  setOpen(); syncSegs(); $('#setdlg').showModal(); $('#setdlg').scrollTop = 0; setUpd();
 };
 Object.entries({ s_hm: 'hideMissing', s_vid: 'autoVideo', s_eq: 'alwaysEq', s_ssall: 'ssAll', s_ssnext: 'ssNext', s_ssloop: 'ssLoop', s_ssshuf: 'ssShuf', s_ssfs: 'ssFs', s_ssinfo: 'ssInfo' }).forEach(([id, k]) => { $('#' + id).onchange = e => { SET[k] = e.target.checked; saveSet(); if (k === 'autoVideo') atSoon(); if (k === 'alwaysEq' && SET.alwaysEq && cur.post && !eqOn) { eqOn = true; try { localStorage.setItem('eqH2', '1'); } catch (x) { dbg(x); } layoutGal(); } }; });
-$('#s_ss').oninput = e => { SET.ssSpeed = +e.target.value; $('#s_ssv').textContent = SET.ssSpeed + ' s'; saveSet(); };
+const secs = v => Math.max(1, Math.min(30, Math.round((parseFloat(v) || SET.ssSpeed) * 10) / 10));
+$('#s_ss').onchange = e => { SET.ssSpeed = secs(e.target.value); e.target.value = SET.ssSpeed; saveSet(); };
 $('#s_den').onchange = e => { SET.density = e.target.value; saveSet(); };
-$('#s_bk').onchange = e => { SET.backup = e.target.value; saveSet(); if (SET.backup === 'auto' && dirty) markDirty(); };
-$('#s_done').onclick = () => $('#setdlg').close();
 function syncSegs() { document.querySelectorAll('#setdlg .seg[data-for]').forEach(g => g.querySelectorAll('button').forEach(b => { const on = b.dataset.v === $('#' + g.dataset.for).value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); })); }
 $('#setdlg').addEventListener('click', e => {
   const v = e.target.closest('.seg[data-for] button'), t = e.target.closest('[data-tab]');
   if (v) { const s = $('#' + v.parentElement.dataset.for); s.value = v.dataset.v; s.dispatchEvent(new Event('change')); syncSegs(); }
-  if (t) { document.querySelectorAll('#setdlg [data-tab]').forEach(b => b.classList.toggle('on', b === t)); document.querySelectorAll('#setdlg .spane').forEach(p => p.classList.toggle('on', p.dataset.pane === t.dataset.tab)); }
+  if (t) { $('#setdlg').scrollTop = 0; document.querySelectorAll('#setdlg [data-tab]').forEach(b => b.classList.toggle('on', b === t)); document.querySelectorAll('#setdlg .spane').forEach(p => p.classList.toggle('on', p.dataset.pane === t.dataset.tab)); }
 });
 document.querySelectorAll('#setdlg .tgrow>details').forEach(d => d.addEventListener('toggle', () => {
   const row = d.parentElement, pop = d.querySelector('.pop');
@@ -2981,89 +2973,151 @@ function atRename(r, old, nw) {
 const AT_MODES = [['inst', 'Instance'], ['exact', 'Exact'], ['conj', 'Conjugation']];
 const atChip = n => `<span class="tagchip age"><span class="tt">${esc(n)}</span></span>`;
 const atRemoved = n => [...saved.values()].filter(r => (r.atx || []).some(e => e.startsWith(AT_L(n) + '|')));
-const atRestoreBtn = n => { const c = atRemoved(n).length; return c ? `<button type="button" class="sec" data-restore="${esc(n)}" title="Put it back on posts you removed it from">Restore on ${pl(c, 'post')}</button>` : ''; };
+const atRestore = new Set();
+const atRestoreBtn = n => { const c = atRemoved(n).length, on = atRestore.has(n); return c ? `<button type="button" class="sec${on ? ' on' : ''}" data-restore="${esc(n)}" aria-pressed="${on}" title="Put it back on posts you removed it from">${on ? 'Will restore on' : 'Restore on'} ${pl(c, 'post')}</button>` : ''; };
 const atWords = a => (a || []).map(k => `${esc(k.w)} <i>${AT_MODES.find(m => m[0] === k.m)[1]}</i>`).join(', ');
+const atIco = p => SV(p);
+const ATPEN = atIco('<g transform="translate(.8 -.8)"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/></g>'), ATBIN = atIco('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>');
+const tidyWord = v => { v = v.trim().replace(/\s+/g, ' '); return v === v.toLowerCase() || v === v.toUpperCase() ? v.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : v; };
+let atCard = null, atTyped = { kw: '', ex: '' }, atPvT = 0, atPvN = 0;   // atCard: the autotag being edited
+const atPills = m => `<span class="seg">${AT_MODES.map(([v, l]) => `<button type="button" class="sec${m === v ? ' on' : ''}" data-m="${v}" aria-pressed="${m === v}">${l}</button>`).join('')}</span>`;
+const atList = (x, f, label, ph) => `<div class="atsub">${label}</div><div class="atline"><input class="atin" data-new="${f}" placeholder="${ph}" aria-label="${label}" autocomplete="off" value="${esc(atTyped[f])}"><button type="button" class="sec" data-add="${f}">Add</button></div>${(x[f] || []).map((k, j) => `<div class="atline" data-f="${f}" data-j="${j}"><b class="atw">${esc(k.w)}</b><span class="atctl">${atPills(k.m)}<button type="button" class="sec atc" data-a="rmw" title="Remove word" aria-label="Remove word">${ATBIN}</button></span></div>`).join('')}`;
 function renderAuto() {
   $('#ag_unk').value = unkName();
   $('#at_rlc').innerHTML = atRestoreBtn('Long Comment'); $('#at_rvid').innerHTML = atRestoreBtn('Video');
+  document.querySelectorAll('#setdlg [data-built]').forEach(e => e.classList.toggle('off', !$('#' + e.dataset.built).checked));
+  const y = $('#setdlg').scrollTop;
   $('#atlist').innerHTML = ageRules.map((x, i) => {
-    const d = [atHasKw(x) ? 'Words: ' + atWords(x.kw) : '', (x.ex || []).length ? 'Not: ' + atWords(x.ex) : '', atHasAge(x) ? (x.from == null ? 'Aged up to ' + x.to : x.to == null ? 'Aged ' + x.from + ' and over' : 'Aged ' + x.from + ' to ' + x.to) : ''].filter(Boolean).join(' · ');
-    return `<div class="atcard${x.off ? ' off' : ''}" data-i="${i}"><div class="srow">${atChip(x.name)}<input type="checkbox" class="sw" data-on${x.off ? '' : ' checked'} title="Pause or resume" aria-label="Pause or resume"></div><div class="meta">${d}</div><div class="atbtns"><button type="button" class="sec" data-edit>Edit</button><button type="button" class="sec" data-del>Delete</button>${atRestoreBtn(x.name)}</div></div>`;
+    const o = x === atCard, d = [atHasKw(x) ? 'Words: ' + atWords(x.kw) : '', (x.ex || []).length ? 'Not: ' + atWords(x.ex) : '', atHasAge(x) ? (x.from == null ? 'Aged up to ' + x.to : x.to == null ? 'Aged ' + x.from + ' and over' : 'Aged ' + x.from + ' to ' + x.to) : ''].filter(Boolean).join(' · ') || 'No conditions yet.';
+    const body = !o ? `<div class="meta">${d}</div>` : `<div class="atbody">${atList(x, 'kw', 'Words (any one of them)', 'Word or phrase')}${atList(x, 'ex', 'Except', 'e.g. White House')}<div class="atsub">Age when the picture was posted</div><div class="atline">Aged <input class="num" data-age="from" inputmode="numeric" placeholder="from" aria-label="From age" value="${x.from ?? ''}"> to <input class="num" data-age="to" inputmode="numeric" placeholder="to" aria-label="To age" value="${x.to ?? ''}"> years</div><div class="atpv"></div></div>`;
+    return `<div class="atcard${x.off ? ' off' : ''}${o ? ' open' : ''}" data-i="${i}"><div class="srow">${o ? `<input class="atname" value="${esc(x.name)}" placeholder="Tag name" aria-label="Tag name" autocomplete="off">` : atChip(x.name || 'Unnamed')}<span class="atacts"><button type="button" class="sec atc${o ? ' on' : ''}" data-a="ed" title="${o ? 'Finish editing' : 'Edit'}" aria-label="${o ? 'Finish editing' : 'Edit'}">${ATPEN}</button><button type="button" class="sec atc" data-a="rm" title="Delete" aria-label="Delete">${ATBIN}</button><input type="checkbox" class="sw" data-on${x.off ? '' : ' checked'} title="Pause or resume" aria-label="Pause or resume"></span></div>${body}<div class="aterr"></div>${atRestoreBtn(x._old || x.name)}</div>`;
   }).join('') || '<div class="meta">None yet.</div>';
-}
-$('#setdlg').addEventListener('click', async e => {
-  const b = e.target.closest('[data-restore]');
-  if (b) { const n = b.dataset.restore, ids = atRemoved(n).map(r => r.id); await setFlags(ids, r => ({ atx: (r.atx || []).filter(x => !x.startsWith(AT_L(n) + '|')) }), null, true); await ageSync(null, true); renderAuto(); return; }
-  const c = e.target.closest('.atcard'); if (!c) return; const i = +c.dataset.i, x = ageRules[i];
-  if (e.target.closest('[data-edit]')) atOpen(i);
-  else if (e.target.closest('[data-del]') && await askDlg(`Delete the autotag “${x.name}”? Tags it added are removed; ones you typed yourself stay.`, 'Delete')) { ageRules.splice(ageRules.indexOf(x), 1); saveRules(); markDirty(); await ageSync([x.name], true); renderAuto(); }
-});
-$('#atlist').addEventListener('change', async e => { const c = e.target.closest('.atcard'); if (!c || !e.target.matches('[data-on]')) return; ageRules[+c.dataset.i].off = !e.target.checked; saveRules(); markDirty(); await ageSync(); renderAuto(); });
-$('#at_new').onclick = async () => {
-  const name = (await askText('Name the new autotag', '', 'Next')).replace(/\|/g, '').trim().replace(/\s+/g, ' '); if (!name) return;
-  const lo = AT_L(name), i = ageRules.findIndex(x => AT_L(x.name) === lo);
-  if (i >= 0) return atOpen(i);
-  if (lo === 'video' || lo === 'long comment' || lo === AT_L(unkName()) || lo === 'favourite') { await askDlg(`“${name}” is built in. Choose another name.`); return; }
-  const same = allTags().find(t => AT_L(t) === lo);
-  if (same && !await askDlg(`“${same}” is already a red tag. Turn it into an autotag? It becomes yellow, and posts you tagged by hand keep it.`, 'Convert')) return;
-  atOpen(-1, same || name);
-};
-let atDraft = null, atIdx = -1, atPvT = 0, atPvN = 0;
-function atOpen(i, name) {
-  atIdx = i; atDraft = i >= 0 ? clone(ageRules[i]) : { name, kw: [], ex: [], from: null, to: null };
-  atDraft.kw = atDraft.kw || []; atDraft.ex = atDraft.ex || [];
-  $('#at_name').innerHTML = atChip(atDraft.name);
-  $('#at_from').value = atDraft.from ?? ''; $('#at_to').value = atDraft.to ?? ''; $('#at_kw').value = $('#at_ex').value = ''; $('#at_err').textContent = '';
-  atRows(); $('#atdlg').showModal();
-}
-function atRows() {
-  ['kw', 'ex'].forEach(f => { $('#at_' + f + 'l').innerHTML = atDraft[f].map((k, i) => `<div class="atrow" data-f="${f}" data-i="${i}"><span class="atw">${esc(k.w)}</span><span class="seg">${AT_MODES.map(([v, l]) => `<button type="button" class="sec${k.m === v ? ' on' : ''}" data-m="${v}" aria-pressed="${k.m === v}">${l}</button>`).join('')}</span><button type="button" class="sec atx" title="Remove" aria-label="Remove">✕</button></div>`).join(''); });
-  atPreview();
-}
-function atAddWord(f) {
-  const el = $('#at_' + f), have = new Set(atDraft[f].map(k => AT_L(k.w)));
-  el.value.split(',').map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean).forEach(w => { if (!have.has(AT_L(w))) { have.add(AT_L(w)); atDraft[f].push({ w, m: 'exact' }); } });
-  el.value = ''; atRows();
-}
-function atRead() {   // the age boxes -> the draft; returns an error message or ''
-  const num = s => s.trim() === '' ? null : +s, from = num($('#at_from').value), to = num($('#at_to').value);
-  if ([from, to].some(v => v != null && isNaN(v))) return 'Ages must be numbers.';
-  if (from != null && to != null && from > to) return 'The first age can’t exceed the second.';
-  atDraft.from = from; atDraft.to = to; return '';
+  $('#setdlg').scrollTop = y;
+  if (atCard) atPreview();
 }
 function atPreview() {
-  if (!atDraft) return;
   clearTimeout(atPvT); const tok = ++atPvN;
   atPvT = setTimeout(async () => {
-    const out = $('#at_pv'), err = atRead();
-    if (err) { out.textContent = err; return; }
-    if (!atHasKw(atDraft) && !atHasAge(atDraft)) { out.textContent = 'Add a word or an age range to see matches.'; return; }
+    const x = atCard, out = $('#atlist .atpv'); if (!x || !out) return;
+    if (!atHasKw(x) && !atHasAge(x)) { out.textContent = 'Add a word or an age range to see matches.'; return; }
     const list = [...saved.values()].filter(r => isBm(r) && r.post); await atComments(list.map(r => r.id)); if (tok !== atPvN) return;
     let n = 0; const words = new Map();
-    list.forEach(r => { if (!ruleHits(r, atDraft).length) return; n++; if (atHasKw(atDraft)) new Set(kwHits(r, atDraft).map(w => AT_L(w).replace(/\s+/g, ' '))).forEach(w => words.set(w, (words.get(w) || 0) + 1)); });
+    list.forEach(r => { if (!ruleHits(r, x).length) return; n++; if (atHasKw(x)) new Set(kwHits(r, x).map(w => AT_L(w).replace(/\s+/g, ' '))).forEach(w => words.set(w, (words.get(w) || 0) + 1)); });
     const top = [...words].sort((a, b) => b[1] - a[1]);
     out.innerHTML = `<b>Matches ${pl(n, 'post')}</b>` + (top.length ? '<div class="atfound">' + top.slice(0, 14).map(([w, c]) => `<span>${esc(w)} <i>${c}</i></span>`).join('') + (top.length > 14 ? `<span>+${top.length - 14} more</span>` : '') + '</div>' : '');
   }, 150);
 }
-$('#atdlg').addEventListener('click', e => {
-  const row = e.target.closest('.atrow'); if (!row) return; const a = atDraft[row.dataset.f], i = +row.dataset.i, m = e.target.closest('[data-m]');
-  if (m) a[i].m = m.dataset.m; else if (e.target.closest('.atx')) a.splice(i, 1); else return; atRows();
-});
-['kw', 'ex'].forEach(f => { $('#at_' + f + 'add').onclick = () => atAddWord(f); $('#at_' + f).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); atAddWord(f); } }); });
-$('#at_from').oninput = $('#at_to').oninput = atPreview;
-$('#at_cancel').onclick = () => $('#atdlg').close();
-$('#at_save').onclick = async () => {
-  ['kw', 'ex'].forEach(f => { if ($('#at_' + f).value.trim()) atAddWord(f); });   // a word still in the box counts
-  const err = atRead() || (!atHasKw(atDraft) && !atHasAge(atDraft) ? 'Add at least one word or an age.' : '');
-  if (err) { $('#at_err').textContent = err; return; }
-  if (atIdx >= 0) ageRules[atIdx] = atDraft; else ageRules.push(atDraft);
-  saveRules(); markDirty(); $('#atdlg').close(); await ageSync(null, true); renderAuto();
-};
+function atAddWord(f) {
+  const x = atCard; if (!x) return; x[f] = x[f] || []; const have = new Set(x[f].map(k => AT_L(k.w)));
+  atTyped[f].split(',').map(tidyWord).filter(Boolean).forEach(w => { if (!have.has(AT_L(w))) { have.add(AT_L(w)); x[f].push({ w, m: 'exact' }); } });
+  atTyped[f] = '';
+}
+const atShow = x => { if (atCard) { atAddWord('kw'); atAddWord('ex'); } atCard = x; atTyped = { kw: '', ex: '' }; renderAuto(); };
+
+/* ---------- Settings: nothing is final until Save Changes ---------- */
+const atCanon = () => JSON.stringify(ageRules.map(x => [x.name, x.kw || [], x.ex || [], x.from ?? null, x.to ?? null, !!x.off]));
+const setCanon = () => { const o = { ...SET, longTag: SET.longTag !== false, longMin: +SET.longMin || 200, unkTag: unkName(), autoVideo: SET.autoVideo !== false }; return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); };
+const setDirty = () => !!setSnap && (setCanon() !== setSnap.canon || atCanon() !== setSnap.acanon || atRestore.size > 0 || !!(atTyped.kw.trim() || atTyped.ex.trim()));
+function setOpen() {
+  atCard = null; atTyped = { kw: '', ex: '' }; atRestore.clear();
+  setSnap = { set: JSON.stringify(SET), rules: JSON.stringify(ageRules), canon: setCanon(), acanon: atCanon(), unk: unkName() };
+  ageRules.forEach(x => { x._old = x.name; });
+  renderAuto();
+}
+const textW = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+function setUpd() {
+  const btn = $('#s_done'), d = setDirty(); btn.classList.toggle('dirty', d); btn.setAttribute('aria-label', d ? 'Save Changes' : 'Done');
+  const w = $('#s_cancel').offsetWidth; if (w) btn.style.width = (d ? Math.ceil(textW(btn.querySelector('.b'))) + 32 : w) + 'px';
+}
+function setRefuse() {   // unsaved changes: show the two buttons instead of closing
+  const d = $('#setdlg'); d.scrollTo({ top: d.scrollHeight, behavior: 'smooth' });
+  const f = d.querySelector('.dact'); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
+}
+function setCancel() {
+  if (!setSnap) return;
+  ageRules = JSON.parse(setSnap.rules); Object.keys(SET).forEach(k => delete SET[k]); Object.assign(SET, JSON.parse(setSnap.set)); saveSet(); saveRules();
+  setSnap = null; atCard = null; atRestore.clear(); atGone.clear();
+  if ($('#setdlg').open) $('#setdlg').close();
+  ageSync(null, true);
+}
+async function setSave() {
+  if (!setSnap) return;
+  if (!setDirty()) return void setCancel();   // nothing changed: just close
+  if (atCard) { atAddWord('kw'); atAddWord('ex'); }
+  ageRules = ageRules.filter(x => x._old !== undefined || x.name.trim() || atHasKw(x) || atHasAge(x) || (x.ex || []).length);
+  const names = new Set();
+  for (const x of ageRules) {
+    x.name = x.name.replace(/\|/g, '').trim().replace(/\s+/g, ' ');
+    const lo = AT_L(x.name);
+    const err = !lo ? 'Give it a name.' : ['video', 'long comment', 'favourite', AT_L(unkName())].includes(lo) ? `“${x.name}” is built in. Choose another name.` : names.has(lo) ? 'Another autotag has this name.'
+      : !atHasKw(x) && !atHasAge(x) ? 'Add a word or an age range.' : x.from != null && x.to != null && x.from > x.to ? 'The first age can’t exceed the second.' : '';
+    names.add(lo);
+    if (err) { document.querySelector('#setdlg [data-tab="t"]').click(); atCard = x; renderAuto(); const c = $('#atlist .atcard.open'); c.querySelector('.aterr').textContent = err; c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setUpd(); return; }
+  }
+  const before = JSON.parse(setSnap.rules), wasNames = new Set(before.map(x => AT_L(x.name)));
+  for (const x of ageRules) {
+    const lo = AT_L(x.name); if (wasNames.has(lo) || (x._old && AT_L(x._old) === lo)) continue;
+    const same = allTags().find(t => AT_L(t) === lo && !isPlainRule(t));
+    if (same && !await askDlg(`“${same}” is already a tag on your posts. Make it an autotag? It becomes yellow, and posts you tagged by hand keep it.`, 'Convert')) return;
+    if (same) x.name = same;
+  }
+  const renames = ageRules.filter(x => x._old !== undefined && x._old !== x.name).map(x => [x._old, x.name]);
+  const kept = new Set(ageRules.map(x => x._old).filter(n => n !== undefined)), gone = before.filter(x => !kept.has(x.name)).map(x => x.name);
+  if (setSnap.unk !== unkName()) gone.push(setSnap.unk);
+  const changed = atCanon() !== setSnap.acanon || atRestore.size > 0 || setSnap.unk !== unkName(), restore = [...atRestore];
+  ageRules.forEach(x => delete x._old); saveRules(); saveSet(); if (changed) markDirty();
+  setSnap = null; atCard = null; atRestore.clear(); $('#setdlg').close();
+  for (const [old, nw] of renames) {
+    const ids = [...saved.values()].filter(r => (r.tags || []).includes(old) || Object.values(r.itags || {}).flat().includes(old)).map(r => r.id), swap = a => [...new Set((a || []).map(t => t === old ? nw : t))];
+    if (ids.length) await setFlags(ids, r => ({ ...atRename(r, old, nw), tags: swap(r.tags), itags: Object.fromEntries(Object.entries(r.itags || {}).map(([k, v]) => [k, swap(v)])) }), null, true);
+  }
+  for (const n of restore) await setFlags(atRemoved(n).map(r => r.id), r => ({ atx: (r.atx || []).filter(e => !e.startsWith(AT_L(n) + '|')) }), null, true);
+  await ageSync(gone, true);
+}
+const isPlainRule = t => isAgeTag(t) && !ageRules.some(x => AT_L(x.name) === AT_L(t));   // built-in yellow tags
+{
+  const d = $('#setdlg');
+  $('#s_cancel').onclick = setCancel; $('#s_done').onclick = setSave;
+  d.addEventListener('close', () => { if (setSnap && !d.open) setCancel(); });
+  d.addEventListener('cancel', e => { if (setDirty()) { e.preventDefault(); setRefuse(); } });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && setDirty()) { e.preventDefault(); e.stopPropagation(); setRefuse(); } });
+  d.addEventListener('click', e => { if (outside(e, d)) setDirty() ? setRefuse() : setCancel(); });
+  d.addEventListener('click', e => { if (setDirty() && e.target.closest('#s_tm,#s_dp,#s_kb,#relinkb,#dlimgs')) { e.preventDefault(); e.stopImmediatePropagation(); setRefuse(); } }, true);   // these close the window
+  d.addEventListener('click', e => {
+    const rs = e.target.closest('[data-restore]');
+    if (rs) { const n = rs.dataset.restore; atRestore.has(n) ? atRestore.delete(n) : atRestore.add(n); renderAuto(); return; }
+    const c = e.target.closest('#atlist .atcard'); if (!c) return;
+    const x = ageRules[+c.dataset.i], a = e.target.closest('[data-a]'), m = e.target.closest('[data-m]'), add = e.target.closest('[data-add]'), row = e.target.closest('[data-f]');
+    if (add) { atAddWord(add.dataset.add); renderAuto(); $(`#atlist [data-new="${add.dataset.add}"]`).focus(); }
+    else if (m) { x[row.dataset.f][+row.dataset.j].m = m.dataset.m; renderAuto(); }
+    else if (a && a.dataset.a === 'ed') { atShow(atCard === x ? null : x); if (atCard) { const n = $('#atlist .atname'); n.focus(); n.select(); } }
+    else if (a && a.dataset.a === 'rm') { ageRules.splice(ageRules.indexOf(x), 1); if (atCard === x) { atCard = null; atTyped = { kw: '', ex: '' }; } renderAuto(); }
+    else if (a && a.dataset.a === 'rmw') { x[row.dataset.f].splice(+row.dataset.j, 1); renderAuto(); }
+  });
+  d.addEventListener('input', e => {
+    const t = e.target, c = t.closest('#atlist .atcard'); if (!c) return; const x = ageRules[+c.dataset.i];
+    if (t.classList.contains('atname')) x.name = t.value;
+    if (t.dataset.new) atTyped[t.dataset.new] = t.value;
+    if (t.dataset.age) { const v = t.value.replace(/\D/g, ''); t.value = v; x[t.dataset.age] = v === '' ? null : +v; atPreview(); }
+  });
+  d.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-on]')) { const c = t.closest('.atcard'); ageRules[+c.dataset.i].off = !t.checked; c.classList.toggle('off', !t.checked); }
+    if (t.id === 's_lc' || t.id === 's_vid') d.querySelector(`[data-built="${t.id}"]`).classList.toggle('off', !t.checked);
+  });
+  d.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.closest('#atlist .atcard')) return; e.preventDefault(); const t = e.target;
+    if (t.dataset.new) { const f = t.dataset.new; atAddWord(f); renderAuto(); $(`#atlist [data-new="${f}"]`).focus(); setUpd(); }
+    else if (t.classList.contains('atname')) $('#atlist [data-new="kw"]').focus();
+  });
+  ['input', 'change', 'click'].forEach(ev => d.addEventListener(ev, () => setTimeout(() => { if (setSnap) setUpd(); }, 0)));
+  $('#at_new').onclick = () => { const x = { name: '', kw: [], ex: [], from: null, to: null }; ageRules.push(x); atShow(x); const n = $('#atlist .atname'); n.focus(); n.closest('.atcard').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+}
 $('#s_kb').onclick = () => { $('#setdlg').close(); $('#kbdlg').showModal(); };
 $('#kbdone').onclick = () => $('#kbdlg').close();
 $('#s_tm').onclick = () => { $('#setdlg').close(); openTm(); };
 $('#s_dp').onclick = () => { $('#setdlg').close(); openDups(); };
-['setdlg', 'tmdlg', 'dpdlg', 'kbdlg', 'atdlg'].forEach(id => $('#' + id).addEventListener('click', e => { if (outside(e, $('#' + id))) $('#' + id).close(); }));
+['dpdlg', 'kbdlg'].forEach(id => $('#' + id).addEventListener('click', e => { if (outside(e, $('#' + id))) $('#' + id).close(); }));
 applySet();
 
 /* ===== filters that only exist for saved posts ===== */
@@ -3128,47 +3182,103 @@ $('#tmupdgo').onclick = async () => {
   await setFlags(ids, r => plan.get(r.id), null, true); tmPend.clear(); renderTm(); if (mode === 'saved') renderSaved();
   toast(`Updated tags on ${ids.length} post${ids.length === 1 ? '' : 's'}`, () => restoreRecs(snap).then(renderTm));
 };
-let tmEdit = null, tmSnap = null, tmTagOpen = null; const tmSel = new Set(), tmKey = (k, n) => k + '|' + n;
+let tmEdit = null, tmSnap = null, tmTagOpen = null, tmKwOpen = null, tmKwRen = -1, tmKwTyped = ''; const tmSel = new Set(), tmKey = (k, n) => k + '|' + n;
 const tmTargets = row => { const key = tmKey(row.dataset.k, row.dataset.n); return tmSel.size && tmSel.has(key) ? [...tmSel].map(x => { const i = x.indexOf('|'); return { k: x.slice(0, i), n: x.slice(i + 1) }; }) : [{ k: row.dataset.k, n: row.dataset.n }]; };
 function tmTagPanel(name) {   // red tags that follow a person (or everyone selected) whenever they are tagged
   const key = tmKey('person', name), ppl = (tmSel.has(key) ? [...tmSel].filter(x => x.startsWith('person|')).map(x => x.slice(7)) : [name]), tags = sortTags(allTags().filter(t => !isAgeTag(t)));
   const has = (n, t) => ((pmeta[n.toLowerCase()] || {}).t || []).some(x => x.toLowerCase() === t.toLowerCase());
   return `<div class="tmbd tmtp"><span class="meta">${ppl.length > 1 ? `Tags that follow these ${ppl.length} people` : `Tags that follow ${esc(name)}`}</span><span class="tpl">${tags.map(t => { const all = ppl.every(n => has(n, t)), some = ppl.some(n => has(n, t)); return `<button type="button" class="tpk${all ? ' on' : some ? ' part' : ''}" data-t="${esc(t)}">${esc(t)}</button>`; }).join('') || '<span class="meta">No tags exist yet.</span>'}</span></div>`;
 }
+function tmKwPanel(k, n) {
+  const list = kwOf(k, n);
+  return `<div class="tmkw"><div class="atline"><input class="atin" id="tmkwin" placeholder="New keyword" aria-label="New keyword for ${esc(n)}" autocomplete="off" value="${esc(tmKwTyped)}"><button type="button" class="sec atc" data-kw="no" title="Cancel" aria-label="Cancel">✕</button><button type="button" class="sec atc" data-kw="ok" title="Add keyword" aria-label="Add keyword">✓</button></div>${list.map((x, j) => `<div class="atline" data-j="${j}">${j === tmKwRen ? `<input class="atin" id="tmkwren" value="${esc(x.w)}" aria-label="Keyword" autocomplete="off">` : `<button type="button" class="atw tmkwn" data-kw="name" title="Rename">${esc(x.w)}</button>`}<span class="atctl">${atPills(x.m)}<button type="button" class="sec atc" data-kw="rm" title="Remove keyword" aria-label="Remove keyword">${ATBIN}</button></span></div>`).join('') || '<div class="meta">No keywords: this is never suggested.</div>'}</div>`;
+}
+const tmKwAt = () => { const i = tmKwOpen.indexOf('|'); return { k: tmKwOpen.slice(0, i), n: tmKwOpen.slice(i + 1) }; };
+const tmKwRow = () => [...document.querySelectorAll('#tmlist .tmrow')].find(r => tmKey(r.dataset.k, r.dataset.n) === tmKwOpen);
+function tmKwChange(fn) {   // edit the open list, then redraw
+  const row = tmKwOpen && tmKwRow(); if (!row) return; const k = row.dataset.k, n = row.dataset.n, list = clone(kwOf(k, n)); fn(list); kwSet(k, n, list); renderTm();
+}
+function tmKwAdd() {
+  const words = tmKwTyped.split(',').map(tidyWord).filter(Boolean); tmKwTyped = '';
+  tmKwChange(l => words.forEach(w => { if (!l.some(x => x.w.toLowerCase() === w.toLowerCase())) l.push({ w, m: 'exact' }); }));
+  const i = $('#tmkwin'); if (i) i.focus();
+}
+function tmKwName() {   // keep what was typed over a keyword
+  const inp = $('#tmkwren'); if (!inp || tmKwRen < 0) return; const j = tmKwRen, w = tidyWord(inp.value); tmKwRen = -1;
+  tmKwChange(l => { if (w && l[j] && !l.some((x, i) => i !== j && x.w.toLowerCase() === w.toLowerCase())) l[j].w = w; });
+}
+function tmKwClick(e) {
+  const b = e.target.closest('button'); if (!b) return; const line = b.closest('[data-j]'), j = line ? +line.dataset.j : -1, a = b.dataset.kw;
+  if (b.dataset.m) tmKwChange(l => { l[j].m = b.dataset.m; });
+  else if (a === 'ok') tmKwAdd();
+  else if (a === 'no') { tmKwOpen = null; tmKwTyped = ''; renderTm(); }
+  else if (a === 'rm') { tmKwRen = -1; tmKwChange(l => l.splice(j, 1)); }
+  else if (a === 'name') { tmKwRen = j; renderTm(); const i = $('#tmkwren'); i.focus(); i.select(); }
+}
+$('#tmlist').addEventListener('input', e => { if (e.target.id === 'tmkwin') tmKwTyped = e.target.value; });
+$('#tmlist').addEventListener('keydown', e => {
+  const id = e.target.id; if (id !== 'tmkwin' && id !== 'tmkwren') return;
+  if (e.key === 'Enter') { e.preventDefault(); id === 'tmkwin' ? tmKwAdd() : tmKwName(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (id === 'tmkwin') { tmKwOpen = null; tmKwTyped = ''; } else tmKwRen = -1; renderTm(); }
+});
+$('#tmlist').addEventListener('focusout', e => { if (e.target.id === 'tmkwren') setTimeout(() => { const i = $('#tmkwren'); if (i && i !== document.activeElement) tmKwName(); }, 150); });   // after the click that took the focus
 function renderTm() {
   const q = $('#tmq').value.trim().toLowerCase(), u = usage();
-  const rk = x => x.k === 'person' ? 2 : tagRank(x.n), rows = [...[...u.t].map(([n, c]) => ({ k: 'tag', n, c })), ...[...u.p].map(([n, c]) => ({ k: 'person', n, c }))].filter(x => !q || x.n.toLowerCase().includes(q)).sort((a, b) => rk(a) - rk(b) || ci(a.n, b.n));
+  const rk = x => x.k === 'person' ? 1 : tagRank(x.n) ? 2 : 0, rows = [...[...u.t].map(([n, c]) => ({ k: 'tag', n, c })), ...[...u.p].map(([n, c]) => ({ k: 'person', n, c }))].filter(x => !q || x.n.toLowerCase().includes(q)).sort((a, b) => rk(a) - rk(b) || ci(a.n, b.n));
   $('#tmlist').innerHTML = rows.map(x => { const bd = x.k === 'person' ? bdayOf(x.n) : '';
-    return `<div class="tmrow${tmSel.has(tmKey(x.k, x.n)) ? ' sel' : ''}" data-k="${x.k}" data-n="${esc(x.n)}"><div class="tmmain">${chip(x.n, x.k === 'person' ? 'person' : '')}<span class="meta tmc">${x.c} post${x.c === 1 ? '' : 's'}</span>${bd ? `<span class="meta tmc">born ${isoFmt(bd)}</span>` : ''}<span class="tmact">${x.k === 'person' ? `<button class="ib${((pmeta[x.n.toLowerCase()] || {}).t || []).length ? ' on' : ''}" data-a="ptag" title="Tags that follow ${esc(x.n)} (shift-click names to set them for several people)">${SV_TAG}</button><button class="ib${bd ? ' on' : ''}" data-a="bday" title="${bd ? 'Birthday: ' + isoFmt(bd) : 'Set a birthday'}">${ICN.gift}</button>` : ''}<button class="ib" data-a="show" title="Show these posts">${ICN.search}</button><button class="ib" data-a="play" title="Play as a slideshow">${ICN.play}</button><button class="ib" data-a="ren" title="Rename / merge">${ICN.pencil}</button><button class="ib" data-a="del" title="Delete">${ICN.trash}</button></span></div>${tmEdit === x.n && x.k === 'person' ? '<div class="tmbd"><span class="meta">Birthday</span><span class="tmdf"></span></div>' : ''}${tmTagOpen === tmKey(x.k, x.n) && x.k === 'person' ? tmTagPanel(x.n) : ''}</div>`; }).join('') || '<p class="meta">Nothing is tagged yet.</p>';
+    return `<div class="tmrow${tmSel.has(tmKey(x.k, x.n)) ? ' sel' : ''}" data-k="${x.k}" data-n="${esc(x.n)}"><div class="tmmain">${chip(x.n, x.k === 'person' ? 'person' : '')}<span class="meta tmc">${x.c} post${x.c === 1 ? '' : 's'}</span>${bd ? `<span class="meta tmc">born ${isoFmt(bd)}</span>` : ''}<span class="tmact">${x.k === 'person' ? `<button class="ib${((pmeta[x.n.toLowerCase()] || {}).t || []).length ? ' on' : ''}" data-a="ptag" title="Tags that follow ${esc(x.n)} (shift-click names to set them for several people)">${SV_TAG}</button><button class="ib${bd ? ' on' : ''}" data-a="bday" title="${bd ? 'Birthday: ' + isoFmt(bd) : 'Set a birthday'}">${ICN.gift}</button>` : ''}${x.k === 'person' || !isAgeTag(x.n) ? `<button class="ib${tmKwOpen === tmKey(x.k, x.n) ? ' on' : ''}" data-a="kw" title="Autodetect keywords">${SV_BULB}</button>` : ''}<button class="ib" data-a="show" title="Show these posts">${ICN.search}</button><button class="ib" data-a="play" title="Play as a slideshow">${ICN.play}</button><button class="ib" data-a="ren" title="Rename / merge">${ICN.pencil}</button><button class="ib" data-a="del" title="Delete">${ICN.trash}</button></span></div>${tmEdit === x.n && x.k === 'person' ? '<div class="tmbd"><span class="meta">Birthday</span><span class="tmdf"></span></div>' : ''}${tmTagOpen === tmKey(x.k, x.n) && x.k === 'person' ? tmTagPanel(x.n) : ''}${tmKwOpen === tmKey(x.k, x.n) ? tmKwPanel(x.k, x.n) : ''}</div>`; }).join('') || '<p class="meta">Nothing is tagged yet.</p>';
   if (tmEdit) { const row = [...document.querySelectorAll('#tmlist .tmrow')].find(r => r.dataset.n === tmEdit), host = row && row.querySelector('.tmdf');
     if (host) { const f = dateField(host, iso => { const lo = tmEdit.toLowerCase(); if (iso) pmeta[lo] = { ...(pmeta[lo] || {}), b: iso }; else if (pmeta[lo]) { delete pmeta[lo].b; if (!Object.keys(pmeta[lo]).length) delete pmeta[lo]; } savePmeta(); markDirty(); tmEdit = null; renderTm(); ageSyncSoon(true); }); f.set(bdayOf(tmEdit)); f.input.focus(); } }
-  updTmUpd();
+  updTmUpd(); tmBtn();
 }
+const tmSig = () => JSON.stringify([[...saved].map(([id, r]) => { const m = o => Object.entries(o || {}).filter(([, v]) => v.length).map(([k, v]) => [k, [...v].sort()]).sort(); return [id, [...(r.tags || [])].sort(), m(r.itags), m(r.people)]; }).sort(),
+  Object.entries(pmeta).map(([k, v]) => [k, v.b || '', [...(v.t || [])].sort()]).filter(x => x[1] || x[2].length).sort(), ageRules.map(({ _old, ...x }) => x), Object.entries(kwords).sort(), unkName()]);
+const tmDirty = () => !!tmSnap && tmSig() !== tmSnap.sig;
+function tmBtn() {   // Done widens into Save Changes, as in Settings
+  const btn = $('#tmdone'), d = tmDirty(); btn.classList.toggle('dirty', d); btn.setAttribute('aria-label', d ? 'Save Changes' : 'Done');
+  const w = $('#tmcancel').offsetWidth; if (w) btn.style.width = (d ? Math.ceil(textW(btn.querySelector('.b'))) + 32 : w) + 'px';
+}
+function tmRefuse() { const f = $('#tmdlg .dact'); f.scrollIntoView({ block: 'nearest' }); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); }
+function tmSave() { tmKwName(); if (tmDirty()) markDirty(); tmSnap = null; tmPend.clear(); $('#tmdlg').close(); }
 function openTm() {
-  tmEdit = null; tmSel.clear(); tmTagOpen = null; tmPend.clear(); $('#tmq').value = ''; renderTm();
-  tmSnap = { recs: new Map([...saved].map(([id, r]) => [id, clone(r)])), pmeta: JSON.stringify(pmeta), rules: JSON.stringify(ageRules) };
-  $('#tmdlg').showModal();
+  tmEdit = null; tmSel.clear(); tmTagOpen = null; tmKwOpen = null; tmKwRen = -1; tmKwTyped = ''; tmPend.clear(); $('#tmq').value = ''; tmSnap = null; kwMigrate(); renderTm();
+  tmSnap = { recs: new Map([...saved].map(([id, r]) => [id, clone(r)])), pmeta: JSON.stringify(pmeta), rules: JSON.stringify(ageRules), kw: JSON.stringify(kwords), unk: SET.unkTag, sig: tmSig() };
+  $('#tmdlg').showModal(); tmBtn();
 }
 async function tmCancel() {   // throw away everything done in this window
   $('#tmdlg').close(); tmPend.clear(); if (!tmSnap) return; const sn = new Map();
   tmSnap.recs.forEach((r, id) => { const now = saved.get(id); if (!now || JSON.stringify(now) !== JSON.stringify(r)) sn.set(id, r); });
   saved.forEach((r, id) => { if (!tmSnap.recs.has(id)) sn.set(id, null); });
-  pmeta = JSON.parse(tmSnap.pmeta); savePmeta(); ageRules = JSON.parse(tmSnap.rules); saveRules();
+  pmeta = JSON.parse(tmSnap.pmeta); savePmeta(); ageRules = JSON.parse(tmSnap.rules); saveRules(); kwords = JSON.parse(tmSnap.kw); saveKw(); if (SET.unkTag !== tmSnap.unk) { SET.unkTag = tmSnap.unk; saveSet(); }
+  tmSnap = null;
   if (sn.size) await restoreRecs(sn); else { updateSaveUi(); if (mode === 'saved') renderSaved(); }
   status('Tag and people changes cancelled.');
 }
 async function renameMeta(k, old, nw) {
   const ids = [...saved.values()].filter(r => k === 'tag' ? (r.tags || []).includes(old) || Object.values(r.itags || {}).flat().includes(old) : Object.values(r.people || {}).flat().includes(old)).map(r => r.id);
-  const snap = new Map(ids.map(i => [i, clone(saved.get(i))]));
+  const snap = new Map(ids.map(i => [i, clone(saved.get(i))])), kwWas = JSON.stringify(kwords), okey = kwKey(k, old), own = kwords[okey];
+  const carried = nw && own ? own.map(x => { const o = old.toLowerCase(), w = x.w.toLowerCase(); return w === o ? { ...x, w: tidyWord(nw) } : k === 'person' && w === o.split(' ')[0] ? { ...x, w: tidyWord(nw.split(' ')[0]) } : x; }) : null;
+  const had = nw && kwKey(k, nw) !== okey ? kwords[kwKey(k, nw)] : null;
+  delete kwords[okey]; if (carried) { const l = had ? [...had] : []; carried.forEach(x => { if (!l.some(y => y.w.toLowerCase() === x.w.toLowerCase())) l.push(x); }); kwords[kwKey(k, nw)] = l; } saveKw();
+  if (tmKwOpen === tmKey(k, old)) tmKwOpen = null;
   await setFlags(ids, r => k === 'tag' ? { ...atRename(r, old, nw), tags: [...new Set((r.tags || []).map(t => t === old ? nw : t).filter(Boolean))], itags: Object.fromEntries(Object.entries(r.itags || {}).map(([sl, ts]) => [sl, [...new Set(ts.map(t => t === old ? nw : t).filter(Boolean))]]).filter(([, ts]) => ts.length)) }
     : { people: Object.fromEntries(Object.entries(r.people || {}).map(([sl, ns]) => [sl, [...new Set(ns.map(n => n === old ? nw : n).filter(Boolean))]]).filter(([, ns]) => ns.length)) }, null, true);
   if (k === 'tag') { if (old === unkName() && nw) { SET.unkTag = nw; saveSet(); } ageRules.forEach(r => { if (r.name === old && nw) r.name = nw; }); if (!nw) ageRules = ageRules.filter(r => r.name !== old); saveRules(); }
   if (k === 'person') { const lo = old.toLowerCase(), ln = nw ? nw.toLowerCase() : ''; if (pmeta[lo]) { if (ln && !pmeta[ln]) pmeta[ln] = pmeta[lo]; delete pmeta[lo]; savePmeta(); ageSyncSoon(); } }
   sfChips = sfChips.filter(c => !(c.k === k && c.v === old)); sfApplied = sfChips.map(c => ({ ...c })); sTI.render();
   renderTm(); updateSaveUi(); if (mode === 'saved') renderSaved();
-  toast(nw ? `Renamed “${old}” to “${nw}” on ${ids.length} post${ids.length === 1 ? '' : 's'}` : `Removed “${old}” from ${ids.length} post${ids.length === 1 ? '' : 's'}`, () => restoreRecs(snap).then(renderTm));
+  toast(nw ? `Renamed “${old}” to “${nw}” on ${ids.length} post${ids.length === 1 ? '' : 's'}` : `Removed “${old}” from ${ids.length} post${ids.length === 1 ? '' : 's'}`, () => { kwords = JSON.parse(kwWas); saveKw(); restoreRecs(snap).then(renderTm); });
 }
-$('#tmq').addEventListener('input', renderTm); $('#tmdone').onclick = () => $('#tmdlg').close(); $('#tmcancel').onclick = tmCancel;
+$('#tmq').addEventListener('input', renderTm); $('#tmcancel').onclick = tmCancel; $('#tmdone').onclick = tmSave;
+{
+  const d = $('#tmdlg');
+  d.addEventListener('close', () => { if (tmSnap && !d.open) tmSnap = null; });
+  d.addEventListener('cancel', e => { if (tmDirty()) { e.preventDefault(); tmRefuse(); } });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && tmDirty()) { e.preventDefault(); e.stopPropagation(); tmRefuse(); } });
+  d.addEventListener('click', e => { if (outside(e, d)) tmDirty() ? tmRefuse() : d.close(); });
+  d.addEventListener('click', e => { if (tmDirty() && e.target.closest('[data-a="show"],[data-a="play"]')) { e.preventDefault(); e.stopImmediatePropagation(); tmRefuse(); } }, true);   // these close the window
+  ['input', 'change', 'click'].forEach(ev => d.addEventListener(ev, () => setTimeout(() => { if (tmSnap) tmBtn(); }, 0)));
+}
 const filterMulti = ts => {   // every picked tag / person at once (a post with any of them is shown)
   if (mode !== 'saved') { setMode('saved'); nav('#saved'); }
   sfChips = ts.map(t => ({ k: t.k, v: t.n, neg: false, plus: ts.length > 1 })); sfApplied = sfChips.map(c => ({ ...c })); $('#cqin').value = ''; $('#cti').classList.remove('has'); sTI.render();
@@ -3181,6 +3291,7 @@ $('#tmlist').addEventListener('click', async e => {
     ppl.forEach(n => tmNoteTag(n, t, has(n)));
     ppl.forEach(n => { const lo = n.toLowerCase(), cur0 = (pmeta[lo] || {}).t || [], nx = all ? cur0.filter(x => x.toLowerCase() !== t.toLowerCase()) : (has(n) ? cur0 : [...cur0, t]); pmeta[lo] = { ...(pmeta[lo] || {}), t: nx }; if (!nx.length) delete pmeta[lo].t; if (!Object.keys(pmeta[lo]).length) delete pmeta[lo]; });
     savePmeta(); markDirty(); return renderTm(); }
+  if (e.target.closest('.tmkw')) return tmKwClick(e);
   const b = e.target.closest('button[data-a]');
   if (!b) { const row = e.target.closest('.tmrow');   // shift-click picks several rows; a click anywhere else lets go of them
     if (row && e.shiftKey && !e.target.closest('.tmbd')) { const key = tmKey(row.dataset.k, row.dataset.n); tmSel.has(key) ? tmSel.delete(key) : tmSel.add(key); renderTm(); }
@@ -3190,6 +3301,7 @@ $('#tmlist').addEventListener('click', async e => {
   if (b.dataset.a === 'show') { $('#tmdlg').close(); if (tg.length > 1) filterMulti(tg); else filterBy(k, n); }
   else if (b.dataset.a === 'play') { $('#tmdlg').close(); if (tg.length > 1) await filterMulti(tg); else { filterBy(k, n); await renderSaved(); } ssStart(); }
   else if (b.dataset.a === 'ptag') { const key = tmKey(k, n); tmTagOpen = tmTagOpen === key ? null : key; renderTm(); }
+  else if (b.dataset.a === 'kw') { const key = tmKey(k, n); tmKwOpen = tmKwOpen === key ? null : key; tmKwRen = -1; tmKwTyped = ''; renderTm(); const i = $('#tmkwin'); if (i) i.focus(); }
   else if (b.dataset.a === 'bday') { tmEdit = tmEdit === n ? null : n; renderTm(); }
   else if (b.dataset.a === 'ren') { const nn = await askText(`Rename “${n}” (an existing name merges them)`, n, 'Rename'); if (nn && nn !== n) await renameMeta(k, n, nn.replace(/\s+/g, ' ')); }
   else if (b.dataset.a === 'del') { if (await askDlg(tg.length > 1 ? `Remove these ${tg.length} items from every post?` : `Remove “${n}” from every post?`)) { for (const t of tg) await renameMeta(t.k, t.n, null); tmSel.clear(); renderTm(); } }
@@ -3320,7 +3432,7 @@ function ssShow() {
   let ctr = `Post ${SS.pi + 1}/${SS.list.length} · image ${SS.ii + 1}/${im.length}`;
   if (ssLoopOn()) { const es = ssEntries(); ctr = `Loop ${ssPos(es) + 1}/${es.length}` + (SS.lpost ? ' · this post' : '') + (SS.lperson ? ' · ' + SS.lperson : ''); }
   $('#sscap').textContent = x.c || ''; $('#ssctr').textContent = ctr;
-  $('#ssplay').innerHTML = ico(SS.playing ? '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>' : '<path d="M7 4l13 8-13 8z" fill="currentColor"/>'); $('#ssspdv').textContent = SET.ssSpeed + ' s';
+  $('#ssplay').innerHTML = ico(SS.playing ? '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>' : '<path d="M7 4l13 8-13 8z" fill="currentColor"/>');
   const pr = $('#ssprog'); pr.classList.remove('run'); pr.style.animationDuration = SET.ssSpeed + 's'; void pr.offsetWidth;
   SS.end = SS.playing ? Date.now() + SET.ssSpeed * 1000 : 0; ssTick();
   if (SS.playing) { pr.classList.add('run'); SS.t = setTimeout(() => ssNext(1, true), SET.ssSpeed * 1000); }
@@ -3370,7 +3482,8 @@ function ssClose() {
 }
 $('#ssb').onclick = () => ssStart();
 $('#ssh').addEventListener('mousemove', ssIdle);
-$('#ssspd').oninput = e => { SET.ssSpeed = +e.target.value; saveSet(); ssShow(); };
+$('#ssspd').onchange = e => { SET.ssSpeed = secs(e.target.value); e.target.value = SET.ssSpeed; saveSet(); ssShow(); };
+$('#ssspd').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } });
 $('#ssh').addEventListener('click', e => {
   const b = e.target.closest('[data-ss]');
   if (b) { const a = b.dataset.ss; if (a === 'x') ssClose(); else if (a === 'play') ssToggle(); else if (a === 'pi') ssNext(-1); else if (a === 'ni') ssNext(1); else if (a === 'pp') ssMovePost(-1); else if (a === 'np') ssMovePost(1); else if (a === 'fs') ssFs(); else if (a === 'lpost' || a === 'lperson') ssToggleLoop(a); return; }
@@ -3378,7 +3491,7 @@ $('#ssh').addEventListener('click', e => {
   const x = e.clientX / innerWidth; x < .3 ? ssNext(-1) : x > .7 ? ssNext(1) : ssToggle();   // left / right third = back / forward, middle = pause
 });
 document.addEventListener('keydown', e => {
-  if (!ssOpen()) return; e.stopImmediatePropagation(); const k = e.key;
+  if (!ssOpen()) return; if (e.target.id === 'ssspd') { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); e.target.blur(); } return; } e.stopImmediatePropagation(); const k = e.key;
   if (k === 'Escape') return void ssClose();
   if (k === ' ') ssToggle(); else if (k === 'ArrowRight') ssNext(1); else if (k === 'ArrowLeft') ssNext(-1); else if (k === 'ArrowDown' || k === 'PageDown') ssMovePost(1); else if (k === 'ArrowUp' || k === 'PageUp') ssMovePost(-1);
   else if (k === '+' || k === '=') ssSpeed(-.5); else if (k === '-') ssSpeed(.5); else if (k.toLowerCase() === 'f') ssFs(); else if (k.toLowerCase() === 'i') { SET.ssInfo = !SET.ssInfo; saveSet(); ssShow(); }
@@ -3398,33 +3511,15 @@ document.addEventListener('keydown', e => {
   else if (e.key === '?') $('#kbdlg').showModal();
 });
 
-/* ===== backups: weekly reminder, or a quiet automatic copy into the saves folder ===== */
-let bkMode = 'backup';
+/* ===== banners: load a save at a new address, or find the saves folder again ===== */
+let bkMode = 'load';
 function showBk(mode, msg) {   // every banner says what its button will do
-  bkMode = mode; $('#bkmsg').textContent = msg; $('#bknow').textContent = mode === 'load' ? 'Load Backup…' : mode === 'folder' ? 'Choose Folder' : 'Save Now'; $('#bkbar').hidden = false;
-}
-function checkBackup() {
-  if (SET.backup !== 'remind' || !dirty) return; const lb = +(localStorage.getItem('avLastBackup') || 0);
-  if (lb && Date.now() - lb < 7 * 864e5) return; const days = lb ? Math.floor((Date.now() - lb) / 864e5) : null;
-  showBk('backup', days == null ? 'Changes not yet saved to a file.' : `Unsaved changes. Last backup ${days} day${days === 1 ? '' : 's'} ago.`);
+  bkMode = mode; $('#bkmsg').textContent = msg; $('#bknow').textContent = mode === 'load' ? 'Load Save…' : 'Choose Folder'; $('#bkbar').hidden = false;
 }
 $('#bklater').onclick = () => { $('#bkbar').hidden = true; };
-async function autoBackup() {
-  if (SET.backup !== 'auto' || !dirty || !window.showDirectoryPicker) return;
-  try {
-    const dir = await hget();
-    if (!dir || (await dir.queryPermission({ mode: 'readwrite' })) !== 'granted') { showBk('backup', 'Auto-backup needs folder access. Press Save Now once.'); return; }
-    const [posts, comments] = await Promise.all([tx(['posts'], 'readonly', s => s.getAll()), tx(['comments'], 'readonly', s => s.getAll())]);
-    const out = await saveBlob(posts, comments), name = `autosave_${stamp(new Date())}${out.ext}`;
-    const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(out.data); await w.close();
-    clearDirty(); const names = []; for await (const [n] of dir.entries()) if (/^autosave_.*\.json\.gz$/.test(n)) names.push(n);
-    names.sort(); while (names.length > 10) await dir.removeEntry(names.shift());   // keeps the 10 newest automatic copies; your own exports are never touched
-    status(`Auto-backup saved: “${dir.name}/${name}”.`);
-  } catch (e) { dbg(e); }
-}
 const ago = ms => { const d = Math.floor((Date.now() - ms) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
 async function checkSavesFolder() {   // is the saves folder still where we left it? (moved, renamed, deleted, or permission lost)
-  const line = $('#bkline'); if (!line) return; const lb = +(localStorage.getItem('avLastBackup') || 0), parts = []; let bad = false;
+  const line = $('#bkline'); if (!line) return; const parts = []; let bad = false;
   if (window.showDirectoryPicker) {
     try {
       const dir = await hget();
@@ -3433,17 +3528,16 @@ async function checkSavesFolder() {   // is the saves folder still where we left
       else parts.push(`Saves folder “${dir.name}”: press Save to allow access.`);
     } catch (e) { bad = true; parts.push('Saves folder not found. Choose it again.'); }
   }
-  if (lb) parts.push(`Last backup: ${ago(lb)}.`);
   line.innerHTML = `<div class="bkn">${saved.size} Bookmarked Post${saved.size === 1 ? '' : 's'}</div>` + parts.map(p => `<div>${esc(p)}</div>`).join(''); line.classList.toggle('bad', bad);
   if (bad && window.showDirectoryPicker) showBk('folder', 'Saves folder not found. Choose it again.');
 }
-$('#bknow').onclick = async () => { $('#bkbar').hidden = true; if (bkMode === 'load') $('#imbtn').click(); else if (bkMode === 'folder') { try { const d = await pickSaves(); status(`Saves folder: “${d.name}”.`); localStorage.setItem('avDirName', d.name); } catch (e) { dbg(e); } bkMode = 'backup'; $('#bknow').textContent = 'Save Now'; checkSavesFolder(); } else await exportSaved(); };
+$('#bknow').onclick = async () => { $('#bkbar').hidden = true; if (bkMode === 'load') $('#imbtn').click(); else if (bkMode === 'folder') { try { const d = await pickSaves(); status(`Saves folder: “${d.name}”.`); localStorage.setItem('avDirName', d.name); } catch (e) { dbg(e); } checkSavesFolder(); } };
 function checkMoved() {   // the page was opened from a different place than last time, and the library looks empty
   try { const last = localStorage.getItem('avHref'); localStorage.setItem('avHref', location.href); const lb = +(localStorage.getItem('avLastBackup') || 0);
-    if (last && last !== location.href && !saved.size && lb) showBk('load', `Your library is empty at this new address. Load your last backup (${ago(lb)}).`); } catch (e) { dbg(e); }
+    if (last && last !== location.href && !saved.size && lb) showBk('load', `Your library is empty at this new address. Load your last save (${ago(lb)}).`); } catch (e) { dbg(e); }
 }
 document.querySelector('#iesum').parentElement.addEventListener('toggle', e => { if (e.target.open) checkSavesFolder(); });
-setTimeout(() => { checkBackup(); checkMoved(); checkSavesFolder(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { dbg(e); } }, 2500);
+setTimeout(() => { checkMoved(); checkSavesFolder(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { dbg(e); } }, 2500);
 placeTools();
 updDirty();
 setView(viewMode);
@@ -3500,9 +3594,9 @@ document.addEventListener('keydown', e => {   // gallery: Up / Down arrows move 
   e.preventDefault(); animScroll(w, nx === 0 && e.key === 'ArrowUp' ? 0 : mids[nx] - w.clientHeight / 2);
 });
 $('#bfav').innerHTML = svgStar(false) + ' Favourite';
-$('#ag_unk').addEventListener('change', async () => { const old = unkName(); SET.unkTag = $('#ag_unk').value.trim() || 'Age Unknown'; saveSet(); await ageSync([old], true); });
+$('#ag_unk').addEventListener('change', () => { SET.unkTag = $('#ag_unk').value.trim() || 'Age Unknown'; saveSet(); setUpd(); });
 
-$('#tgsug').onclick = () => { const p = tgId && postOf(tgId); if (!p || !tgDraft) return; const n = applySuggest(p); tgTI.render(); pgTI.render(); $('#tgsug').textContent = n ? 'Suggest Tags' : 'Nothing to suggest'; if (!n) setTimeout(() => { $('#tgsug').textContent = 'Suggest Tags'; }, 1600); };
+$('#tgsug').onclick = async () => { const p = tgId && postOf(tgId); if (!p || !tgDraft) return; const n = await applySuggest(p); tgTI.render(); pgTI.render(); $('#tgsug').textContent = n ? 'Suggest Tags' : 'Nothing to suggest'; if (!n) setTimeout(() => { $('#tgsug').textContent = 'Suggest Tags'; }, 1600); };
 
 // saved gallery: a pause over a tile (or flicking through its images) brings up that post's comments
 let cwId = null, cwTok = 0;
