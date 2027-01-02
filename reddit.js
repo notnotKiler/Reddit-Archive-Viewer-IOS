@@ -61,27 +61,50 @@ const avThread = async id => resolveThread(id, await avCall('thread', id));
 const avHave = id => saved.has(id) || [...saved.values()].some(r => r.post?.merged?.parts.some(p => p.id === id));
 
 // Bookmark whatever the extension has queued. One tab at a time; an item leaves the queue only once written.
-function avDrain() {
+let avBusy = false, avAgain = false, avNew = 0, avTimer = 0;
+async function avDrain() {
   if (!avOn()) return;
-  return navigator.locks.request('av-queue', { ifAvailable: true }, async lock => {
-    if (!lock) return;
-    await savedReady;
-    let n = 0;
-    for (const it of (await avCall('queue')).items || []) {
-      try {
-        const id = it.id;
-        if (!avHave(id)) {
-          const t = await resolveThread(id, it.res); if (!t) continue;
-          const c = t.comments ? cleanAll(t.comments) : null;
-          if (!await setFlags([id], { bm: true, ...(c ? { cdelN: c.st.del } : {}) }, new Map([[id, t.post]]), true)) continue;
-          if (c) await tx(['comments'], 'readwrite', s => s.put({ id, data: c.nodes }));
-          idx = null; n++;
+  if (avBusy) { avAgain = true; return; }
+  avBusy = true;
+  try {
+    await navigator.locks.request('av-queue', { ifAvailable: true }, async lock => {
+      if (!lock) return;
+      await savedReady;
+      do {
+        avAgain = false;
+        for (const it of (await avCall('queue')).items || []) {
+          try {
+            const id = it.id; let fail = false;
+            if (!avHave(id)) {
+              const t = await resolveThread(id, it.res);
+              if (!t) { if (!it.sync) continue; fail = true; }
+              else {
+                const c = t.comments ? cleanAll(t.comments) : null;
+                if (!await setFlags([id], { bm: true, ...(c ? { cdelN: c.st.del } : {}) }, new Map([[id, t.post]]), true)) continue;
+                if (c) await tx(['comments'], 'readwrite', s => s.put({ id, data: c.nodes }));
+                idx = null; avNew++; avLater();
+              }
+            }
+            await avCall('ack', { id, fail });
+          } catch (e) { dbg(e); }
         }
-        await avCall('ack', id);
-      } catch (e) { dbg(e); }
-    }
-    if (n) { if (mode === 'saved') renderSaved(); toast(`Archived ${n} post${n === 1 ? '' : 's'}`); }
-  });
+      } while (avAgain);
+      await avReport();
+      avCall('idle');
+    });
+  } finally { avBusy = false; }
 }
-window.addEventListener('load', avDrain);
+function avLater() {   // one redraw and one toast per burst
+  clearTimeout(avTimer);
+  avTimer = setTimeout(() => { if (mode === 'saved') renderSaved(); toast(`Archived ${avNew} post${avNew === 1 ? '' : 's'}`); avNew = 0; }, 4000);
+}
+// tell the extension what is already archived, so its icon can show it
+let avSent = null;
+async function avReport() {
+  if (!avOn()) return;
+  await savedReady;
+  const ids = [...saved.values()].flatMap(r => [r.id, ...(r.post?.merged?.parts || []).map(p => p.id)]), key = ids.join();
+  if (key !== avSent && (await avCall('have', ids)).ok) avSent = key;
+}
+window.addEventListener('load', () => { avDrain(); setInterval(avReport, 5000); });
 window.addEventListener('focus', avDrain);
