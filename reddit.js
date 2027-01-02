@@ -58,7 +58,12 @@ async function resolveThread(id, res) {
 }
 
 const avThread = async id => resolveThread(id, await avCall('thread', id));
-const avBm = r => r.bm ?? true;
+function avTouched(r) {
+  const au = new Set((r.atg || []).filter(e => !e.endsWith('|m'))), own = (t, k) => !au.has(AT_L(t) + '|' + k);
+  return !!(r.fav || fl(r).length || hasNote(r) || r.pdate || Object.values(r.idates || {}).some(Boolean) || r.links?.length || r.pins?.length
+    || (r.tags || []).some(t => own(t, '*')) || Object.entries(r.itags || {}).some(([k, v]) => v.some(t => own(t, k)))
+    || Object.values(r.people || {}).some(a => a?.length));
+}
 const avHave = id => saved.has(id) || [...saved.values()].some(r => r.post?.merged?.parts.some(p => p.id === id));
 
 // Bookmark whatever the extension has queued. One tab at a time; an item leaves the queue only once written.
@@ -73,25 +78,41 @@ async function avDrain() {
       await savedReady;
       do {
         avAgain = false;
-        for (const it of (await avCall('queue')).items || []) {
+        const q = await avCall('queue');
+        for (const it of q.items || []) {
           try {
-            const id = it.id, rec = saved.get(id); let fail = false;
-            if (it.remove) {   // same as the Bookmark button: tags, folders and notes are kept
-              if (rec) { if (await setFlags([id], { bm: false }, null, true) === undefined) continue; }
-              else fail = avHave(id);   // part of a merged post
-            } else if (rec && !avBm(rec) && !it.sync) {
+            const id = it.id, rec = saved.get(id); let fail = '', added = false;
+            if (it.remove) {   // the same removal as the webapp's Bookmark button
+              if (!rec) fail = avHave(id) ? 'merged' : '';
+              else if (!it.force && avTouched(rec)) fail = 'confirm';
+              else if (await setFlags([id], UNBM, null, true) === undefined) continue;
+              else if (mode === 'saved') renderSaved();
+            } else if (rec && !isBm(rec) && !it.sync) {
               if (!await setFlags([id], { bm: true }, null, true)) continue;
             } else if (!avHave(id)) {
               const t = await resolveThread(id, it.res);
-              if (!t) { if (!it.sync) continue; fail = true; }
+              if (!t) { if (!it.sync) continue; fail = 'gone'; }
               else {
                 const c = t.comments ? cleanAll(t.comments) : null;
                 if (!await setFlags([id], { bm: true, ...(c ? { cdelN: c.st.del } : {}) }, new Map([[id, t.post]]), true)) continue;
                 if (c) await tx(['comments'], 'readwrite', s => s.put({ id, data: c.nodes }));
-                idx = null; avNew++; avLater();
+                idx = null; added = true; avNew++; avLater();
               }
             }
-            await avCall('ack', { id, fail });
+            await avCall('ack', { id, fail, added });
+          } catch (e) { dbg(e); }
+        }
+        if (q.desync) {   // one removal, so one Undo
+          const rm = q.desync.filter(id => saved.has(id) && !avTouched(saved.get(id)));
+          if (!rm.length || await setFlags(rm, UNBM, null, true) !== undefined) {
+            if (mode === 'saved') renderSaved();
+            await avCall('desynced', rm);
+          }
+        }
+        if (q.open) {
+          try {
+            await openPost(q.open.id);
+            if (!q.open.view) openTagDlg(q.open.id);   // as if the Tags button was pressed
           } catch (e) { dbg(e); }
         }
       } while (avAgain);
@@ -109,8 +130,9 @@ let avSent = null;
 async function avReport() {
   if (!avOn()) return;
   await savedReady;
-  const ids = [...saved.values()].filter(avBm).flatMap(r => [r.id, ...(r.post?.merged?.parts || []).map(p => p.id)]), key = ids.join();
-  if (key !== avSent && (await avCall('have', ids)).ok) avSent = key;
+  const bm = [...saved.values()].filter(isBm);
+  const data = { ids: bm.flatMap(r => [r.id, ...(r.post?.merged?.parts || []).map(p => p.id)]), touched: bm.filter(avTouched).map(r => r.id) }, key = JSON.stringify(data);
+  if (key !== avSent && (await avCall('have', data)).ok) avSent = key;
 }
 window.addEventListener('load', () => { avDrain(); setInterval(avReport, 5000); });
 window.addEventListener('focus', avDrain);
@@ -124,13 +146,14 @@ function avSettings() {
     <button type="button" class="sec wide" data-av="sync" title="Bulk fetching can get a Reddit account rate limited or flagged"></button>
     <button type="button" class="sec wide" data-av="autoOpen"></button>
     <div class="shead">Tools</div>
-    <button type="button" class="sec wide" data-av="now">Sync Now</button>
+    <button type="button" class="sec wide" data-av="now">Sync Saves Now</button>
+    <button type="button" class="sec wide" data-av="desync" title="Removes posts added by sync that you have not edited">Desync Reddit Saves</button>
     <button type="button" class="sec wide" data-av="test">Test Reddit Connection</button>
     <button type="button" class="sec wide" data-av="reset">Reset Sync History</button>
     <div class="shead">Status</div>
     <div class="meta" id="avmsg"></div><div class="meta" id="avstat" style="white-space:pre-line"></div></div>`);
   const pane = $('#setdlg [data-pane="x"]'), btn = k => pane.querySelector(`[data-av="${k}"]`), labels = { sync: 'Auto-Sync Saved Posts on Reddit', autoOpen: 'Open Webapp in Background' };
-  let state = {}, armed = false;
+  let state = {}, armed = '';
   const refresh = async () => {
     const r = await avCall('status'); state = r;
     for (const k in labels) { btn(k).textContent = `${labels[k]}: ${r[k] ? 'On' : 'Off'}`; btn(k).classList.toggle('on', !!r[k]); }
@@ -139,12 +162,14 @@ function avSettings() {
   pane.addEventListener('click', async e => {
     const k = e.target.closest('[data-av]')?.dataset.av; if (!k) return;
     const say = t => { $('#avmsg').textContent = t; };
-    if (k === 'reset' && !armed) { armed = true; return say('Press Again to Reset. Posts You Removed Could Be Added Again.'); }
-    armed = false; say(k === 'test' ? 'Testing…' : '');
+    const warn = { reset: 'Press Again to Reset. Posts You Removed Could Be Added Again.', desync: 'Press Again to Desync. Unedited Synced Posts Will Be Removed and Auto-Sync Turned Off.' };
+    if (warn[k] && armed !== k) { armed = k; return say(warn[k]); }
+    armed = ''; say(k === 'test' ? 'Testing…' : '');
     const r = await avCall(k, k in labels ? !state[k] : undefined);
     if (k === 'test') say(r.ok ? r.note : 'Not Working: ' + r.why);
     else if (k === 'now') say(state.sync ? 'Syncing…' : 'Turn On Auto-Sync First');
     else if (k === 'reset') say('Sync History Cleared');
+    else if (k === 'desync') say(r.note);
     refresh();
   });
   refresh(); setInterval(() => { if ($('#setdlg').open && pane.classList.contains('on')) refresh(); }, 2000);
