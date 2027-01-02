@@ -1084,7 +1084,7 @@ function setZoom(v) {
   layoutGal();
 }
 let tok = 0;
-async function openPost(id, push = true) {
+async function openPost(id, push = true, opts = {}) {
   viewed.add(id);
   lastOpened = id;
   if (push) nav('#post/' + id);
@@ -1094,7 +1094,11 @@ async function openPost(id, push = true) {
   clearFail(); let pe = null, ce = null;
   try {
     const offline = saved.has(id);
-    let p = offline ? saved.get(id).post : full.get(id), c = null;
+    let p = offline ? saved.get(id).post : full.get(id), c = null, src = '';
+    if (!offline && opts.reddit && avOn()) {   // pasted link: Reddit first, through the extension
+      const t = await avThread(id); if (my !== tok) return;
+      if (t) { p = t.post; src = t.src; full.set(id, p); if (t.comments) rkCom.set(id, t.comments); else rkCom.delete(id); }
+    }
     if (offline) { const r = await tx(['comments'], 'readonly', s => s.get(id)); c = r ? r.data : null; }
     if (!p) { try { p = (await getJSON(`${AS}posts/ids?ids=${id}`, 2))[0]; if (p) full.set(id, p); } catch (e) { pe = e; } }
     if (my !== tok) return;
@@ -1109,6 +1113,7 @@ async function openPost(id, push = true) {
     cur.cfail = ce;
     if (c) { cur.comments = c; renderComments(c); } else $('#cbody').innerHTML = '';
     if (pe || ce) showFail(pe, ce);
+    return src;
   } catch (e) { if (my === tok) $('#gal').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 
@@ -1418,9 +1423,13 @@ function parseId(v) {
 const clearFields = ids => ids.forEach(i => { const e = $('#' + i); if (e && e.value) { e.value = ''; e.dispatchEvent(new Event('input')); } });
 function openFromLink() {
   const v = $('#link').value, id = parseId(v);
+  if (!id && avOn() && AV_SHARE.test(v)) {   // /s/ share link: the extension follows it to the real post
+    status('Resolving share link…');
+    return void avCall('share', v).then(r => { if ($('#link').value !== v) return; if (!r.ok) return status('Couldn’t resolve the share link: ' + r.why); $('#link').value = r.url; openFromLink(); });
+  }
   if (!id) return status('No post ID found. Paste a post link or ID.');
   clearFields(['sub', 'usr', 'kw', 'ckw']); updTop();   // a link search starts from the link alone
-  status(`Opening post ${id}…`); openPost(id).then(() => status(`Post ${id} loaded.`));
+  status(`Opening post ${id}…`); openPost(id, true, { reddit: true }).then(src => status(`Post ${id} loaded${src === 'as' ? ' (from Arctic Shift)' : ''}.`));
 }
 $('#open').onclick = openFromLink;
 // last search + recent searches (kept between visits)
